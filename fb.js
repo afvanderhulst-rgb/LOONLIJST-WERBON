@@ -34,7 +34,9 @@ window.mitFB=function(){if(P)return P;P=(async function(){
   where:function(f,op,v){return col(c,cons.concat([Fs.where(f,op,v)]))},
   get:async function(){var q=await Fs.getDocs(cons.length?Fs.query.apply(null,[c].concat(cons)):c);var d=q.docs.map(snap);return {docs:d,size:d.length}},
   onSnapshot:function(cb,err){return Fs.onSnapshot(cons.length?Fs.query.apply(null,[c].concat(cons)):c,function(q){var d=q.docs.map(snap);cb({docs:d,size:d.length})},err)}}}
- var db={collection:function(p){return col(Fs.collection(fs,p),[])}};
+ var db={collection:function(p){return col(Fs.collection(fs,p),[])},
+  now:function(){return Fs.serverTimestamp()}, // servertijd (voor synchroniseren tussen apparaten)
+  ts:function(ms){return Fs.Timestamp.fromMillis(ms)}};
  var auth={
   get currentUser(){return a.currentUser},
   onAuthStateChanged:function(f){return Au.onAuthStateChanged(a,f)},

@@ -253,6 +253,9 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
   <div class="card"><b>Planning (agenda)</b><p class="mu">Kantoor plant werkbonnen per monteur en per dag in (kantoor.html &gt; Planning); de monteur ziet ze in de app bij "Mijn planning". Zolang dit uit staat, ziet alleen de beheerder de planning (om te testen); kantoor en monteurs zien niets.</p>
    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="plChk" style="width:20px;height:20px"> Planning tonen voor kantoor en monteurs</label>
    <div id="plRes" class="mu" style="margin-top:8px"></div></div>
+  <div class="card"><b>Synchroniseren tussen apparaten</b><p class="mu">Bonnen en weeklijsten van een monteur worden gelijk gehouden op al zijn apparaten waarop hij met hetzelfde account is ingelogd (bijv. telefoon en laptop), ook foto's en bijlagen. Is een bon op twee apparaten tegelijk gewijzigd, dan wordt de nieuwste gehouden en staat de andere versie in zijn Prullenbak; weggooien gaat mee, maar ook daar eerst naar de Prullenbak (30 dagen). Voor de eerste keer maakt de app eerst een online back-up. Zolang dit uit staat, geldt het alleen voor beheerders en testaccounts (om te testen).</p>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="syChk" style="width:20px;height:20px"> Aan voor alle medewerkers</label>
+   <div id="syRes" class="mu" style="margin-top:8px"></div></div>
   <div class="card"><b>Verlof, ADV en ziek (saldo per jaar)</b><p class="mu">In de app op het startscherm bij Tools &gt; "Verlof, ADV en ziek": per jaar hoeveel vrije uren (verlof + ADV samen) de monteur heeft opgenomen en nog over heeft, en hoeveel hij ziek was. Wat over is gaat mee naar het volgende jaar. Geteld uit de regels Verlof, ADV en Ziek op zijn weeklijsten. Zolang dit uit staat, ziet alleen de beheerder het (om te testen).</p>
    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="slChk" style="width:20px;height:20px"> Tonen voor alle medewerkers</label>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><div style="flex:1;min-width:160px"><label for="slVrij">Vrije uren per jaar</label><input id="slVrij" inputmode="decimal" placeholder="200"></div><div style="flex:1;min-width:160px"><label for="slAdv">ADV-uren per jaar</label><input id="slAdv" inputmode="decimal" placeholder="104"></div></div>
@@ -1312,6 +1315,7 @@ async function loadKeep(){try{var d=await db.collection('instellingen').doc('app
  if(!$('kpSel').querySelector('option[value="'+v+'"]')){var op=document.createElement('option');op.value=v;op.textContent=v+' dagen';$('kpSel').appendChild(op)}
  TESTACC=Array.isArray(o.testAcc)?o.testAcc.map(function(x){return String(x).toLowerCase()}):[];taDraw();
  $('kvChk').checked=o.kantoorVrij===true;$('kvCc').checked=o.ccAan===true;$('kvAdr').value=o.kantoorAdres||'storingen@mit-installatietechniek.com';$('kvRes').textContent=(o.kantoorVrij===true?'Nu: vrijgegeven (monteur kiest zelf het adres).':'Nu: alle werkbonnen gaan naar '+(o.kantoorAdres||'storingen@mit-installatietechniek.com')+'.')+(o.ccAan===true?' CC: aan.':' CC: uit.');
+ $('syChk').checked=o.syncAan===true;$('syRes').textContent=o.syncAan===true?'Nu: aan voor alle medewerkers.':'Nu: uit. Alleen beheerders en testaccounts synchroniseren.';
  $('plChk').checked=!!o.planAan;PLANON=!!o.planAan;$('plRes').textContent=o.planAan?'Nu: aan. Kantoor en monteurs zien de planning.':'Nu: uit. Alleen jij (beheerder) ziet de planning.';
  $('slChk').checked=!!o.saldoAan;$('slVrij').value=String(Math.round((o.saldoVrijDag!=null?o.saldoVrijDag:25)*800)/100).replace('.',',');$('slAdv').value=String(Math.round((o.saldoAdvDag!=null?o.saldoAdvDag:13)*800)/100).replace('.',',');
  $('slRes').textContent=o.saldoAan?'Nu: aan voor alle medewerkers.':'Nu: uit. Alleen de beheerder ziet het in de app.';
@@ -1328,6 +1332,9 @@ $('kvSave').onclick=async function(){var b=this,vrij=$('kvChk').checked,cc=$('kv
  b.disabled=true;
  try{await instSet({kantoorVrij:vrij,kantoorVast:!vrij,ccAan:cc,kantoorAdres:a,t:Date.now(),door:auth.currentUser.email},{merge:true});$('kvRes').textContent=(vrij?'Opgeslagen: vrijgegeven, de monteur kiest zelf het adres.':'Opgeslagen: alle werkbonnen gaan naar '+a+'.')+(cc?' CC: aan.':' CC: uit.')+' Geldt direct; de telefoons halen het op bij het versturen.'}
  catch(e){$('kvRes').textContent='Opslaan mislukt: '+err(e)}b.disabled=false};
+$('syChk').onchange=async function(){var c=this,v=!!c.checked;c.disabled=true;
+ try{await instSet({syncAan:v,t:Date.now(),door:auth.currentUser.email},{merge:true});alog('synchroniseren tussen apparaten',v?'aan':'uit');$('syRes').textContent=v?'Opgeslagen: aan. De apps nemen het over bij het openen (of binnen een half uur).':'Opgeslagen: uit. Alleen beheerders en testaccounts synchroniseren nog.'}
+ catch(e){c.checked=!v;$('syRes').textContent='Opslaan mislukt: '+err(e)}c.disabled=false};
 $('plChk').onchange=async function(){var c=this,v=!!c.checked;c.disabled=true;
  try{await instSet({planAan:v,t:Date.now(),door:auth.currentUser.email},{merge:true});PLANON=v;$('plRes').textContent=v?'Opgeslagen: aan. Kantoor ziet het tabblad Planning; monteurs zien "Mijn planning" in de app (na openen of binnen 2 minuten).':'Opgeslagen: uit. Alleen jij (beheerder) ziet de planning.'}
  catch(e){c.checked=!v;$('plRes').textContent='Opslaan mislukt: '+err(e)}c.disabled=false};

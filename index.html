@@ -1061,13 +1061,13 @@ function listClose(){$('ov2').hidden=true}
 function openBon(id){save();var b=CACHE[id];if(!b)return;S=cp(b);try{localStorage.setItem('mit-wr-cur',id)}catch(e){}init();listClose();window.scrollTo(0,0);toast('Bon geopend',2500)}
 // v212: verwijderde bonnen 30 dagen in de prullenbak (terugzetten in Mijn bonnen)
 var TRK='mit-trash:';
-function trashList(){var L=[],oud=Date.now()-30*864e5;try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k.indexOf(TRK)!==0)continue;var o=JSON.parse(localStorage.getItem(k)||'null');if(!o||(o.d||0)<oud){localStorage.removeItem(k);continue}var b=JSON.parse(o.b||'null');if(b)L.push({id:k.slice(TRK.length),d:o.d,b:b})}}catch(e){}return L.sort(function(a,c){return c.d-a.d})}
+function trashList(){var L=[],oud=Date.now()-30*864e5;try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k.indexOf(TRK)!==0)continue;var o=JSON.parse(localStorage.getItem(k)||'null');if(!o||(o.d||0)<oud){localStorage.removeItem(k);var oid=k.slice(TRK.length);if(localStorage.getItem(PRE+oid)==null){try{window.mitAttDel&&window.mitAttDel(oid)}catch(e){}}continue}var b=JSON.parse(o.b||'null');if(b)L.push({id:k.slice(TRK.length),d:o.d,b:b,c:o.c,r:o.r})}}catch(e){}return L.sort(function(a,c){return c.d-a.d})}
 function trashHtml(){var L=trashList();if(!L.length)return '';return '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Prullenbak ('+L.length+') <span class="hd" style="font-weight:400">· verwijderde bonnen, 30 dagen terug te zetten</span></summary>'+
- L.map(function(x){return '<div class="rw" style="opacity:.85"><b>'+esc(ttl(x.b))+'</b><div class="hd">Verwijderd '+esc(when(x.d))+'</div><div style="margin-top:6px"><button class="btn" data-tr="'+esc(x.id)+'">Terugzetten</button></div></div>'}).join('')+'</details>'}
-function trashBind(){$('items').querySelectorAll('[data-tr]').forEach(function(b){b.onclick=function(){var id=b.dataset.tr;try{var o=JSON.parse(localStorage.getItem(TRK+id)||'null');if(o&&o.b){localStorage.setItem(PRE+id,o.b);localStorage.removeItem(TRK+id);toast('Bon teruggezet.',3000)}}catch(e){toast('Terugzetten lukte niet.',4000)}showList()}})}
+ L.map(function(x){return '<div class="rw" style="opacity:.85"><b>'+esc(ttl(x.b))+'</b><div class="hd">'+(x.c?'Andere versie (op twee apparaten gewijzigd), bewaard ':x.r?'Weggegooid op een ander apparaat, ':'Verwijderd ')+esc(when(x.d))+(x.c&&localStorage.getItem(PRE+x.id)!=null?' · terugzetten wisselt hem om met de versie in Mijn bonnen':'')+'</div><div style="margin-top:6px"><button class="btn" data-tr="'+esc(x.id)+'">Terugzetten</button></div></div>'}).join('')+'</details>'}
+function trashBind(){$('items').querySelectorAll('[data-tr]').forEach(function(b){b.onclick=function(){var id=b.dataset.tr;try{var o=JSON.parse(localStorage.getItem(TRK+id)||'null');if(o&&o.b){var cur=localStorage.getItem(PRE+id);localStorage.setItem(PRE+id,o.b);if(cur&&cur!==o.b){localStorage.setItem(TRK+id,JSON.stringify({d:Date.now(),b:cur,c:1}));toast('Bon teruggezet. De versie die er stond, staat nu in de Prullenbak.',4000)}else{localStorage.removeItem(TRK+id);toast('Bon teruggezet.',3000)}}}catch(e){toast('Terugzetten lukte niet.',4000)}showList()}})}
 // v230: bonnen in de prullenbak (laatste 30 dagen), om kantoor te laten weten dat een niet verstuurde bon is weggegooid
-window.mitPrullenbak=function(){var L=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(TRK)!==0)continue;var o=JSON.parse(localStorage.getItem(k)||'null');if(!o||!o.b)continue;var x=JSON.parse(o.b);if(x&&x.f&&!x.sentAt)L.push(x)}}catch(e){}return L};
-async function delBon(id){try{var raw=localStorage.getItem(PRE+id);if(raw)localStorage.setItem(TRK+id,JSON.stringify({d:Date.now(),b:raw}))}catch(e){}try{localStorage.removeItem(PRE+id)}catch(e){}if(DB){try{await DB.col.doc(id).delete()}catch(e){}}if(S.id===id){S=blank();init()}showList();/* v230: kantoor meteen bijwerken (afspraak niet meer bezig, overgenomen bon weer klaargezet) */setTimeout(function(){try{window.mitInbox&&window.mitInbox.poll()}catch(e){}},300)}
+window.mitPrullenbak=function(){var L=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(TRK)!==0)continue;var o=JSON.parse(localStorage.getItem(k)||'null');if(!o||!o.b||o.c)continue;var x=JSON.parse(o.b);if(x&&x.f&&!x.sentAt)L.push(x)}}catch(e){}return L};
+async function delBon(id){try{var raw=localStorage.getItem(PRE+id);if(raw)localStorage.setItem(TRK+id,JSON.stringify({d:Date.now(),b:raw}))}catch(e){}try{localStorage.removeItem(PRE+id)}catch(e){}try{window.mitSyncDel&&window.mitSyncDel(PRE+id)}catch(e){}if(DB){try{await DB.col.doc(id).delete()}catch(e){}}if(S.id===id){S=blank();init()}showList();/* v230: kantoor meteen bijwerken (afspraak niet meer bezig, overgenomen bon weer klaargezet) */setTimeout(function(){try{window.mitInbox&&window.mitInbox.poll()}catch(e){}},300)}
 async function takeInbox(id){var o=INB[id];if(!o)return;save();S=blank();for(var k in o.f)S.f[k]=o.f[k];if(o.soort)S.soort=o.soort;if(o.days)S.days=o.days;if(o.mats)S.mats=o.mats;if(o.yn)S.yn=o.yn;if(o.lines)S.lines=o.lines;if(o.f.datum)S.days[0].datum=o.f.datum;init();save('Bewaard');try{await DB.inb.doc(id).delete()}catch(e){}$('lb').textContent='Mijn bonnen';listClose();window.scrollTo(0,0);toast('Bon overgenomen. Vul de werkzaamheden aan.',4000)}
 function newBon(){save();S=blank();init();listClose();window.scrollTo(0,0)}
 function resetAll(){newBon()}
@@ -2469,10 +2469,12 @@ var _mk=makePdf;makePdf=async function(){var bon=S,r=await _mk.apply(this,argume
  var list=window.__wbKlant?bon.att.filter(function(a){return a.klant}):bon.att;if(!list.length)return r;
  try{return {blob:await mergeAtt(r.blob,bon,list),name:r.name,fields:r.fields}}catch(e){toast('De bijlagen konden niet aan de PDF worden toegevoegd (eerste keer internet nodig). De PDF is zonder bijlagen gemaakt.',7000);return r}};
 // bon verwijderen: bijlagen ook weg
-var _del=delBon;delBon=async function(id){try{var ks=await allKeys();for(var i=0;i<ks.length;i++)if(String(ks[i]).indexOf(id+'|')===0)await del(ks[i])}catch(e){}return _del.apply(this,arguments)};
+// v236: bijlagen blijven bij weggooien bewaard zolang de bon in de Prullenbak staat (terugzetten = met foto's); de Prullenbak ruimt ze na 30 dagen op
+window.mitAttDel=async function(id){try{var ks=await allKeys();for(var i=0;i<ks.length;i++)if(String(ks[i]).indexOf(id+'|')===0)await del(ks[i])}catch(e){}};
+window.bkAttKeys=async function(id){try{return (await allKeys()).map(String).filter(function(k){return k.indexOf(id+'|')===0})}catch(e){return []}};
 // back-up: bijlagen mee
 function b64(blob){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ok(null)};r.readAsDataURL(blob)})}
-window.bkAttDump=async function(){var o={};try{var ks=await allKeys();for(var i=0;i<ks.length;i++){var v=await get(ks[i]);if(v&&v.blob){var bid=String(ks[i]).split('|')[0];try{if(!localStorage.getItem(PRE+bid))continue}catch(e){}o[ks[i]]={name:v.name,type:v.type,w:v.w,h:v.h,data:await b64(v.blob)}}}}catch(e){}return o};
+window.bkAttDump=async function(only){var o={};try{var ks=await allKeys();for(var i=0;i<ks.length;i++){if(only&&only.indexOf(String(ks[i]).split('|')[0])<0)continue;var v=await get(ks[i]);if(v&&v.blob){var bid=String(ks[i]).split('|')[0];try{if(!localStorage.getItem(PRE+bid))continue}catch(e){}o[ks[i]]={name:v.name,type:v.type,w:v.w,h:v.h,data:await b64(v.blob)}}}}catch(e){}return o};
 window.bkAttLoad=async function(att){for(var k in att){try{var a=att[k],bl=await (await fetch(a.data)).blob();await put(k,{blob:bl,name:a.name,type:a.type,w:a.w,h:a.h})}catch(e){}}};
 window.attRender=renderAtt;window.attAdd=addFiles;
 try{renderAtt()}catch(e){}
@@ -2671,7 +2673,7 @@ function html(){var p=prof(),c=rcfg();
   '<div class="row"><div><div class="lb">Elke vrijdag een melding</div><div class="vl">Als de weeklijst van die week uren heeft maar nog niet naar je leidinggevende is verstuurd.</div></div>'+
   '<label style="display:flex;align-items:center;gap:8px;font-size:14px"><input id="wrOn" type="checkbox" style="width:auto;margin:0"'+(c.on?' checked':'')+'> om <input id="wrT" type="time" value="'+ee(c.tijd)+'" style="width:auto;margin:0;padding:6px"></label></div>'}
 function infoHtml(){return '<h3>Info</h3><div class="vl" style="padding:2px 0 8px">Handleiding: tik op een onderwerp. <a href="handleiding.pdf" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">Hele handleiding als PDF</a></div>'+'<details class="hl"><summary>Wat doet de app</summary><div class="hb"><p>Met de MIT Werkbon-app vul je werkbonnen en je weeklijst in op je telefoon, en verstuur je de bon als PDF naar de klant en naar kantoor. Je maakt één keer een account aan; daarna wordt alles vanzelf in je account bewaard, zodat je niets kwijtraakt als je telefoon stuk of weg is.</p><ul><li><b>Werkbonnen:</b> klantgegevens, werkzaamheden, uren, materialen, handtekeningen en foto\'s.</li><li><b>Weeklijsten:</b> je uren per dag, en de storingsdienst.</li><li><b>Back-up:</b> gaat automatisch naar je account. Je hoeft er niets voor te doen.</li></ul><p>Adres van de app: <b>https://loonlijst-werkbon.vercel.app</b></p></div></details><details class="hl"><summary>App installeren</summary><div class="hb"><p>Je installeert de app één keer; daarna staat hij als icoon <b>MIT Werkbon</b> op je startscherm.</p><p><b>Android (Chrome)</b></p><ol><li>Open https://loonlijst-werkbon.vercel.app in Chrome.</li><li>Tik rechtsboven op de drie puntjes.</li><li>Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.</li></ol><p><b>iPhone (Safari)</b></p><ol><li>Open https://loonlijst-werkbon.vercel.app in Safari.</li><li>Tik onderin op het deel-icoon (vierkant met pijl omhoog).</li><li>Kies <b>Zet op beginscherm</b> en tik op <b>Voeg toe</b>.</li></ol><p>De eerste keer heb je internet nodig. Daarna werkt de app ook zonder internet.</p></div></details><details class="hl"><summary>Account en inloggen</summary><div class="hb"><p>Je maakt <b>één keer</b> een account aan met je voor- en achternaam, je e-mailadres en een zelfgekozen wachtwoord (minimaal 6 tekens). Daarna loopt de app met je door: instellingen, handtekening en e-mailadres bevestigen. Daarna blijf je ingelogd.</p><p>Op het startscherm staat zolang nodig <b>Eerste keer</b> met wat nog niet klaar is. Tik op een regel om het af te maken.</p><p><b>Al een account?</b> (nieuwe telefoon, app opnieuw geïnstalleerd) Kies <b>Inloggen</b>, niet Account aanmaken.</p><p><b>Wachtwoord vergeten?</b> Tik op Inloggen, vul je e-mailadres in en tik op <b>Wachtwoord vergeten?</b> Je krijgt een mail (kijk ook bij ongewenste mail).</p></div></details><details class="hl"><summary>Mijn gegevens</summary><div class="hb"><p>Zet hier één keer je <b>naam</b> en <b>handtekening</b>. Ze komen vanzelf op elke nieuwe bon en op je weeklijst. Op een bon kun je ze nog wijzigen.</p></div></details><details class="hl"><summary>Werkbon invullen en afronden</summary><div class="hb"><ol><li>Startscherm: <b>Werkbonnen</b>.</li><li>Vul de tabbladen in: Opdracht, Werk, Uren, Materialen.</li><li>Bij <b>Uren</b>: per dag datum, reistijd, werktijd en pauze. Valt je reis- of werktijd tussen 11:45 en 13:15, dan is de pauze verplicht (0 als je geen pauze had). De uren komen vanzelf in je weeklijst.</li><li>Bij <b>Afronden</b>: laat de klant tekenen, vul het e-mailadres van de klant in en tik op <b>Afronden: PDF maken en versturen</b>.</li><li>Je ziet de werkbon eerst zoals de PDF wordt. Tik op <b>Versturen</b> en dan <b>Verzenden</b>: de PDF gaat direct naar kantoor. Geen internet? Dan gaat hij vanzelf later.</li><li>Vul bij Werk ook <b>Werk gereed</b> en <b>Reparatiemelding</b> in: kantoor ziet dat in kleur in de mail (GEREED !, NIET GEREED !, REPARATIE MELDING !).</li></ol><p>De app laat eerst zien wat nog ontbreekt. <b>Rood</b> moet eerst ingevuld worden; <b>grijs</b> mag ontbreken (dan <b>Toch afronden</b>). Tik op een regel om ernaartoe te gaan.</p><p><b>Foto\'s of bestanden meesturen:</b> zet bij Werk <b>Aanvullend rapport</b> op Ja en kies Foto(\'s) maken of Bestand(en) toevoegen. Kantoor krijgt alles; de klant alleen wat je aanvinkt bij <i>Ook naar klant</i>.</p><p>Alles wordt meteen bewaard; je hoeft niet op opslaan te drukken.</p></div></details><details class="hl"><summary>Werkbon uit de mail of van papier</summary><div class="hb"><p>De app vult werkbonnr., klant, adres, postcode en plaats, telefoon en omschrijving vanzelf in. Controleer ze altijd even.</p><p><b>Android:</b> open de PDF in je mail, tik op <b>Delen</b> en kies <b>MIT Werkbon</b>.</p><p><b>iPhone:</b> PDF in de mail &gt; Delen &gt; <b>Bewaar in Bestanden</b>. Daarna in de app: <b>Werkbon importeren</b> &gt; <b>Bestand selecteren</b> en kies de PDF.</p><p><b>Papieren bon:</b> Werkbon importeren &gt; <b>Bon scannen</b>. Leg de bon plat, fotografeer recht van boven met de hele bon in beeld en genoeg licht.</p></div></details><details class="hl"><summary>Klantenbestand</summary><div class="hb"><p>Alle collega\'s met een e-mailadres op <b>@mit-installatietechniek.com</b> delen één klantenbestand (naam, adres, postcode en plaats). Heb je een ander e-mailadres, dan kan de beheerder je toelaten.</p><p><b>Eén keer:</b> tandwieltje &gt; Klantenbestand &gt; <b>Bevestigingsmail sturen</b>. Tik op de link in de mail en daarna op <b>Ik heb bevestigd</b>.</p><p><b>Gebruiken:</b> typ bij <b>Naam</b> de eerste letters en kies de klant uit het lijstje. Adres en postcode en plaats worden ingevuld. Heeft een klant meerdere vestigingen, kies dan het juiste adres.</p><p>Nieuwe klanten komen er vanzelf in als je een bon verstuurt. Werkt ook zonder internet.</p></div></details><details class="hl"><summary>Mijn bonnen</summary><div class="hb"><p>Elke bon heeft een label: <b>Open</b> (nog niet afgerond), <b>Afgerond</b> (PDF gemaakt, nog niet verstuurd) of <b>Verstuurd</b>.</p><p>Tik op <b>Niet verstuurd</b> om alleen die bonnen te zien. Heb je een afgeronde bon op een andere manier verstuurd? Tik op <b>Is verstuurd</b>.</p><p>Op het startscherm staat hoeveel bonnen nog niet verstuurd zijn; tik erop om ze te openen.</p></div></details><details class="hl"><summary>Weeklijst versturen</summary><div class="hb"><p>De weeklijst loopt van <b>zaterdag t/m vrijdag</b>. Vul per dag aan wat nog ontbreekt.</p><p>Per dag zijn de eerste 8 uur gewone uren, de rest overuren. Pas je dat zelf aan, dan blijft jouw verdeling staan.</p><ol><li>Zet onderaan je <b>handtekening</b> (staat er al als je die bij Mijn gegevens hebt gezet).</li><li>Tik op <b>Verstuur naar leidinggevende</b>, vul het e-mailadres in (eventueel ook CC) en tik op <b>Verzenden</b>.</li><li>De weeklijst en de verzamel-PDF (weeklijst + alle werkbonnen, zonder foto\'s) gaan direct naar je leidinggevende. Geen internet? Dan gaat hij vanzelf zodra er weer internet is.</li></ol><p>Wil je de losse werkbonnen met foto\'s meesturen, of naar een adres buiten MIT? Tik dan op <b>Via mijn mail-app</b> en kies je mail-app.</p><p>iPhone: staat er <b>Tik nu om te versturen</b> op de knop, tik dan nog een keer.</p><p>Op vrijdag krijg je een herinnering als je weeklijst nog niet verstuurd is.</p></div></details><details class="hl"><summary>Storingsdienst</summary><div class="hb"><p>Zet in de werkbon de knop <b>STORINGSDIENST</b> op <b>JA</b> als je dienst hebt. De uren komen dan in de storingsdienstlijst (vrijdag t/m vrijdag). Die verstuur je apart: Weeklijsten &gt; <b>Storingsdienst</b> &gt; Verstuur naar leidinggevende.</p><p><b>Vergoeding:</b> vink in de storingsdienstlijst per dag <b>Storingsdienst</b> aan. Er komt een regel bij met € 20 (ma t/m vr), € 35 (za en zo) of € 50 (feestdag). Elke storingsbon geeft € 25 per dag dat je ervoor uitrijdt (twee keer op één dag naar dezelfde opdracht = één keer € 25). Heb je volgens het rooster dienst, dan staan de vinkjes vanzelf aan.</p><p><b>Rooster:</b> op het startscherm staat wie nu en volgende week dienst heeft. Tik erop voor je eigen diensten, het hele rooster en de calamiteitennummers, met een <b>Bel</b>-knop.</p><p>De eerste keer vraagt de app of je naam in het rooster klopt. Fout gekoppeld? Tandwieltje &gt; Storingsdienst &gt; <b>Wijzigen</b>.</p><p><b>Herinneringen:</b> een week vooraf, de dag ervoor, en na afloop om de storingsdienstlijst te versturen. Aan- of uitzetten onder het tandwieltje &gt; Storingsdienst.</p></div></details><details class="hl"><summary>Back-up</summary><div class="hb"><p>Als je bent ingelogd, gaat alles vanzelf naar je account: na wijzigingen, bij het sluiten van de app en elke dag. De laatste 7 dagen blijven bewaard; elke bon en weeklijst staat daarnaast altijd in het archief van je account.</p><p><b>Nieuwe telefoon:</b> installeer de app, kies <b>Inloggen</b> en tik op <b>Terugzetten</b> als de app daarom vraagt.</p><p><b>Oudere back-up terugzetten:</b> tandwieltje &gt; Account en online back-up &gt; <b>Terugzetten</b> naast de gewenste datum.</p></div></details><details class="hl"><summary>Problemen oplossen</summary><div class="hb"><ul><li><b>"Er bestaat al een account"</b>: kies Inloggen.</li><li><b>"Wachtwoord klopt niet"</b>: gebruik Wachtwoord vergeten?</li><li><b>"Duurt te lang" / geen internet</b>: controleer je internet, sluit de app helemaal af en open hem opnieuw.</li><li><b>Oude versie</b>: sluit de app helemaal af en open hem twee keer.</li><li><b>Iets anders</b>: maak een schermafbeelding en stuur die naar kantoor.</li></ul></div></details><details class="hl"><summary>Privacy</summary><div class="hb"><p><b>Wat de app bewaart</b></p><ul><li><b>Op je telefoon:</b> je werkbonnen (met klantgegevens, handtekeningen, foto\'s en bijlagen), je weeklijsten, je naam en handtekening en je instellingen.</li><li><b>In je account (online back-up):</b> een kopie daarvan, opgeslagen bij Google (Firebase). Alleen jij en de beheerder van de app kunnen die inzien; de beheerder alleen om te helpen bij problemen of als je gegevens kwijt bent.</li><li><b>Klantenbestand:</b> naam, adres, postcode en plaats van klanten, gedeeld met collega\'s van MIT. Bij elke klant staat wie hem heeft toegevoegd.</li><li><b>Je account:</b> je e-mailadres, wanneer je de app voor het laatst gebruikte en op wat voor toestel, zodat de beheerder kan zien of de back-ups werken.</li><li><b>Foutmeldingen:</b> gaat er iets mis in de app (bijv. een back-up mislukt), dan krijgt de beheerder de foutmelding met je e-mailadres, de app-versie en het soort toestel. Zonder inhoud van je bonnen; na 90 dagen verwijderd.</li></ul><p><b>Wat de app niet doet</b></p><ul><li>Geen reclame, geen tracking en geen locatie.</li><li>Een gescande bon wordt op je telefoon gelezen; de foto gaat nergens heen.</li><li>PDF\'s naar kantoor en je leidinggevende gaan via de mailserver van de app (Brevo); de rest verstuur je met je eigen mail-app.</li>'+((window.MIT_FIREBASE||{}).appCheckKey?'<li>Ter beveiliging controleert Google reCAPTCHA of verzoeken echt uit deze app komen; daarbij gaan technische gegevens, zoals je IP-adres, naar Google.</li>':'')+'</ul><p><b>Hoe lang</b></p><ul><li>Online back-ups: de laatste 7 dagen. Het archief in je account (elke bon en weeklijst) blijft bewaard tot je je account verwijdert.</li><li>Op je telefoon: verstuurde bonnen tot de bewaartermijn die de beheerder instelt (zie tandwieltje &gt; Privacy). Bonnen die nog niet verstuurd zijn blijven staan.</li><li>Je account: tot je het zelf verwijdert, of tot de beheerder het verwijdert als je uit dienst gaat.</li></ul><p><b>Jouw rechten</b></p><ul><li><b>Inzien:</b> alles staat in de app. Een back-up als bestand: tandwieltje &gt; Back-up &gt; Nu maken.</li><li><b>Verwijderen:</b> tandwieltje &gt; Account en online back-up &gt; <b>Account verwijderen</b>. Alles van je telefoon wissen: tandwieltje &gt; Privacy &gt; <b>Wissen</b>.</li><li><b>Vragen:</b> mail naar kantoor, storingen@mit-installatietechniek.com.</li></ul></div></details><details class="hl"><summary>Veiligheid</summary><div class="hb"><ul><li>Zet een schermvergrendeling (pincode of vingerafdruk) op je telefoon: de app blijft ingelogd.</li><li>Deel je wachtwoord met niemand.</li><li>Stuur PDF\'s alleen naar de klant en naar kantoor.</li></ul></div></details>'+'<div class="vl" style="padding:12px 0 4px">MIT Werkbonnen · versie '+APPV+' · gemaakt op '+APPT+'</div>'}
-var APPV='235',APPT='28-11-2026 09:00';window.mitAppV=APPV;
+var APPV='236',APPT='29-11-2026 14:00';window.mitAppV=APPV;
 function bind(rerender){
  var n=$('pfNaam');if(n)n.onchange=function(){var p=prof();p.naam=n.value.trim();setProf(p);fillCurrent();tst('Naam bewaard.',2000)};
  if($('pfSig'))$('pfSig').onclick=function(){padOpen(function(sg){var p=prof();p.sig=sg;setProf(p);fillCurrent();tst('Handtekening bewaard.',2500);rerender&&rerender()})};
@@ -2854,23 +2856,24 @@ async function payload(){var d=new Date(),att=(window.bkAttDump?await window.bkA
    users/{uid}/archief/{sleutel}. De app verwijdert hier nooit iets (alleen bij Account verwijderen). */
 function rcol(){return db.collection('users').doc(user.uid).collection('archief')}
 function arKnown(){try{var o=JSON.parse(localStorage.getItem('cl:arch')||'{}');return o.u===user.uid&&o.h&&o.v?o:{u:user.uid,h:{},v:{}}}catch(e){return {u:user.uid,h:{},v:{}}}}
-async function archive(refs){var data=window.bkKeys(),A=arKnown(),n=0,fout=null;refs=refs||{};
- for(var k in data){if(!/^(mit-wr:|wl:\d|sd:\d|wl:sent:|sd:sent:)/.test(k))continue;try{var v=String(data[k]),bid=k.indexOf('mit-wr:')===0?k.slice(7):null,att={},hs=[];
+async function archive(refs,only,force){var data=window.bkKeys(),A=arKnown(),n=0,fout=null;refs=refs||{};
+ for(var k in data){if(!SYRE.test(k))continue;if(only&&only.indexOf(k)<0)continue;try{var v=String(data[k]),bid=k.indexOf('mit-wr:')===0?k.slice(7):null,att={},hs=[];
   if(bid)for(var ak in refs){if(ak.split('|')[0]===bid){att[ak]=refs[ak];if(hs.indexOf(refs[ak].ref)<0)hs.push(refs[ak].ref)}}
-  var hv=hash(v),h=hv+'|'+hash(JSON.stringify(att));if(A.h[k]===h)continue;
+  var hv=hash(v),h=hv+'|'+hash(JSON.stringify(att));if(!force&&A.h[k]===h)continue;
   var ref=rcol().doc(k.replace(/\//g,'_')),np=v.length>800000?Math.ceil(v.length/CH):0;
+  if(syReady()){var ch=await syCheck(k,ref,A);if(ch==='skip')continue;if(ch==='pull'){try{localStorage.setItem('cl:arch',JSON.stringify(A))}catch(e){}continue}}
   for(var i=0;i<np;i++)await wait(ref.collection('parts').doc(String(i)).set({d:v.slice(i*CH,(i+1)*CH)}),90000);
   for(var x=0;x<hs.length;x++){try{await wait(acol().doc(hs[x]).set({arch:true},{merge:true}),30000)}catch(e){}} // bijlage nooit opruimen
   att=JSON.parse(JSON.stringify(att)); // Firestore weigert lege (undefined) waarden
-  await wait(ref.set({k:k,t:Date.now(),d:np?'':v,parts:np,att:att,hs:hs}),60000);
-  A.h[k]=h;A.v[k]=hv;n++;try{localStorage.setItem('cl:arch',JSON.stringify(A))}catch(e){}}
+  await wait(ref.set({k:k,t:Date.now(),d:np?'':v,parts:np,att:att,hs:hs,dev:syDev(),lm:lmOf(k,v),st:db.now?db.now():Date.now()}),60000);
+  A.h[k]=h;A.v[k]=hv;n++;try{localStorage.setItem('cl:arch',JSON.stringify(A))}catch(e){}syBase(k,nh(k,v))}
   catch(e){if(e&&e.code==='permission-denied')throw e;if(!fout){fout=e;try{fout.bon=k}catch(x){}}}} // volgende bon gewoon proberen
  if(fout)throw fout;return n}
 // staat deze bon (zoals hij nu op de telefoon staat) al in het archief?
 window.mitArchived=function(k){try{if(!user)return false;var v=localStorage.getItem(k);if(v==null)return false;var A=arKnown();return A.v[k]===hash(v)}catch(e){return false}};
 async function arRestore(){tst('Archief wordt opgehaald…',10000);
  try{var q=await wait(rcol().get(),120000),n=0,fail=0,miss=0,att={};
-  for(var i=0;i<q.docs.length;i++){var o=q.docs[i].data()||{},k=o.k;if(!k||!/^(mit-wr:|wl:|sd:)/.test(k))continue;if(localStorage.getItem(k)!=null)continue;
+  for(var i=0;i<q.docs.length;i++){var o=q.docs[i].data()||{},k=o.k;if(!k||!/^(mit-wr:|wl:|sd:)/.test(k)||o.weg)continue;if(localStorage.getItem(k)!=null)continue;
    var v=o.d||'';if(o.parts){var a=[];for(var p=0;p<o.parts;p++){var pp=await wait(q.docs[i].ref.collection('parts').doc(String(p)).get(),60000);a.push(pp.exists?pp.data().d:'')}v=a.join('')}
    if(k.indexOf('mit-wr:')===0){try{var b=JSON.parse(v);b.restoredAt=Date.now();v=JSON.stringify(b)}catch(e){}}
    try{localStorage.setItem(k,v);n++}catch(e){fail++;continue}
@@ -2886,13 +2889,13 @@ function own(u){s('cl:owner',u.uid);s('cl:ownmail',u.email||'')}
 async function backup(why){ // why: 'hand' | 'auto' | 'wijz'
  if(!user||!db||dying||foreign)return 'off';if(!navigator.onLine)return 'offline';if(upBusy)return 'busy';upBusy=true;
  try{var pl=await payload(),txt=pl.txt,h=hash(txt);
-  if(why!=='hand'&&h===g(K.hash)&&Date.now()-(+g(K.last)||0)<864e5){if(!g('cl:arch')){try{await archive(pl.refs)}catch(e){}}upBusy=false;own(user);s('cl:ownk',lkHash());return 'ok'} // niets veranderd
-  var d=new Date(),id=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),ref=col().doc(id),n=Math.max(1,Math.ceil(txt.length/CH)),old=0;
+  if(why!=='hand'&&why!=='sync'&&h===g(K.hash)&&Date.now()-(+g(K.last)||0)<864e5){if(!g('cl:arch')&&!syWait()){try{await archive(pl.refs)}catch(e){}}upBusy=false;own(user);s('cl:ownk',lkHash());return 'ok'} // niets veranderd
+  var d=new Date(),id=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+(why==='sync'?'-voor-sync':''),ref=col().doc(id),n=Math.max(1,Math.ceil(txt.length/CH)),old=0;
   try{var o=await wait(ref.get(),30000);if(o.exists)old=+(o.data().parts)||0}catch(e){if(e&&e.code==='permission-denied')throw e}
   for(var i=0;i<n;i++)await wait(ref.collection('parts').doc(String(i)).set({d:txt.slice(i*CH,(i+1)*CH)}),90000);
   await wait(ref.set({t:d.getTime(),parts:n,size:txt.length,auto:why!=='hand',dev:dev(),v:2,hs:pl.ids,all:pl.all}),60000);
   for(var j=n;j<old;j++){try{await ref.collection('parts').doc(String(j)).delete()}catch(e){}}
-  try{await archive(pl.refs)}catch(e){try{window.mitErr('back-up','Archief bijwerken mislukt: '+((e&&e.code)||'')+' '+msg(e)+(e&&e.bon?' (bij '+String(e.bon).slice(0,40)+')':''))}catch(x){}}
+  if(!syWait())try{await archive(pl.refs)}catch(e){try{window.mitErr('back-up','Archief bijwerken mislukt: '+((e&&e.code)||'')+' '+msg(e)+(e&&e.bon?' (bij '+String(e.bon).slice(0,40)+')':''))}catch(x){}}
   s(K.last,d.getTime());s(K.hash,h);own(user);s('cl:ownk',lkHash());upBusy=false;chip();prune();profile({lastBackup:d.getTime(),size:pl.all});return 'ok'}
  catch(e){upBusy=false;try{window.mitErr('back-up','Online back-up mislukt: '+((e&&e.code)||'')+' '+msg(e))}catch(x){}if(why==='hand')tst('Online back-up mislukt: '+msg(e),6000);return 'fout'}}
 async function prune(){try{var q=await col().orderBy('t','desc').get(),ds=q.docs.slice(KEEP);
@@ -2920,7 +2923,7 @@ function hasLocal(){try{for(var i=0;i<localStorage.length;i++){var k=localStorag
 /* ---------- regel op het startscherm ---------- */
 function chip(){var el=$('acct');if(!el){var a=$('bkSt');if(!a)return;el=document.createElement('div');el.id='acct';a.parentNode.insertBefore(el,a)}
  if(!ON){el.hidden=true;return}el.hidden=false;var l=+g(K.last)||0;
- if(user)el.innerHTML='Account: <b>'+ee(user.email)+'</b><br>Online back-up: '+(l?fd(l):'nog geen')+' · <a href="#" id="acctGo">Beheren</a>';
+ if(user)el.innerHTML='Account: <b>'+ee(user.email)+'</b><br>Online back-up: '+(l?fd(l):'nog geen')+(syReady()&&sySt().pt?'<br>Gesynchroniseerd met je andere apparaten: '+fd(sySt().pt):'')+' · <a href="#" id="acctGo">Beheren</a>';
  else el.innerHTML='Geen account: back-ups staan alleen op dit apparaat. <a href="#" id="acctGo">Inloggen of account aanmaken</a>';
  $('acctGo').onclick=function(e){e.preventDefault();if(user&&window.openSettings)window.openSettings();else showLogin(!auth)}}
 
@@ -2929,6 +2932,7 @@ function html(){if(!ON)return '';var l=+g(K.last)||0,h='<h3>Account en online ba
  if(!user)return h+'<div class="row"><div class="vl">Niet ingelogd. Back-ups worden niet online bewaard.</div><button class="sb" id="clIn" type="button">Inloggen</button></div>';
  h+='<div class="row"><div><div class="lb">'+ee(user.email)+'</div><div class="vl">Back-ups worden automatisch in je account bewaard (na wijzigingen en elke dag). De laatste '+KEEP+' dagelijkse back-ups blijven bewaard. Daarnaast blijft elke bon en weeklijst los in het archief van je account staan; die worden nooit automatisch gewist.</div></div><button class="sb" id="clOut" type="button">Uitloggen</button></div>';
  h+='<div class="row"><div class="vl">Laatste online back-up: '+(l?fd(l):'nog geen')+'</div><button class="sb" id="clNow" type="button">Nu opslaan</button></div>';
+ if(syAan()){var S2=sySt();h+='<div class="row"><div><div class="lb">Synchroniseren tussen apparaten</div><div class="vl">'+(S2.init?'Aan. Je bonnen en weeklijsten zijn gelijk op elk apparaat waarop je met dit account bent ingelogd (telefoon, laptop). Laatst bijgewerkt: '+(S2.pt?fd(S2.pt):'nog niet')+'.':'Wordt aangezet zodra er internet is (eerst wordt een online back-up gemaakt).')+' Is een bon op twee apparaten tegelijk gewijzigd, dan wordt de nieuwste gehouden en staat de andere versie in de Prullenbak.</div></div><button class="sb" id="clSy" type="button">Nu</button></div>'}
  h+='<div class="row" style="display:block"><div class="lb" style="margin-bottom:6px">Online back-ups</div><div id="clList" class="vl">Laden…</div></div>';
  h+='<div class="row"><div><div class="lb">Archief</div><div class="vl">Haal bonnen en weeklijsten terug die wel in je account staan, maar niet meer op deze telefoon (bijv. door de bewaartermijn, per ongeluk verwijderd of een nieuwe telefoon). Wat nu op de telefoon staat blijft zoals het is.</div></div><button class="sb" id="clAr" type="button">Terughalen</button></div>';
  h+='<div class="row"><div class="vl">Wachtwoord wijzigen: je krijgt een e-mail met een link.</div><button class="sb" id="clPw" type="button">E-mail sturen</button></div>';
@@ -2940,7 +2944,7 @@ async function delAccount(pw){if(!user||!db||!auth)return 'Geen verbinding met j
  try{var q=await wait(col().get(),30000);
   for(var i=0;i<q.docs.length;i++){var ps=await q.docs[i].ref.collection('parts').get();for(var k=0;k<ps.docs.length;k++)await ps.docs[k].ref.delete();await q.docs[i].ref.delete()}
   try{var aq=await wait(acol().get(),30000);for(var ai=0;ai<aq.docs.length;ai++){var an=+(aq.docs[ai].data()||{}).parts||1;for(var ap=0;ap<an;ap++){try{await aq.docs[ai].ref.collection('parts').doc(String(ap)).delete()}catch(e){}}await aq.docs[ai].ref.delete()}}catch(e){}s('cl:atts',null);
-  try{var rq=await wait(rcol().get(),60000);for(var ri=0;ri<rq.docs.length;ri++){var rn=+(rq.docs[ri].data()||{}).parts||0;for(var rp=0;rp<rn;rp++){try{await rq.docs[ri].ref.collection('parts').doc(String(rp)).delete()}catch(e){}}await rq.docs[ri].ref.delete()}}catch(e){}s('cl:arch',null);
+  try{var rq=await wait(rcol().get(),60000);for(var ri=0;ri<rq.docs.length;ri++){var rn=+(rq.docs[ri].data()||{}).parts||0;for(var rp=0;rp<rn;rp++){try{await rq.docs[ri].ref.collection('parts').doc(String(rp)).delete()}catch(e){}}await rq.docs[ri].ref.delete()}}catch(e){}s('cl:arch',null);s(SYK,null);s('cl:sybk',null);STY=null;
   try{await wait(db.collection('monteurs').doc(user.uid).delete(),15000)}catch(e){}s('cl:mon',null);
   await wait(db.collection('users').doc(user.uid).delete(),30000);
   await wait(auth.deleteMe(),30000)}
@@ -2955,6 +2959,7 @@ function bind(rerender){var q=$;
    else tst('De online back-up is niet gelukt'+(navigator.onLine?'':' (geen internet)')+'. Er is niets gewist; je bonnen staan nog op deze telefoon.',8000)}
   try{await auth.signOut()}catch(e){}document.getElementById('ovSet').hidden=true};
  if(q('clAr'))q('clAr').onclick=async function(){var ok=await ask('<b>Bonnen uit het archief terughalen?</b><p class="hd" style="font-size:14px">Alles wat in je account bewaard is maar niet meer op deze telefoon staat, wordt teruggezet. Bonnen die nu op de telefoon staan, blijven zoals ze zijn.</p>','Terughalen','Annuleren');if(ok)arRestore()};
+ if(q('clSy'))q('clSy').onclick=async function(){this.disabled=true;this.textContent='Bezig…';if(!navigator.onLine)tst('Geen internet. Het gebeurt vanzelf zodra je weer online bent.',5000);else{await syCycle();tst(sySt().init?'Bijgewerkt.':'Synchroniseren lukte nog niet. Probeer het zo nog eens.',4000)}rerender&&rerender()};
  if(q('clNow'))q('clNow').onclick=async function(){this.disabled=true;this.textContent='Bezig…';var r=await backup('hand');if(r==='ok')tst('Online back-up opgeslagen.',3000);else if(r==='offline')tst('Geen internet. De back-up wordt gemaakt zodra je weer online bent.',5000);rerender&&rerender()};
  if(q('clDel'))q('clDel').onclick=async function(){var bt=this;
   var ok=await ask('<b>Account definitief verwijderen?</b><p class="hd" style="font-size:14px">Je account en al je online back-ups worden verwijderd. Dit kan niet ongedaan worden gemaakt. Verstuurde PDF\'s en klanten in het gedeelde klantenbestand blijven bestaan.</p><label for="clDelPw" style="font-size:14px">Je wachtwoord ter bevestiging</label><input id="clDelPw" type="password" autocomplete="current-password" style="width:100%;margin:4px 0 10px"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input id="clDelWipe" type="checkbox" checked style="width:auto;margin:0"> Ook alle bonnen en weeklijsten op dit apparaat wissen</label>','Definitief verwijderen','Annuleren');
@@ -2993,7 +2998,8 @@ async function swap(u){ // gegevens van de vorige eigenaar wissen, ingelogd blij
 /* ---------- na inloggen ---------- */
 async function afterLogin(){
  var wasFresh=fresh;fresh=false;profile(wasFresh?{since:Date.now()}:{});
- if(!hasLocal()){ // nieuw toestel of na herinstallatie: laatste back-up aanbieden
+ await syConf();if(syOn()){setTimeout(syCycle,wasFresh?2500:6000);SY.conf=Date.now()} // v236: synchroniseren haalt alles zelf op
+ if(!hasLocal()&&!syOn()){ // nieuw toestel of na herinstallatie: laatste back-up aanbieden
   try{var a=await list(1);if(a.length){var ok=await ask('<b>Back-up gevonden</b><p class="hd" style="font-size:14px">In je account staat een back-up van '+fd(a[0].t)+'. Wil je je bonnen en weeklijsten op dit apparaat terugzetten?</p>','Terugzetten','Niet nu');if(ok){restore(a[0].id);return}}}catch(e){}}
  else if(wasFresh)setTimeout(function(){backup('auto')},1500);
  setTimeout(function(){backup('auto')},20000)}
@@ -3018,7 +3024,139 @@ async function start(){
  setInterval(function(){if(user&&document.visibilityState==='visible')checkBlock()},5*60e3);
  document.addEventListener('visibilitychange',function(){if(user&&document.visibilityState==='visible')checkBlock()});
  document.addEventListener('visibilitychange',function(){if(user&&document.visibilityState==='hidden')backup('wijz')});
- window.addEventListener('online',function(){if(user)setTimeout(function(){backup('wijz')},3000)})}
+ window.addEventListener('online',function(){if(user)setTimeout(function(){backup('wijz')},3000)});
+ // v236: synchroniseren: elke 30 seconden als de app open staat, bij terugkomen in de app en bij weer online; bij wegklikken meteen wegschrijven
+ setInterval(function(){if(!user||document.visibilityState!=='visible')return;if(Date.now()-(SY.conf||0)>30*60e3){SY.conf=Date.now();syConf()}if(syOn())syCycle()},30e3);
+ document.addEventListener('visibilitychange',function(){if(!user)return;if(document.visibilityState==='visible'){if(syOn())sySoon(1500)}else if(syReady()){sySave();syPush()}});
+ window.addEventListener('online',function(){if(user&&syOn())sySoon(3000)})}
+
+/* ---------- v236: synchroniseren tussen apparaten (telefoon, laptop, tablet) ----------
+   Bouwt op het archief (users/{uid}/archief/{sleutel}): elk apparaat zet daar zijn gewijzigde bonnen en weeklijsten in
+   (met servertijd st, apparaat dev en wijzigtijd lm) en haalt op wat een ander apparaat heeft veranderd.
+   Veiligheden:
+   - per bon/lijst wordt onthouden welke versie het laatst gelijk was (basis). Alleen als hij op dit apparaat sindsdien niet is
+     veranderd, wordt hij overschreven. Is hij op beide apparaten veranderd, dan wint de nieuwste en gaat de andere versie naar de
+     Prullenbak (weeklijst: in de back-up van dit apparaat). Er raakt dus niets stil kwijt.
+   - weggooien gaat alleen mee als iemand zelf een bon weggooit (niet de bewaartermijn of Alles wissen), en komt op het andere
+     apparaat ook in de Prullenbak (30 dagen). Is de bon daar intussen gewijzigd, dan blijft hij staan.
+   - de open bon (of weeklijst) wordt nooit onder iemands handen veranderd; dat gebeurt pas als hij gesloten is.
+   - zonder internet blijft alles staan en gaat het mee zodra er weer verbinding is.
+   - de eerste keer: eerst een online back-up van dit apparaat, daarna samenvoegen. */
+var SYRE=/^(mit-wr:|wl:\d|sd:\d|wl:sent:|sd:sent:)/,SYK='cl:sync',SY={apply:0,busy:false,pull:false,first:false,t:null,touch:{},full:false,note:{}},STY=null;
+function syDev(){var d=g('cl:sydev');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);s('cl:sydev',d)}return d}
+function sySt(){if(!user)return {b:{},del:{},pend:{},lm:{}};if(!STY||STY.u!==user.uid){var o=null;try{o=JSON.parse(g(SYK)||'null')}catch(e){}
+  if(!o||o.u!==user.uid)o={u:user.uid,init:0,last:0};o.b=o.b||{};o.del=o.del||{};o.pend=o.pend||{};o.lm=o.lm||{};STY=o}return STY}
+function sySave(){try{if(STY&&user&&STY.u===user.uid)localStorage.setItem(SYK,JSON.stringify(STY))}catch(e){}}
+// vergelijkwaarde van een bon/lijst: zonder de tijdstempels die bij elk openen/bewaren veranderen
+function nh(k,v){if(v==null)return null;if(k.indexOf('mit-wr:')===0){try{var b=JSON.parse(v);if(b&&typeof b==='object'){delete b.upd;delete b.restoredAt;return 'n'+hash(JSON.stringify(b))}}catch(e){}}return 'n'+hash(String(v))}
+function lmOf(k,v){if(k.indexOf('mit-wr:')===0){try{var b=JSON.parse(v);return +b.upd||+b.sentAt||0}catch(e){return 0}}return +(sySt().lm[k])||0}
+function syBase(k,h){if(!user)return;var S2=sySt();S2.b[k]=h;delete S2.del[k];sySave()}
+function arSet(A,k,v,att){A.v[k]=hash(v);A.h[k]=hash(v)+'|'+hash(JSON.stringify(att||{}))}
+function syIsAdm(){var e=String(user&&user.email||'').toLowerCase();return String((window.MIT_FIREBASE||{}).adminEmail||'').toLowerCase().split(/[,;\s]+/).indexOf(e)>=0}
+function syAan(){if(!user)return false;if(syIsAdm())return true;var e=String(user.email||'').toLowerCase(),c=null;try{c=JSON.parse(g('cl:syaan')||'null')}catch(x){}
+ return !!(c&&(c.aan||(c.test||[]).indexOf(e)>=0))}
+async function syConf(){if(!user||!db)return;try{var d=await wait(db.collection('instellingen').doc('app').get(),20000),o=d.exists?(d.data()||{}):{};
+ s('cl:syaan',JSON.stringify({aan:o.syncAan===true,test:Array.isArray(o.testAcc)?o.testAcc.map(function(x){return String(x).toLowerCase()}):[],t:Date.now()}))}catch(e){}}
+function syOn(){return !!(user&&db&&db.now&&db.ts&&!foreign&&!dying&&syAan())}
+function syReady(){return syOn()&&!!sySt().init}
+function syWait(){return syOn()&&!sySt().init} // aan, maar nog niet samengevoegd: het archief niet blind overschrijven, dat doet de eerste keer synchroniseren
+// wordt deze bon/lijst nu bewerkt? Dan niet veranderen (pas als hij gesloten is)
+function syBusyKey(k){if(window.__pvSwap)return true;
+ try{var hm=document.getElementById('home');if(hm&&!hm.hidden)return false;
+  if(k.indexOf('mit-wr:')===0){var ow=document.getElementById('appWB'),ov=document.getElementById('ov2'),C=window.S;return !!(C&&('mit-wr:'+C.id)===k&&ow&&!ow.hidden&&ov&&ov.hidden)}
+  var wl=document.getElementById('appWL');return !!(wl&&!wl.hidden)}catch(e){}return false}
+function syNote(k){if(SY.note[k])return;SY.note[k]=1;
+ tst(k.indexOf('mit-wr:')===0?'Deze bon is ook op een ander apparaat gewijzigd. Ga naar Mijn bonnen om de nieuwste versie te zien. Werk je hier verder, dan blijven beide versies bewaard.':'Een weeklijst is op een ander apparaat gewijzigd. Die wordt bijgewerkt als je de weeklijsten sluit.',7000)}
+async function syVal(snap,o){if(!o.parts)return o.d||'';var a=[];for(var p=0;p<o.parts;p++){var pp=await wait(snap.ref.collection('parts').doc(String(p)).get(),60000);a.push(pp.exists?pp.data().d:'')}return a.join('')}
+function syWrite(k,v){SY.apply++;try{localStorage.setItem(k,v)}finally{SY.apply--}
+ if(k.indexOf('mit-wr:')===0&&window.S&&('mit-wr:'+window.S.id)===k){try{window.S=JSON.parse(v);if(window.init)window.init()}catch(e){}}}
+// andere versie bewaren: bon in de Prullenbak (c = op twee apparaten gewijzigd, r = op een ander apparaat weggegooid), weeklijst in de back-up
+function syTrash(k,v,c){if(v==null)return;if(k.indexOf('mit-wr:')===0){try{localStorage.setItem('mit-trash:'+k.slice(7),JSON.stringify({d:Date.now(),b:v,c:c?1:0,r:c?0:1}))}catch(e){}}
+ else{try{localStorage.setItem('mit-wlc:'+k,JSON.stringify({d:Date.now(),b:v}))}catch(e){}}}
+async function syAtt(k,o){if(k.indexOf('mit-wr:')!==0||!o||!o.att||!window.bkAttKeys||!window.bkAttLoad)return 0;var bid=k.slice(7),have=await window.bkAttKeys(bid),miss=0,att={};
+ for(var ak in o.att){if(have.indexOf(ak)>=0)continue;var r=o.att[ak];try{att[ak]={name:r.name,type:r.type,w:r.w,h:r.h,data:await attGet(r.ref)}}catch(e){miss++}}
+ if(Object.keys(att).length)await window.bkAttLoad(att);return miss}
+function syOud(v){var d=+(g('mit-keep')||0);if(!d)return false;try{var b=JSON.parse(v);return !!(b&&b.sentAt&&Math.max(+b.sentAt||0,+b.upd||0,+b.restoredAt||0)<Date.now()-d*864e5)}catch(e){return false}}
+// een versie uit het account verwerken; geeft terug wat er gebeurde
+async function syApply(k,o,rv,A){var S2=sySt();if(syBusyKey(k)){S2.pend[k]=1;syNote(k);return 'wacht'}
+ delete S2.pend[k];
+ var L=localStorage.getItem(k),ln=nh(k,L),rn=o.weg?'weg':nh(k,rv),base=S2.b[k],bon=k.indexOf('mit-wr:')===0;
+ if(base==null&&L!=null&&A.v[k]&&A.v[k]===hash(L))base=ln; // eerste keer: zoals dit apparaat hem zelf in het archief zette, is hier sindsdien niet veranderd
+ if(rn===base){if(L!=null&&ln!==rn)SY.touch[k]=1;return 'gelijk'} // daar niet veranderd sinds de laatste keer gelijk (wat hier veranderd is, gaat zo mee)
+ if(o.weg){if(L==null){S2.b[k]='weg';delete S2.del[k];return 'gelijk'}
+  if(ln===base||(base==null&&lmOf(k,L)<=(+o.lm||+o.t||0))){syTrash(k,L,0);localStorage.removeItem(k);S2.b[k]='weg';delete A.v[k];delete A.h[k];
+   if(bon&&window.S&&window.S.id===k.slice(7)){try{window.S=window.blank();window.init()}catch(e){}}return 'weg'}
+  S2.b[k]='weg';SY.touch[k]=1;return 'houd'} // hier gewijzigd na de laatste keer gelijk: blijft staan en gaat weer mee
+ if(L!=null&&ln===rn){S2.b[k]=rn;arSet(A,k,L,o.att);await syAtt(k,o);return 'gelijk'}
+ if(L==null){
+  if(S2.del[k]&&base===rn)return 'houd'; // hier weggegooid, daar niet meer gewijzigd: weggooien gaat mee
+  if(!S2.init&&bon&&A.v[k]){if(localStorage.getItem('mit-trash:'+k.slice(7))!=null)S2.del[k]=Date.now();S2.b[k]=rn;return S2.del[k]?'houd':'gelijk'} // eerste keer: stond hier al, is weggegooid of door de bewaartermijn weg
+  if(bon&&syOud(rv)){S2.b[k]=rn;return 'gelijk'} // oude verstuurde bon (bewaartermijn): niet terugzetten
+  delete S2.del[k];syWrite(k,rv);S2.b[k]=rn;arSet(A,k,rv,o.att);await syAtt(k,o);return 'nieuw'}
+ if(ln===base){syWrite(k,rv);S2.b[k]=rn;arSet(A,k,rv,o.att);await syAtt(k,o);return 'bij'}
+ // op beide apparaten gewijzigd: de nieuwste wint, de andere blijft bewaard
+ var lt=lmOf(k,L),rt=+o.lm||+o.t||0;S2.b[k]=rn;
+ if(rt>=lt){syTrash(k,L,1);syWrite(k,rv);arSet(A,k,rv,o.att);await syAtt(k,o);return 'conflict'}
+ syTrash(k,rv,1);SY.touch[k]=1;return 'conflict-houd'}
+// vlak voor het wegschrijven: heeft een ander apparaat hem intussen veranderd?
+async function syCheck(k,ref,A){var S2=sySt(),m;
+ try{m=await wait(ref.get(),30000)}catch(e){if(e&&e.code==='permission-denied')throw e;return 'skip'}
+ if(!m.exists)return 'write';var o=m.data()||{},rv=o.weg?null:await syVal(m,o),rn=o.weg?'weg':nh(k,rv);
+ if(rn===S2.b[k])return 'write';
+ var L=localStorage.getItem(k);if(L!=null&&rn===nh(k,L)){S2.b[k]=rn;arSet(A,k,L,o.att);sySave();return 'pull'}
+ if(syBusyKey(k)){S2.pend[k]=1;sySave();return 'skip'}
+ var r=await syApply(k,o,rv,A);sySave();SY.tel=SY.tel||syTel();syAdd(SY.tel,r);
+ return (r==='houd'||r==='conflict-houd')?'write':'pull'}
+function syShow(t){if(!t)return;var n=(t.nieuw||0)+(t.bij||0),h=[];
+ if(n)h.push('Bijgewerkt vanaf je andere apparaat: '+n+(n===1?' bon of lijst.':' bonnen of lijsten.'));
+ if(t.weg)h.push(t.weg+(t.weg===1?' bon is':' bonnen zijn')+' op een ander apparaat weggegooid; hier staan ze in de Prullenbak.');
+ if(t.conflict)h.push(t.conflict+(t.conflict===1?' bon of lijst was':' bonnen of lijsten waren')+' op twee apparaten gewijzigd: de nieuwste is gehouden, de andere versie staat in de Prullenbak.');
+ if(h.length)tst(h.join(' '),8000);
+ if(n||t.weg||t.conflict){try{var ov=document.getElementById('ov2');if(ov&&!ov.hidden&&window.showList)window.showList()}catch(e){}try{window.WL_reload&&window.WL_reload()}catch(e){}}}
+function syTel(){return {nieuw:0,bij:0,weg:0,conflict:0,wacht:0,gelijk:0,houd:0}}
+function syAdd(tel,r){if(r==='conflict-houd')r='conflict';if(tel[r]!=null)tel[r]++}
+async function syPull(full){if(!syOn()||SY.pull||!navigator.onLine)return null;SY.pull=true;var S2=sySt(),tel=syTel();
+ try{var A=arKnown(),since=full?0:Math.max(0,(+S2.last||0)-120000),q=since?rcol().where('st','>',db.ts(since)):rcol(),res=await wait(q.get(),full?180000:60000),mx=+S2.last||0,docs=res.docs.slice();
+  for(var pk in S2.pend){if(syBusyKey(pk))continue;if(docs.some(function(d){return (d.data()||{}).k===pk}))continue; // uitgesteld: nu opnieuw bekijken
+   try{var pm=await wait(rcol().doc(pk.replace(/\//g,'_')).get(),30000);if(pm.exists)docs.push(pm);else delete S2.pend[pk]}catch(e){}}
+  for(var i=0;i<docs.length;i++){var d=docs[i],o=d.data()||{},k=o.k;if(!k||!SYRE.test(k))continue;
+   var st=o.st&&o.st.toMillis?o.st.toMillis():0;if(st>mx)mx=st;
+   if(!full&&o.dev===syDev()&&!S2.pend[k])continue; // eigen wijziging
+   try{var rv=o.weg?null:await syVal(d,o);syAdd(tel,await syApply(k,o,rv,A))}catch(e){if(e&&e.code==='permission-denied')throw e}}
+  try{localStorage.setItem('cl:arch',JSON.stringify(A))}catch(e){}
+  S2.last=mx;S2.pt=Date.now();sySave();SY.pull=false;if(full||tel.nieuw||tel.bij||tel.weg||tel.conflict||tel.wacht)syLog('ophalen: '+JSON.stringify(tel));syShow(tel);return tel}
+ catch(e){SY.pull=false;syLog('ophalen fout: '+((e&&e.code)||e));try{window.mitErr('sync','Synchroniseren (ophalen) mislukt: '+((e&&e.code)||'')+' '+msg(e))}catch(x){}return null}}
+async function syPush(){if(!syReady()||SY.busy||!navigator.onLine)return 'off';SY.busy=true;var S2=sySt(),dirty=[],scan=[];SY.tel=SY.tel||syTel();
+ try{var all=window.bkKeys();scan=SY.full?Object.keys(SY.touch):Object.keys(all);SY.touch={};
+  scan.forEach(function(k){if(!SYRE.test(k)||all[k]==null)return;if(S2.b[k]!==nh(k,all[k]))dirty.push(k)});
+  var dels=Object.keys(S2.del); // weggegooide bonnen
+  for(var j=0;j<dels.length;j++){var dk=dels[j];if(localStorage.getItem(dk)!=null){delete S2.del[dk];continue}
+   var ref=rcol().doc(dk.replace(/\//g,'_')),A=arKnown(),ch=await syCheck(dk,ref,A);
+   if(ch==='write'){await wait(ref.set({k:dk,weg:true,t:Date.now(),lm:+S2.del[dk]||Date.now(),dev:syDev(),st:db.now()},{merge:true}),30000);S2.b[dk]='weg';delete S2.del[dk]}
+   try{localStorage.setItem('cl:arch',JSON.stringify(A))}catch(e){}sySave()}
+  if(dirty.length){var bids=dirty.filter(function(k){return k.indexOf('mit-wr:')===0}).map(function(k){return k.slice(7)}),att=bids.length&&window.bkAttDump?await window.bkAttDump(bids):{},r=await attUp(att);
+   await archive(r.refs,dirty,true)}
+  SY.full=true;S2.ut=Date.now();sySave();SY.busy=false;var t=SY.tel;SY.tel=null;syShow(t);chip();return 'ok'}
+ catch(e){SY.busy=false;SY.tel=null;syLog('wegschrijven fout: '+((e&&e.code)||e));dirty.forEach(function(k){SY.touch[k]=1});try{window.mitErr('sync','Synchroniseren (wegschrijven) mislukt: '+((e&&e.code)||'')+' '+msg(e))}catch(x){}return 'fout'}}
+// de eerste keer op dit apparaat: eerst een back-up, dan alles samenvoegen
+function syLog(t){(SY.log=SY.log||[]).push(new Date().toISOString().slice(11,19)+' '+t);if(SY.log.length>40)SY.log.shift()}
+async function syFirst(){if(SY.first||!syOn()||!navigator.onLine)return false;SY.first=true;syLog('eerste keer: start');
+ try{if(hasLocal()&&g('cl:sybk')!==user.uid){var r=await backup('sync');syLog('back-up voor samenvoegen: '+r);if(r!=='ok'){SY.first=false;return false}s('cl:sybk',user.uid)} // aparte back-up (één keer), wordt niet overschreven
+  var tr=rcol().doc('_tijd');await wait(tr.set({st:db.now(),dev:syDev()}),30000);var tm=await wait(tr.get(),30000),tv=(tm.data()||{}).st,t0=tv&&tv.toMillis?tv.toMillis():0;
+  var tel=await syPull(true);syLog('alles ophalen: '+(tel?JSON.stringify(tel):'mislukt'));if(!tel){SY.first=false;return false}
+  var S2=sySt();S2.init=Date.now();if(t0>(+S2.last||0))S2.last=t0;sySave();SY.full=false;
+  await syPush();chip();
+  tst('Synchroniseren staat aan: je bonnen en weeklijsten worden gelijk gehouden op al je apparaten (telefoon, laptop).',7000);SY.first=false;return true}
+ catch(e){SY.first=false;try{window.mitErr('sync','Synchroniseren (eerste keer) mislukt: '+((e&&e.code)||'')+' '+msg(e))}catch(x){}return false}}
+async function syCycle(){clearTimeout(SY.t);SY.t=null;if(!syOn())return;sySave();if(!sySt().init){await syFirst();return}await syPull(false);await syPush()}
+function sySoon(ms){if(!user)return;clearTimeout(SY.t);SY.t=setTimeout(syCycle,ms==null?6000:ms)}
+function syTouch(k){SY.touch[k]=1;if(!user)return;var S2=sySt();if(k.indexOf('mit-wr:')!==0)S2.lm[k]=Date.now();if(S2.del[k])delete S2.del[k];if(syReady())sySoon()}
+// elke wijziging in een bon of lijst opmerken (ook uit de weeklijst-module); niet als de synchronisatie zelf schrijft
+(function(){try{var P=Storage.prototype,o=P.setItem;P.setItem=function(k,v){var r=o.apply(this,arguments);try{if(!SY.apply&&this===window.localStorage&&SYRE.test(k))syTouch(k)}catch(e){}return r}}catch(e){}})();
+window.mitSyncDel=function(k){try{if(!user||!syReady()||!SYRE.test(k))return;var S2=sySt();S2.del[k]=Date.now();sySave();sySoon(3000)}catch(e){}};
+function syPend(){try{if(STY&&Object.keys(STY.pend).length)sySoon(800)}catch(e){}}
+(function(){try{var oa=window.openApp;if(oa)window.openApp=function(){var r=oa.apply(this,arguments);syPend();return r};var sl=window.showList;if(sl)window.showList=function(){var r=sl.apply(this,arguments);syPend();return r};var sh=window.showHome;if(sh)window.showHome=function(){var r=sh.apply(this,arguments);syPend();return r}}catch(e){}})();
+window.mitSync={on:syOn,ready:syReady,cycle:syCycle,pull:syPull,push:syPush,state:sySt,conf:syConf,log:function(){return (SY.log||[]).slice()}};
 
 window.mitCloud={on:function(){return ON},ready:function(){return !!(user&&db)},fb:function(){return {auth:auth,db:db,user:user}},backup:backup,html:html,bind:bind,chip:chip,ask:ask,logout:function(){dying=true;return auth?auth.signOut():Promise.resolve()}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();

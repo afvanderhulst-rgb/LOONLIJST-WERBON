@@ -3,6 +3,32 @@ De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alle
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)
 kunnen achterhaald zijn: bij twijfel geldt INSTALLATIE.txt.
 
+v236 - SYNCHRONISEREN TUSSEN APPARATEN (app + beheer, 29-11-2026)
+- Bonnen en weeklijsten (met foto's en bijlagen) blijven gelijk op elk apparaat waarop een monteur met hetzelfde account is
+  ingelogd, bijv. telefoon en laptop. Werkt via het archief in het account (users/{uid}/archief), dat nu ook de servertijd (st),
+  het apparaat (dev) en de wijzigtijd (lm) bijhoudt. Elke 30 seconden als de app open staat, bij terugkomen in de app, bij weer
+  online en ca. 6 seconden na een wijziging.
+- Aan/uit: Beheer > Instellingen > "Synchroniseren tussen apparaten" (instellingen/app.syncAan). Zolang dit uit staat, geldt het
+  alleen voor beheerders en testaccounts, zodat het eerst getest kan worden.
+- Veiligheden:
+  * De eerste keer maakt de app eerst een aparte online back-up ("<datum>-voor-sync", wordt niet overschreven) en voegt dan samen.
+    Een leeg apparaat (nieuwe laptop) haalt alles uit het account op; de vraag "Back-up gevonden" komt dan niet meer.
+  * Per bon/lijst onthoudt de app welke versie het laatst gelijk was. Is hij op beide apparaten gewijzigd, dan wint de nieuwste en
+    staat de andere versie in de Prullenbak ("Andere versie (op twee apparaten gewijzigd)"); terugzetten wisselt de twee om.
+    Bij een weeklijst wordt de andere versie in de back-up van dat apparaat bewaard (mit-wlc:...).
+  * Alleen openen/bewaren zonder echte wijziging telt niet als wijziging.
+  * Weggooien gaat mee naar de andere apparaten, maar komt daar in de Prullenbak ("Weggegooid op een ander apparaat", 30 dagen).
+    Is de bon daar intussen gewijzigd, dan wint de wijziging en blijft hij staan. De bewaartermijn en "Alles wissen" gaan niet mee.
+    Het archief houdt de inhoud van weggegooide bonnen (weg: true); Archief > Terughalen haalt ze niet terug.
+  * De bon (of weeklijst) die open staat wordt niet onder je handen veranderd; dat gebeurt pas als je hem sluit (melding).
+  * Zonder internet blijft alles staan en gaat het mee zodra er weer verbinding is.
+  * Oude verstuurde bonnen buiten de bewaartermijn worden niet op een ander apparaat teruggezet.
+- Instellingen > Account en online back-up: regel "Synchroniseren tussen apparaten" met tijd en knop "Nu".
+- Ook voor iedereen (los van synchroniseren): foto's en bijlagen van een weggegooide bon blijven bewaard zolang de bon in de
+  Prullenbak staat (terugzetten = met foto's); na 30 dagen ruimt de Prullenbak ze op.
+- Geen nieuwe Firestore-regels nodig (users/{uid}/** bestond al). Eerst met een testaccount op telefoon + laptop proberen,
+  daarna in beheer aanzetten voor iedereen.
+
 TESTACCOUNTS VOOR DEMO'S (beheer + kantoor + server, 28-11-2026)
 - Beheer > Instellingen > "Testaccounts (voor demo's)": e-mailadres toevoegen (bijv. eigen adres met +demo). Een adres buiten
   @mit-installatietechniek.com wordt meteen toegelaten. Opgeslagen in instellingen/app.testAcc.

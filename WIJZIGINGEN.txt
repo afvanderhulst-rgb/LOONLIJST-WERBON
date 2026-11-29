@@ -3,6 +3,11 @@ De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alle
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)
 kunnen achterhaald zijn: bij twijfel geldt INSTALLATIE.txt.
 
+v237 - INSTELLINGEN OPGERUIMD (app, 29-11-2026)
+- Tandwieltje: het kopje "Klantenbestand" is weg; het klantenbestand werkt vanzelf. Het kopje komt alleen nog als het
+  e-mailadres nog niet bevestigd is (dan met de knop Bevestigingsmail sturen).
+- Mappen: "Map voor werkbonnen uit de mail" is weg. (Wie al een map had gekozen: de app blijft daar gewoon in kijken.)
+
 v236 - SYNCHRONISEREN TUSSEN APPARATEN (app + beheer, 29-11-2026)
 - Bonnen en weeklijsten (met foto's en bijlagen) blijven gelijk op elk apparaat waarop een monteur met hetzelfde account is
   ingelogd, bijv. telefoon en laptop. Werkt via het archief in het account (users/{uid}/archief), dat nu ook de servertijd (st),

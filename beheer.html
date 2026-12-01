@@ -732,7 +732,7 @@ var PLAN_NIET=['a.f.vanderhulst@gmail.com'];
 function planMonteurs(){return monteurs().filter(function(u){return PLAN_NIET.indexOf(String(u.email||'').toLowerCase())<0})}
 function monteurs(){return USERS.filter(function(u){return u.email&&PLAN_NIET.indexOf(String(u.email).toLowerCase())<0&&!UITD[String(u.email).toLowerCase()]}).slice().sort(function(a,b){return uLabel(a).localeCompare(uLabel(b))})}
 function opts(sel){return '<option value="">Kies monteur…</option>'+monteurs().map(function(u){return '<option value="'+ee(u.uid)+'"'+(u.uid===sel?' selected':'')+'>'+ee(uLabel(u))+'</option>'}).join('')}
-function gTitle(g,name){var a=String((g&&g.wadres)||'').split(NL);return (g&&g.wb?'Werkbon '+g.wb:name)+(a[0]?' · '+a[0]:'')}
+function gTitle(g,name){var a=String((g&&g.wadres)||'').split(NL);return (g&&g.wb?g.wb:name)+(a[0]?' · '+a[0]:'')} // v239 (kantoor): beginnen met het bonnummer, zonder 'Werkbon'
 function gSub(g){var a=String((g&&g.wadres)||'').split(NL);return [a[1],a[2]].filter(Boolean).join(', ')+(g&&g.da?' · afspraak '+g.da+(g.tijd?' '+g.tijd:''):'')}
 /* ---------- klaarzetten per mail: adres per monteur (zelfde regel als de server, functions/index.js) ---------- */
 function slugN(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'')}
@@ -795,7 +795,7 @@ function startLive(){if(UNSUB||!db)return;try{UNSUB=db.collection('inbox').order
   var L=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;o.ref=d.ref;return o});
   L.forEach(function(o){if(SEEN[o.id]==='klaar'&&o.status==='opgehaald')ping(o);SEEN[o.id]=o.status});
   SENT=L.filter(function(o){return !oudS(o)&&o.status!=='ingetrokken'});TRASH=L.filter(function(o){return !oudS(o)&&o.status==='ingetrokken'});drawSent();try{drawPlan()}catch(e){}},function(){UNSUB=null})}catch(e){UNSUB=null}}
-function ping(o){var t=(o.voorNaam||o.voorMail||'De monteur')+' heeft '+gTitle(o.g,o.bestand)+' overgenomen.';kToast('✓ '+t,8000);
+function ping(o){var t=(o.voorNaam||o.voorMail||'De monteur')+' heeft '+((o.g||{}).wb?'werkbon ':'')+gTitle(o.g,o.bestand)+' overgenomen.';kToast('✓ '+t,8000);
  try{if(window.Notification&&Notification.permission==='granted'&&document.visibilityState!=='visible')new Notification('Bon overgenomen',{body:t,icon:'icon-192.png',tag:'kt-'+o.id})}catch(e){}}
 function notBtn(){var b=$('bnot');if(!b)return;b.hidden=!(window.Notification&&Notification.permission==='default');
  b.onclick=async function(){try{await Notification.requestPermission()}catch(e){}notBtn();if(Notification.permission==='granted')kToast('Meldingen staan aan. Je krijgt er een als een monteur een bon overneemt en dit venster niet vooraan staat.',7000)}}

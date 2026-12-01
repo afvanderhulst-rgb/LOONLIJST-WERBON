@@ -212,6 +212,11 @@ exports.opruimen = onSchedule({schedule: 'every day 03:17', timeZone: 'Europe/Am
     await d.ref.delete().catch(() => {});
   }
   logger.info('opruimen bonpdf', {weg: q.size});
+  // v239: bewaarde weeklijst-PDF's (wlpdf) ook na 7 jaar weg
+  try {
+    const qw = await db.collection('wlpdf').where('t', '<', grens).limit(300).get();
+    for (const d of qw.docs) { const n = d.get('parts') || 0; for (let i = 0; i < n; i++) await d.ref.collection('parts').doc(String(i)).delete().catch(() => {}); await d.ref.delete(); }
+  } catch (e) { logger.warn('opruimen wlpdf', e && e.message); }
 });
 
 exports.pushPlan = onSchedule({schedule: 'every 15 minutes', timeZone: 'Europe/Amsterdam', secrets: [VAPID_PRIVATE_KEY]}, async () => {
@@ -445,6 +450,20 @@ exports.mailKantoor = onRequest({
       for (let i = n; i < oudN; i++) await ref.collection('parts').doc(String(i)).delete().catch(() => {});
       await ref.set({uid: tok.uid, bon: bonId, wb: tekst(b.wb, 12).trim(), naam, bestand: bijlagen[0].name, t: Date.now(), st: status, parts: n, kb: Math.round(c.length * 3 / 4 / 1024)});
     } catch (e) { logger.warn('bonpdf bewaren mislukt', e && e.message); }
+  }
+  // v239: de verstuurde weeklijst-PDF (niet de verzamel-PDF) bewaren, zodat kantoor ziet wie zijn weeklijst van een week heeft verstuurd
+  if (soort === 'weeklijst' && bijlagen[0]) {
+    try {
+      const wl = b.wl && typeof b.wl === 'object' ? b.wl : {}, ms = /(?:weeklijst|storingsdienst)\s+week\s+(\d{1,2})\s+(\d{4})/i.exec(tekst(b.subject, 200));
+      const y = +wl.y || (ms ? +ms[2] : 0), w = +wl.w || (ms ? +ms[1] : 0), c = bijlagen[0].content;
+      if (y >= 2020 && y <= 2100 && w >= 1 && w <= 53 && c.length * 3 / 4 <= 8 * 1048576) {
+        const ref = db.doc('wlpdf/' + tok.uid + '_' + y + '-' + w + (sdLijst ? '-sd' : '')), n = Math.ceil(c.length / 300000);
+        const oud = await ref.get(), oudN = (oud.exists && oud.get('parts')) || 0;
+        for (let i = 0; i < n; i++) await ref.collection('parts').doc(String(i)).set({d: c.slice(i * 300000, (i + 1) * 300000)});
+        for (let i = n; i < oudN; i++) await ref.collection('parts').doc(String(i)).delete().catch(() => {});
+        await ref.set({uid: tok.uid, naam, y, w, wk: y + '-' + w, sd: sdLijst, t: Date.now(), aan, bestand: bijlagen[0].name, parts: n, kb: Math.round(c.length * 3 / 4 / 1024), test: testAcc});
+      }
+    } catch (e) { logger.warn('wlpdf bewaren mislukt', e && e.message); }
   }
   await uit.set({t: Date.now(), eerst: (al.exists && al.get('eerst')) || Date.now(), uid: tok.uid, van: em, naam, aan, cc: cc.map((c) => c.email), onderwerp, bestand, kb: Math.round(grootte / 1024), status: 'ok', soort, st: status, brevo: tekst(j.messageId, 200),
     fout: admin.firestore.FieldValue.delete(), code: admin.firestore.FieldValue.delete(), pogingen: admin.firestore.FieldValue.increment(1)}, {merge: true}).catch(() => {});

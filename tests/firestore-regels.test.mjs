@@ -35,6 +35,8 @@ beforeEach(async () => {
     await setDoc(doc(f, 'agenda/a1'), {voor: JAN.uid, pd: '2026-11-23', wb: '29145', oms: 'x'});
     await setDoc(doc(f, 'correctie/c1'), {voor: JAN.uid, wb: '29145', reden: ['Uren kloppen niet'], opm: '', door: KANTOOR.email, t: 1, status: 'open'});
     await setDoc(doc(f, 'bonpdf/uA_b1'), {uid: JAN.uid, wb: '29145', parts: 1});
+    await setDoc(doc(f, 'wlpdf/uA_2026-48'), {uid: JAN.uid, wk: '2026-48', parts: 1});
+    await setDoc(doc(f, 'wlpdf/uA_2026-48/parts/0'), {d: 'QUJD'});
     await setDoc(doc(f, 'mailuit/m1'), {uid: JAN.uid, status: 'ok'});
     await setDoc(doc(f, 'instellingen/app'), {planAan: true});
     await setDoc(doc(f, 'users/uB/backups/x'), {t: 1});
@@ -204,4 +206,14 @@ test('beheerlogboek: kantoor/beheer schrijft, alleen beheer leest', async () => 
   await assertFails(setDoc(doc(db(JAN), 'beheerlog/l3'), Object.assign({}, l, {door: JAN.email})));
   await assertFails(getDoc(doc(db(KANTOOR), 'beheerlog/l1')));
   await assertSucceeds(getDoc(doc(db(ADMIN), 'beheerlog/l1')));
+});
+test('weeklijsten op kantoor (v239): kantoor leest, monteur niet, niemand schrijft; agenda verzetten', async () => {
+  await assertSucceeds(getDocs(query(collection(db(KANTOOR), 'wlpdf'), where('wk', '==', '2026-48'))));
+  await assertSucceeds(getDoc(doc(db(KANTOOR), 'wlpdf/uA_2026-48/parts/0')));
+  await assertFails(getDoc(doc(db(JAN), 'wlpdf/uA_2026-48')));
+  await assertFails(setDoc(doc(db(KANTOOR), 'wlpdf/x'), {uid: 'u'}));
+  await assertFails(setDoc(doc(db(JAN), 'wlpdf/uA_2026-49'), {uid: JAN.uid}));
+  await assertFails(deleteDoc(doc(db(KANTOOR), 'wlpdf/uA_2026-48')));
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'agenda/a1'), {voor: PIET.uid, pd: '2026-11-24', pt: '08:00', min: 120, bezig: 0, verzet: {t: 1, door: KANTOOR.email, pd: '2026-11-23', pt: '', voor: JAN.uid}}, {merge: true}));
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'agendaimport/v1'), {voor: PIET.uid, door: KANTOOR.email, t: 1, n: 1, eerste: false, gew: 1, wijz: ['Verzet: x'], via: 'verzet'}));
 });

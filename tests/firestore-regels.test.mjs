@@ -217,3 +217,12 @@ test('weeklijsten op kantoor (v239): kantoor leest, monteur niet, niemand schrij
   await assertSucceeds(setDoc(doc(db(KANTOOR), 'agenda/a1'), {voor: PIET.uid, pd: '2026-11-24', pt: '08:00', min: 120, bezig: 0, verzet: {t: 1, door: KANTOOR.email, pd: '2026-11-23', pt: '', voor: JAN.uid}}, {merge: true}));
   await assertSucceeds(setDoc(doc(db(KANTOOR), 'agendaimport/v1'), {voor: PIET.uid, door: KANTOOR.email, t: 1, n: 1, eerste: false, gew: 1, wijz: ['Verzet: x'], via: 'verzet'}));
 });
+test('herinnering weeklijst (v240): kantoor maakt aan, monteur niet', async () => {
+  const h = {voor: JAN.uid, voorNaam: 'Jan', wk: '2026-48', door: KANTOOR.email, t: 1};
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'herinnering/h1'), h));
+  await assertFails(setDoc(doc(db(KANTOOR), 'herinnering/h2'), Object.assign({}, h, {door: 'nep@mit-installatietechniek.com'})));
+  await assertFails(setDoc(doc(db(KANTOOR), 'herinnering/h3'), Object.assign({}, h, {extra: 1})));
+  await assertFails(setDoc(doc(db(JAN), 'herinnering/h4'), Object.assign({}, h, {door: JAN.email})));
+  await assertSucceeds(getDocs(query(collection(db(KANTOOR), 'herinnering'), where('wk', '==', '2026-48'))));
+  await assertFails(getDoc(doc(db(JAN), 'herinnering/h1')));
+});

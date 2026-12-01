@@ -86,7 +86,8 @@ Groen vinkje = online. Rood = klik erop en lees de laatste regels; de vorige ver
   * Aandacht: correcties, open en niet-gereed bonnen, ontbrekende gegevens, mails die niet aankwamen.
   * Planning: agenda-afspraak verzetten door te slepen of via het venster (Verzetten); de monteur krijgt een melding.
     Per monteur de uren van de week: gewerkt (volgens de werkbonnen) en gepland (volgens de agenda).
-  * Weeklijsten: per week wie zijn weeklijst/storingsdienstlijst heeft verstuurd, met de PDF.
+  * Weeklijsten: per week wie zijn weeklijst/storingsdienstlijst heeft verstuurd, met de PDF; "Herinnering sturen" stuurt de monteur een melding.
+  * Zoeken > Overzicht naar Excel: werkbonnen van een week, maand of jaar met uren, per werkdag en per monteur.
   * Correctie vragen: bon terug naar de monteur met reden; hij krijgt een melding en verstuurt opnieuw.
   * Rooster: storingsrooster inlezen/publiceren (of mailen naar rooster@).
 - Verstuurde werkbon-PDF's worden 7 jaar bewaard, daarna automatisch opgeruimd.

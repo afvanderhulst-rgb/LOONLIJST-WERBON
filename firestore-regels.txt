@@ -174,6 +174,16 @@ service cloud.firestore {
         allow delete: if isBeheerder();
       }
     }
+    // v240: herinnering aan een monteur dat zijn weeklijst nog niet binnen is (kantoor maakt aan, de server stuurt de melding)
+    match /herinnering/{id} {
+      allow read: if isBeheerder() || isKantoor();
+      allow create: if (isBeheerder() || isKantoor())
+        && request.resource.data.keys().hasOnly(['voor','voorNaam','wk','door','t'])
+        && request.resource.data.voor is string && request.resource.data.voor.size() <= 128
+        && request.resource.data.wk is string && request.resource.data.wk.matches('[0-9]{4}-[0-9]{1,2}')
+        && request.resource.data.door is string && request.resource.data.door.lower() == em();
+      allow delete: if isBeheerder();
+    }
     // v197: verstuurde werkbon-PDF's (schrijft alleen de server); kantoor en beheerder mogen ze openen
     match /bonpdf/{id} {
       allow read: if isBeheerder() || isKantoor();

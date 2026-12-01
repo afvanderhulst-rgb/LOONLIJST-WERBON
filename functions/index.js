@@ -122,6 +122,20 @@ exports.pushAgenda = onDocumentCreated({document: 'agendaimport/{id}', secrets: 
   return uit(n, n ? 'verstuurd' : 'versturen mislukt');
 });
 
+// v240: kantoor-app > Weeklijsten > "Herinnering sturen": melding naar de monteur dat zijn weeklijst nog niet binnen is
+exports.pushHerinnering = onDocumentCreated({document: 'herinnering/{id}', secrets: [VAPID_PRIVATE_KEY]}, async (ev) => {
+  const d = (ev.data && ev.data.data()) || {};
+  const uit = async (push, reden) => { try { await ev.data.ref.set({push, pushReden: reden, pushT: Date.now()}, {merge: true}); } catch (e) {} logger.info('pushHerinnering', {voor: d.voor, push, reden}); };
+  const m = /^(\d{4})-(\d{1,2})$/.exec(String(d.wk || ''));
+  if (!d.voor || !m) return uit(0, 'ongeldig');
+  if (String(d.voor).startsWith('pre_')) return uit(0, 'nog geen account');
+  if (!(await aantalTel(d.voor))) return uit(0, 'meldingen staan niet aan op de telefoon');
+  const n = await sendTo(d.voor, {title: 'Weeklijst week ' + (+m[2]) + ' nog niet ontvangen',
+    body: 'Kantoor heeft je weeklijst van week ' + (+m[2]) + ' nog niet ontvangen. Tik om hem te openen en te versturen.',
+    url: './?go=wl&y=' + m[1] + '&w=' + (+m[2]), tag: 'wlh-' + m[1] + '-' + m[2], ok: true});
+  return uit(n, n ? 'verstuurd' : 'versturen mislukt');
+});
+
 // v210: kantoor vraagt een correctie op een verstuurde werkbon -> melding (met OK) naar de monteur
 exports.pushCorrectie = onDocumentCreated({document: 'correctie/{id}', secrets: [VAPID_PRIVATE_KEY]}, async (ev) => {
   const d = (ev.data && ev.data.data()) || {};

@@ -3,6 +3,11 @@ De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alle
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)
 kunnen achterhaald zijn: bij twijfel geldt INSTALLATIE.txt.
 
+v238 - "E-MAILADRES BEVESTIGD" FLITSTE BIJ OPSTARTEN (app, 01-12-2026)
+- Bij het openen van de app stond op het startscherm een paar seconden de kaart "Eerste keer" met "E-mailadres bevestigd"
+  als open stap, ook als het adres allang bevestigd was. Oorzaak: de kaart werd getekend voordat het account geladen was.
+  Nu onthoudt de app per account dat het e-mailadres bevestigd is; de kaart verschijnt dan niet meer.
+
 v237 - INSTELLINGEN OPGERUIMD (app, 29-11-2026)
 - Tandwieltje: het kopje "Klantenbestand" is weg; het klantenbestand werkt vanzelf. Het kopje komt alleen nog als het
   e-mailadres nog niet bevestigd is (dan met de knop Bevestigingsmail sturen).

@@ -34,7 +34,7 @@ Elke wijziging die op GitHub in de map komt, wordt vanzelf gepubliceerd door dri
 - "Firestore-regels naar Firebase" : test eerst de regels (tests/firestore-regels.test.mjs in een emulator);
                                      alleen als alle tests slagen worden ze gepubliceerd.
 Groen vinkje = online. Rood = klik erop en lees de laatste regels; de vorige versie blijft dan gewoon draaien.
-- Na een wijziging in de app: versienummer in sw.js ophogen (nu mit-werkbon-v238, volgende v239 enz.), dan halen
+- Na een wijziging in de app: versienummer in sw.js ophogen (nu mit-werkbon-v239, volgende v240 enz.), dan halen
   telefoons de nieuwe versie vanzelf op. Het versienummer in index.html (APPV) gelijk houden.
 - firebase-config.js nooit vervangen door een oude kopie (bevat de echte instellingen van het project).
 
@@ -84,6 +84,9 @@ Groen vinkje = online. Rood = klik erop en lees de laatste regels; de vorige ver
     kies laatste 2 maanden / laatste jaar / alle jaren.
   * Archief downloaden (onder Zoeken): ZIP per maand of jaar met alle verstuurde werkbon-PDF's + overzicht.csv.
   * Aandacht: correcties, open en niet-gereed bonnen, ontbrekende gegevens, mails die niet aankwamen.
+  * Planning: agenda-afspraak verzetten door te slepen of via het venster (Verzetten); de monteur krijgt een melding.
+    Per monteur de uren van de week: gewerkt (volgens de werkbonnen) en gepland (volgens de agenda).
+  * Weeklijsten: per week wie zijn weeklijst/storingsdienstlijst heeft verstuurd, met de PDF.
   * Correctie vragen: bon terug naar de monteur met reden; hij krijgt een melding en verstuurt opnieuw.
   * Rooster: storingsrooster inlezen/publiceren (of mailen naar rooster@).
 - Verstuurde werkbon-PDF's worden 7 jaar bewaard, daarna automatisch opgeruimd.

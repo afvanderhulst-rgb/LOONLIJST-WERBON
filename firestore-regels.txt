@@ -165,6 +165,15 @@ service cloud.firestore {
         && (!('hist' in request.resource.data) || (request.resource.data.hist is list && request.resource.data.hist.size() <= 20));
       allow delete: if isBeheerder();
     }
+    // v239: verstuurde weeklijst-PDF's (schrijft alleen de server); kantoor en beheerder zien wie zijn weeklijst verstuurde
+    match /wlpdf/{id} {
+      allow read: if isBeheerder() || isKantoor();
+      allow delete: if isBeheerder();
+      match /parts/{p} {
+        allow read: if isBeheerder() || isKantoor();
+        allow delete: if isBeheerder();
+      }
+    }
     // v197: verstuurde werkbon-PDF's (schrijft alleen de server); kantoor en beheerder mogen ze openen
     match /bonpdf/{id} {
       allow read: if isBeheerder() || isKantoor();

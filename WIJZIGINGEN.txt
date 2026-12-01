@@ -3,6 +3,17 @@ De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alle
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)
 kunnen achterhaald zijn: bij twijfel geldt INSTALLATIE.txt.
 
+KANTOOR-APP: HERINNERING WEEKLIJST + OVERZICHT NAAR EXCEL (kantoor + server + regels, 01-12-2026)
+- Weeklijsten: bij een monteur van wie de weeklijst nog niet binnen is, staat de knop "Herinnering sturen". Hij krijgt een
+  melding op zijn telefoon ("Weeklijst week 48 nog niet ontvangen"); tikken opent die week in de app. Kantoor ziet erbij
+  wanneer de herinnering is gestuurd en of de melding aankwam (of waarom niet, bijv. meldingen staan niet aan).
+  Servercode: pushHerinnering (collectie herinnering/). Komt in het logboek beheer.
+- Zoeken > "Overzicht naar Excel": alle werkbonnen van een week, maand of jaar (alle monteurs of één) als .xlsx:
+  tabblad Werkdagen (per werkdag: datum, monteur, werkbon, project, klant, adres, plaats, tijden, pauze, werk- en reisuren,
+  status, gereed, reparatiemelding, verstuurd op; met filters) en tabblad Per monteur (aantal bonnen, dagen, uren,
+  niet gereed, reparatiemeldingen). Ook werkbonnen die nog niet verstuurd zijn. Testaccounts tellen niet mee.
+- Firestore-regels: match /herinnering (met test).
+
 KANTOOR-APP: DASHBOARD RECENTE WERKBONNEN PER WEEK/MAAND/JAAR (kantoor, 01-12-2026)
 - Dashboard > Recente werkbonnen: keuzevak Deze week / Deze maand / Dit jaar (per computer onthouden), met het aantal.
   Geteld op het moment van versturen (nog niet verstuurd: laatste wijziging). Maximaal de nieuwste 300 in de lijst.

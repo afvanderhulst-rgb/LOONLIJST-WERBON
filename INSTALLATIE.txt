@@ -85,6 +85,7 @@ Groen vinkje = online. Rood = klik erop en lees de laatste regels; de vorige ver
   * Archief downloaden (onder Zoeken): ZIP per maand of jaar met alle verstuurde werkbon-PDF's + overzicht.csv.
   * Aandacht: correcties, open en niet-gereed bonnen, ontbrekende gegevens, mails die niet aankwamen.
   * Planning: agenda-afspraak verzetten door te slepen of via het venster (Verzetten); de monteur krijgt een melding.
+    Per monteur de uren van de week: gewerkt (volgens de werkbonnen) en gepland (volgens de agenda).
   * Weeklijsten: per week wie zijn weeklijst/storingsdienstlijst heeft verstuurd, met de PDF.
   * Correctie vragen: bon terug naar de monteur met reden; hij krijgt een melding en verstuurt opnieuw.
   * Rooster: storingsrooster inlezen/publiceren (of mailen naar rooster@).

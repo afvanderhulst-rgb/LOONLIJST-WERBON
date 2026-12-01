@@ -3,6 +3,11 @@ De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alle
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)
 kunnen achterhaald zijn: bij twijfel geldt INSTALLATIE.txt.
 
+KANTOOR-APP: DASHBOARD RECENTE WERKBONNEN PER WEEK/MAAND/JAAR (kantoor, 01-12-2026)
+- Dashboard > Recente werkbonnen: keuzevak Deze week / Deze maand / Dit jaar (per computer onthouden), met het aantal.
+  Geteld op het moment van versturen (nog niet verstuurd: laatste wijziging). Maximaal de nieuwste 300 in de lijst.
+  Geen nieuwe app-versie nodig.
+
 v239 - KANTOOR: AFSPRAAK VERZETTEN, UREN PER WEEK, WEEKLIJSTEN (kantoor + app + server + regels, 01-12-2026)
 - Planning: een agenda-afspraak verzetten zonder de agenda opnieuw in te lezen. Slepen naar een andere dag of monteur, of
   klikken > "Verzetten" (monteur, dag, van, tot). De monteur krijgt een melding "Planning gewijzigd" (bij een andere monteur:

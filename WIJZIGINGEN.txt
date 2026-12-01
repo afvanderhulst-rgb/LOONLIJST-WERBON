@@ -3,6 +3,10 @@ De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alle
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)
 kunnen achterhaald zijn: bij twijfel geldt INSTALLATIE.txt.
 
+KANTOOR-APP: KLAARGEZET BEGINT MET HET BONNUMMER (kantoor, 01-12-2026)
+- Bij Bonnen klaarzetten (nieuwe bonnen, Klaargezet en Ingetrokken) staat niet meer "Werkbon 29145 · Klant" maar
+  "29145 · Klant". Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: BONNUMMER GROOT EN VET IN DE PLANNING (kantoor, 01-12-2026)
 - In het weekrooster (Planning) staat het bonnummer nu op een eigen regel, groter en vet, onder de tijd en boven de klant.
   Geldt voor agenda-afspraken, klaargezette bonnen en eigen werkbonnen van de monteur. Geen nieuwe app-versie nodig.

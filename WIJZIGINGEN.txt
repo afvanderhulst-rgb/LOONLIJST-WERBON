@@ -8,7 +8,9 @@ v239 - KANTOOR: AFSPRAAK VERZETTEN, UREN PER WEEK, WEEKLIJSTEN (kantoor + app + 
   klikken > "Verzetten" (monteur, dag, van, tot). De monteur krijgt een melding "Planning gewijzigd" (bij een andere monteur:
   de oude krijgt "Vervallen", de nieuwe "Nieuw"). Komt in het logboek beheer. Een afspraak waarvan de werkbon al verstuurd
   is, kan niet meer verzet worden. Leest kantoor de agenda daarna opnieuw in, dan geldt weer wat op de agenda staat.
-- (Uren per monteur per week in de planning: op verzoek weer weggehaald, 01-12-2026. De app geeft de pauze nog wel door.)
+- Planning: bij elke monteur de uren van de week: "gewerkt" volgens zijn werkbonnen (ook nog niet verstuurde, min pauze) en
+  "gepland" volgens de agenda; onderin elke dag de gewerkte uren van die dag.
+  App v239 geeft daarvoor ook de pauze door; werkbonnen van de laatste 60 dagen worden één keer opnieuw gemeld.
 - Nieuw tabblad "Weeklijsten": per week wie zijn weeklijst (en storingsdienstlijst) heeft verstuurd, wanneer en naar wie,
   met knop PDF. De server bewaart daarvoor de weeklijst-PDF bij het mailen (wlpdf/, 7 jaar, alleen kantoor en beheerder
   mogen lezen). Alleen lijsten die direct vanuit de app zijn verstuurd, en pas vanaf nu (oudere weken zijn leeg).

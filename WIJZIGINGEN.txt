@@ -1,3 +1,11 @@
+KANTOOR-APP: UREN TELLEN ZOALS DE WEEKLIJST (kantoor, 02-12-2026)
+- Planning > uren per monteur (week en per dag) telde alleen begin tot eind van het werk min pauze. De reistijd tussen twee
+  klussen op dezelfde dag (bijv. de reis naar de 2e bon) ontbrak. Nu dezelfde regel als de weeklijst: werktijd + reistijd
+  tussen klussen = gewerkt. De heenreis van de eerste bon en de terugreis van de laatste bon zijn woon-werkverkeer.
+- Zoeken > Overzicht naar Excel rekent ook zo: Werkuren = werktijd + reistijd tussen klussen; Reisuren = woon-werkreis boven
+  het eerste uur (bij de laatste bon van de dag), net als de kolom reisuren op de weeklijst.
+- Geen nieuwe app-versie nodig.
+
 v243 (02-12-2026) – Tekst bij weeklijst versturen (app)
 - Onder het CC-vak bij Verstuur naar leidinggevende stond nog "Jij krijgt altijd een kopie". Sinds v231 krijgt de monteur
   geen kopie meer; de tekst is nu "Je krijgt zelf geen kopie."

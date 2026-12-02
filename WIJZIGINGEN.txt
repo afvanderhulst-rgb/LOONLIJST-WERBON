@@ -1,3 +1,9 @@
+KANTOOR-APP: AANDACHT ALLEEN DE LAATSTE BON PER BONNUMMER (kantoor, 02-12-2026)
+- "Niet gereed of reparatiemelding: opvolgen" liep vol: werd er later nog een werkbon met hetzelfde bonnummer verstuurd (bijv.
+  de week erna weer aan dezelfde klus gewerkt), dan bleef de eerdere bon ook staan. Nu telt alleen de laatst verstuurde bon met
+  dat nummer (ook als een collega hem afmaakte). Is die gereed, dan verdwijnt het punt en staat de bon bij Gereed.
+- Geldt ook voor het getal en het rode bolletje bij Aandacht. Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: UREN TELLEN ZOALS DE WEEKLIJST (kantoor, 02-12-2026)
 - Planning > uren per monteur (week en per dag) telde alleen begin tot eind van het werk min pauze. De reistijd tussen twee
   klussen op dezelfde dag (bijv. de reis naar de 2e bon) ontbrak. Nu dezelfde regel als de weeklijst: werktijd + reistijd

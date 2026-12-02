@@ -1,3 +1,13 @@
+v242 (02-12-2026) – Startscherm "Vandaag" en Mijn bonnen als kaarten (app)
+- Startscherm: de kaart Mijn planning heet nu "Vandaag · <dag datum>". De eerstvolgende afspraak staat groot bovenaan
+  (tijd, bonnummer, klant, adres, omschrijving, status) met grote knoppen Route, Bel en Werkbon maken/openen/Overnemen.
+  Boven de afspraak staat "Volgende · over 30 min", "Nu" of "Volgende · morgen". Daaronder de andere afspraken van vandaag
+  (voorbije grijs). Tik ergens anders op de kaart (of "Hele week bekijken") = de weekplanning zoals voorheen.
+- Mijn bonnen: elke bon is een kaart met het bonnummer groot en vet, klant en adres, de datum rechts en een gekleurde streep
+  met de status (rood open, blauw afgerond, oranje correctie gevraagd, groen verstuurd). Eerst "Nog te versturen", dan
+  "Verstuurd". Tik op de kaart = openen; PDF-knop = PDF bekijken; ⋯ = Is verstuurd / Kopieer / Verwijderen.
+- Werkt ook in donkere modus.
+
 v241 (02-12-2026) – Agenda verdwijnt niet meer bij slecht bereik
 - Oorzaak: fb.js negeerde get({source:'server'}). Bij geen/zwak netwerk gaf Firestore dan een LEGE lijst uit het geheugen
   (geen fout), waardoor Mijn planning en de agenda-afspraken werden leeggemaakt.

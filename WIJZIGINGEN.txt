@@ -3,6 +3,12 @@ De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alle
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)
 kunnen achterhaald zijn: bij twijfel geldt INSTALLATIE.txt.
 
+v240 - UREN: INGEVULDE DAG KRIJGT "GEREED" EN KLAPT IN (app, 02-12-2026)
+- Werkbon > Uren: elke dag heeft een kop ("Dag 1"). Is een dag compleet (datum, begin- en eindtijd, pauze als die verplicht is,
+  geen overlap met een andere bon), dan staat er een groen "✓ Gereed" en een samenvatting (dag, tijden, reistijd, werkuren).
+- Bij "+ Dag toevoegen" en bij het openen van een bon worden de complete dagen ingeklapt; de nieuwe dag staat open.
+  Tik op de kop om een dag weer open of dicht te klappen. Een dag die nog niet compleet is, blijft open.
+
 KANTOOR-APP: BONNUMMER GROOT EN VET BIJ AANDACHTSPUNTEN (kantoor, 02-12-2026)
 - Bij Aandacht (ook de lijst Gereed) staat het bonnummer vooraan de regel groter en vet. Geen nieuwe app-versie nodig.
 

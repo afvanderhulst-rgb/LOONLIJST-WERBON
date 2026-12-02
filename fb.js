@@ -21,10 +21,11 @@ window.mitFB=function(){if(P)return P;P=(async function(){
  var a=Au.initializeAuth(app,{persistence:Au.browserLocalPersistence});
  a.languageCode='nl';
  var fs=Fs.getFirestore(app);
- function snap(s){var ex=s.exists();return {id:s.id,exists:ex,data:function(){return s.data()},ref:doc(s.ref)}}
+ function snap(s){var ex=s.exists();return {id:s.id,exists:ex,data:function(){return s.data()},ref:doc(s.ref),metadata:{fromCache:!!(s.metadata&&s.metadata.fromCache)}}}
  function doc(r){return {id:r.id,
   set:function(o,opt){return Fs.setDoc(r,o,opt||{})},
-  get:async function(){return snap(await Fs.getDoc(r))},
+  // v241: get({source:'server'}) = alleen van de server (zonder verbinding een fout i.p.v. een oude/lege kopie uit het geheugen)
+  get:async function(o){return snap(await (o&&o.source==='server'?Fs.getDocFromServer(r):Fs.getDoc(r)))},
   delete:function(){return Fs.deleteDoc(r)},
   collection:function(n){return col(Fs.collection(r,n),[])}}}
  function col(c,cons){return {
@@ -32,7 +33,7 @@ window.mitFB=function(){if(P)return P;P=(async function(){
   orderBy:function(f,d){return col(c,cons.concat([Fs.orderBy(f,d||'asc')]))},
   limit:function(n){return col(c,cons.concat([Fs.limit(n)]))},
   where:function(f,op,v){return col(c,cons.concat([Fs.where(f,op,v)]))},
-  get:async function(){var q=await Fs.getDocs(cons.length?Fs.query.apply(null,[c].concat(cons)):c);var d=q.docs.map(snap);return {docs:d,size:d.length}},
+  get:async function(o){var Q=cons.length?Fs.query.apply(null,[c].concat(cons)):c,q=await (o&&o.source==='server'?Fs.getDocsFromServer(Q):Fs.getDocs(Q));var d=q.docs.map(snap);return {docs:d,size:d.length,metadata:{fromCache:!!(q.metadata&&q.metadata.fromCache)}}},
   onSnapshot:function(cb,err){return Fs.onSnapshot(cons.length?Fs.query.apply(null,[c].concat(cons)):c,function(q){var d=q.docs.map(snap);cb({docs:d,size:d.length})},err)}}}
  var db={collection:function(p){return col(Fs.collection(fs,p),[])},
   now:function(){return Fs.serverTimestamp()}, // servertijd (voor synchroniseren tussen apparaten)

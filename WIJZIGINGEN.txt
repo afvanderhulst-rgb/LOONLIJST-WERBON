@@ -1,3 +1,10 @@
+v241 (02-12-2026) – Agenda verdwijnt niet meer bij slecht bereik
+- Oorzaak: fb.js negeerde get({source:'server'}). Bij geen/zwak netwerk gaf Firestore dan een LEGE lijst uit het geheugen
+  (geen fout), waardoor Mijn planning en de agenda-afspraken werden leeggemaakt.
+- fb.js: get({source:'server'}) gebruikt nu getDocFromServer/getDocsFromServer en geeft metadata.fromCache door.
+  Zonder verbinding komt er een fout; de app laat dan de bewaarde planning staan ("Geen internet · planning van ...").
+- Synchroniseren tussen apparaten leest ook alleen van de server; een ontbrekend deel van een bon wordt niet meer als leeg overgenomen.
+
 MIT Werkbon - WIJZIGINGEN PER VERSIE (en de oude, uitgebreide installatie-uitleg)
 De actuele, korte handleiding staat in INSTALLATIE.txt. Dit bestand bewaart alles wat er per versie is veranderd,
 nieuwste eerst, met de stappen die toen eenmalig nodig waren. Oudere stukken (Vercel, Netlify, plakken van regels)

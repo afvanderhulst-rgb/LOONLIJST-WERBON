@@ -2,6 +2,8 @@ KANTOOR-APP: AANDACHT ALLEEN DE LAATSTE BON PER BONNUMMER (kantoor, 02-12-2026)
 - "Niet gereed of reparatiemelding: opvolgen" liep vol: werd er later nog een werkbon met hetzelfde bonnummer verstuurd (bijv.
   de week erna weer aan dezelfde klus gewerkt), dan bleef de eerdere bon ook staan. Nu telt alleen de laatst verstuurde bon met
   dat nummer (ook als een collega hem afmaakte). Is die gereed, dan verdwijnt het punt en staat de bon bij Gereed.
+  Aanvulling: ook bonnen met alleen een projectnummer (zelfde projectnummer), en ook als de nieuwe bon nog niet verstuurd is
+  (monteur is er weer mee bezig, latere datum). Geldt ook voor "Verstuurd met ontbrekende gegevens".
 - Geldt ook voor het getal en het rode bolletje bij Aandacht. Geen nieuwe app-versie nodig.
 
 KANTOOR-APP: UREN TELLEN ZOALS DE WEEKLIJST (kantoor, 02-12-2026)

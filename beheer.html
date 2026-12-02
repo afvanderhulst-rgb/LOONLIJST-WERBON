@@ -888,8 +888,17 @@ function wbN(n){return n?'<span class="wbn">'+ee(n)+'</span>':''} // bonnummer g
 // v239 (kantoor): uren per monteur per week: gewerkt volgens de werkbonnen (ook nog niet verstuurd, min pauze) en gepland volgens de agenda
 function hmM(t){var p=String(t||'').split(':');return p.length===2&&p[0]!==''&&!isNaN(+p[0])?(+p[0])*60+(+p[1]||0):null}
 function urTxt(m){return String(Math.round(m/15)/4).replace('.',',')+' u'}
-function urenWeek(uid,ds){var gw={},pl={},gz={};ds.forEach(function(x){gw[x]=0;pl[x]=0});
- [].concat(BL,ZB||[]).forEach(function(e){if(e.voor!==uid)return;(e.dagen||[]).forEach(function(d){if(!(d.pd in gw))return;var k=d.pd+'|'+d.ws+'|'+d.we;if(gz[k])return;gz[k]=1;var a=hmM(d.ws),b=hmM(d.we);if(a==null||b==null||b<=a)return;gw[d.pd]+=Math.max(0,b-a-(+d.pz||0))})});
+// v244: uren per dag zoals op de weeklijst: werktijd (begin–eind min pauze) + reistijd tussen twee klussen.
+// De heenreis van de eerste bon en de terugreis van de laatste bon zijn woon-werkverkeer: daarvan is het eerste uur eigen tijd,
+// de rest zijn reisuren (bij de laatste bon). L = dagen (rs, ws, we, re, pz) van één monteur op één datum.
+function dagUren(L){var R=L.map(function(d){var a=hmM(d.ws),z=hmM(d.we),rs=hmM(d.rs),re=hmM(d.re);if(a==null||z==null||z<=a)return null;
+  return {d:d,a:a,z:z,st:rs!=null&&rs<=a?rs:a,wu:Math.max(0,z-a-(+d.pz||0)),rh:rs!=null&&a>rs?a-rs:0,rr:re!=null&&re>z?re-z:0,werk:0,ru:0}}).filter(Boolean);
+ if(!R.length)return R;R.sort(function(x,y){return x.st-y.st||x.a-y.a});
+ var fr=R.filter(function(r){return r.rh>0})[0]||R[0],ls=R.filter(function(r){return r.rr>0}).sort(function(x,y){return y.z-x.z})[0]||R.slice().sort(function(x,y){return y.z-x.z})[0];
+ R.forEach(function(r){r.werk=r.wu+(r!==fr?r.rh:0)+(r!==ls?r.rr:0)});ls.ru=Math.max(0,fr.rh+ls.rr-60);return R}
+function urenWeek(uid,ds){var gw={},pl={},gz={},dg={};ds.forEach(function(x){gw[x]=0;pl[x]=0;dg[x]=[]});
+ [].concat(BL,ZB||[]).forEach(function(e){if(e.voor!==uid)return;(e.dagen||[]).forEach(function(d){if(!(d.pd in gw))return;var k=d.pd+'|'+d.ws+'|'+d.we;if(gz[k])return;gz[k]=1;dg[d.pd].push(d)})});
+ ds.forEach(function(x){dagUren(dg[x]).forEach(function(r){gw[x]+=r.werk})});
  AG.forEach(function(a){if(a.voor===uid&&(a.pd in pl))pl[a.pd]+=(+a.min||0)});
  var t=function(o){return Object.keys(o).reduce(function(s,k){return s+o[k]},0)};return {gw:gw,pl:pl,tgw:t(gw),tpl:t(pl)}}
 function rsHtml(t){return t?'<span class="rs">🚗 '+ee(String(t).replace(/^reis /,''))+'</span>':''}
@@ -1095,12 +1104,14 @@ var XLP=[];
 $('xlGo').onclick=async function(){var b=this,st=$('xlS'),P=XLP[+$('xlP').value],uid=$('xlM').value;if(!P)return;var van=P[1],tot=P[2];b.disabled=true;st.textContent='Werkbonnen ophalen…';
  try{var d0=new Date(+van.slice(0,4),+van.slice(5,7)-1,+van.slice(8,10)-31),q=await db.collection('bonlog').where('van','>=',isoD(d0)).get();
   var nm=function(u){var x=USERS.filter(function(y){return y.uid===u})[0]||{};return x.naam||x.email||u},niet=function(u){var x=USERS.filter(function(y){return y.uid===u})[0]||{};return isTest(x.email)||PLAN_NIET.indexOf(String(x.email||'').toLowerCase())>=0};
-  var R=[],T={},gz={};
+  var R=[],T={},gz={},XD={};
   q.docs.forEach(function(x){var e=x.data()||{};if(uid?e.voor!==uid:niet(e.voor))return;
    (e.dagen||[]).forEach(function(dd){if(!dd.pd||dd.pd<van||dd.pd>tot)return;var k=e.voor+'|'+(e.wb||x.id)+'|'+dd.pd+'|'+dd.ws;if(gz[k])return;gz[k]=1;
-    var a=hmM(dd.ws),z=hmM(dd.we),rs=hmM(dd.rs),re=hmM(dd.re),pz=+dd.pz||0,wu=a!=null&&z!=null&&z>a?Math.max(0,z-a-pz)/60:0,ru=((rs!=null&&a!=null&&a>rs?a-rs:0)+(re!=null&&z!=null&&re>z?re-z:0))/60,mn=nm(e.voor);
+    var g=e.voor+'|'+dd.pd;(XD[g]=XD[g]||[]).push(Object.assign({},dd,{_e:e,_id:x.id}))})});
+  // v244: werkuren en reisuren per dag zoals op de weeklijst (reistijd tussen klussen = werktijd; woon-werk boven 1 uur = reisuren)
+  Object.keys(XD).forEach(function(g){dagUren(XD[g]).forEach(function(r){var dd=r.d,e=dd._e,pz=+dd.pz||0,wu=r.werk/60,ru=r.ru/60,mn=nm(e.voor);
     R.push([{d:dd.pd},mn,e.wb||'',e.pr||'',e.klant||'',e.adres||'',String(e.plaats||'').replace(/^\d{4}\s*[A-Z]{2}\s*/,''),dd.rs||'',dd.ws||'',dd.we||'',dd.re||'',pz||'',{u:wu},{u:ru},e.verstuurd?'Verstuurd':'Bezig (nog niet verstuurd)',e.gereed==='ja'?'Ja':e.gereed==='nee'?'Nee':'',e.repm?'Ja':'',e.verstuurd?fd(e.verstuurd):'']);
-    var t=T[mn]=T[mn]||{b:{},d:0,wu:0,ru:0,n:{},r:{}};t.b[x.id]=1;t.d++;t.wu+=wu;t.ru+=ru;if(e.gereed==='nee')t.n[x.id]=1;if(e.repm)t.r[x.id]=1})});
+    var t=T[mn]=T[mn]||{b:{},d:0,wu:0,ru:0,n:{},r:{}};t.b[dd._id]=1;t.d++;t.wu+=wu;t.ru+=ru;if(e.gereed==='nee')t.n[dd._id]=1;if(e.repm)t.r[dd._id]=1})});
   if(!R.length){st.textContent='Geen werkbonnen gevonden in deze periode.';b.disabled=false;return}
   R.sort(function(a,c){return String(a[0].d).localeCompare(String(c[0].d))||String(a[1]).localeCompare(String(c[1]),'nl')||String(a[8]).localeCompare(String(c[8]))});
   var tot2=Object.keys(T).sort(function(a,c){return a.localeCompare(c,'nl')}).map(function(k){var t=T[k];return [k,Object.keys(t.b).length,t.d,{u:t.wu},{u:t.ru},Object.keys(t.n).length,Object.keys(t.r).length]});

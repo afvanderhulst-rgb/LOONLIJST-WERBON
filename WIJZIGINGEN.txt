@@ -1,3 +1,7 @@
+v243 (02-12-2026) – Tekst bij weeklijst versturen (app)
+- Onder het CC-vak bij Verstuur naar leidinggevende stond nog "Jij krijgt altijd een kopie". Sinds v231 krijgt de monteur
+  geen kopie meer; de tekst is nu "Je krijgt zelf geen kopie."
+
 v242 (02-12-2026) – Startscherm "Vandaag" en Mijn bonnen als kaarten (app)
 - Startscherm: de kaart Mijn planning heet nu "Vandaag · <dag datum>". De eerstvolgende afspraak staat groot bovenaan
   (tijd, bonnummer, klant, adres, omschrijving, status) met grote knoppen Route, Bel en Werkbon maken/openen/Overnemen.

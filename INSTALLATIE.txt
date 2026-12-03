@@ -83,7 +83,9 @@ Groen vinkje = online. Rood = klik erop en lees de laatste regels; de vorige ver
   * Zoeken: op werkbon-/projectnummer (alle jaren), klant, adres, plaats, telefoon, monteur of datum;
     kies laatste 2 maanden / laatste jaar / alle jaren.
   * Archief downloaden (onder Zoeken): ZIP per maand of jaar met alle verstuurde werkbon-PDF's + overzicht.csv.
-  * Aandacht: correcties, open en niet-gereed bonnen, ontbrekende gegevens, mails die niet aankwamen.
+  * Aandacht: correcties, open en niet-gereed bonnen, ontbrekende gegevens, mails die niet aankwamen. Per monteur
+    gegroepeerd; ✓ = afgehandeld, of "Alles afhandelen" per monteur.
+  * Dashboard: tegels (klik = naar die lijst), ook hoeveel weeklijsten van de week binnen zijn.
   * Planning: agenda-afspraak verzetten door te slepen of via het venster (Verzetten); de monteur krijgt een melding.
     Per monteur de uren van de week: gewerkt (volgens de werkbonnen) en gepland (volgens de agenda).
   * Weeklijsten: per week wie zijn weeklijst/storingsdienstlijst heeft verstuurd, met de PDF; "Herinnering sturen" stuurt de monteur een melding.

@@ -1,3 +1,15 @@
+KANTOOR-APP: OVERZICHTELIJKER (kantoor, 03-12-2026)
+- Planning: de legenda staat als één regel boven het rooster (Gepland, Bezig, Gereed, Niet gereed, REP, CORR); de volledige
+  uitleg zit achter de i. Bij elke monteur een balkje met gewerkt (donker) en gepland (licht), tot 40 uur. Staat er op
+  zaterdag niets, dan is die kolom smal.
+- Aandacht: per soort gegroepeerd per monteur (naam één keer als kop). Afgehandeld = klein rond ✓-knopje; per monteur
+  "✓ Alles afhandelen" (bij 2 of meer punten). De uitleg zit achter de i naast de titel.
+- Dashboard: nieuwe tegel "Weeklijsten week N binnen" (x van y, wie nog ontbreekt; klik = tabblad Weeklijsten, die week).
+  Onder Aandachtspunten open staat per soort hoeveel (bijv. "4 geen werkbon", "2 niet gereed/REP").
+- Bonnen klaarzetten: "Klaarzetten per mail" is een uitvouwvak (standaard dicht, per computer onthouden), met het aantal
+  monteurs in de kop.
+- Geen nieuwe app-versie nodig.
+
 SERVER: ONDERDELEN BIJGEWERKT (veiligheid, server, 03-12-2026)
 - npm audit vond 14 bekende problemen in de onderdelen van de servercode (1 kritiek, 3 hoog, 10 middel). Nu 0.
   * firebase-admin 12 -> 14 en firebase-functions 6 -> 7. De servercode gebruikt nu de nieuwe schrijfwijze

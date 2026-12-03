@@ -16,13 +16,16 @@ const {onRequest} = require('firebase-functions/v2/https');
 const {setGlobalOptions, logger} = require('firebase-functions/v2');
 const {defineSecret} = require('firebase-functions/params');
 const functionsV1 = require('firebase-functions/v1'); // alleen voor de trigger bij een nieuw account (v173)
-const admin = require('firebase-admin');
+// firebase-admin 14: alleen nog de modulaire onderdelen (app, auth, firestore)
+const {initializeApp, getApps, getApp} = require('firebase-admin/app');
+const {getAuth} = require('firebase-admin/auth');
+const {getFirestore, FieldValue} = require('firebase-admin/firestore');
 const webpush = require('web-push');
 const crypto = require('crypto');
 
 setGlobalOptions({region: 'europe-west1', maxInstances: 3});
-if (!admin.apps.length) admin.initializeApp();
-const db = admin.firestore();
+if (!getApps().length) initializeApp();
+const db = getFirestore();
 const VAPID_PRIVATE_KEY = defineSecret('VAPID_PRIVATE_KEY');
 const BREVO_API_KEY = defineSecret('BREVO_API_KEY');
 const CONTACT = 'mailto:storingen@mit-installatietechniek.com';
@@ -287,7 +290,7 @@ exports.mailKantoor = onRequest({
   const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
   if (!m) return fout(401, 'Niet ingelogd.');
   let tok;
-  try { tok = await admin.auth().verifyIdToken(m[1]); } catch (e) { return fout(401, 'Inlog verlopen.'); }
+  try { tok = await getAuth().verifyIdToken(m[1]); } catch (e) { return fout(401, 'Inlog verlopen.'); }
   if (!tok.email || !tok.email_verified) return fout(403, 'Bevestig eerst je e-mailadres (tandwieltje > Account).');
   const em = tok.email;
   try {
@@ -353,7 +356,7 @@ exports.mailKantoor = onRequest({
       if (!(o.exists && o.get('status') === 'ok')) {
         const nu = Date.now();
         await uitRef.set({t: nu, eerst: (o.exists && o.get('eerst')) || nu, uid: tok.uid, van: em, naam, aan, soort, onderwerp: tekst(b.subject, 200),
-          status: 'fout', fout: tekst(msg, 300), code, pogingen: admin.firestore.FieldValue.increment(1)}, {merge: true});
+          status: 'fout', fout: tekst(msg, 300), code, pogingen: FieldValue.increment(1)}, {merge: true});
       }
     } catch (e) { logger.warn('mailuit (fout) schrijven', e); }
     return fout(code, msg);
@@ -480,7 +483,7 @@ exports.mailKantoor = onRequest({
     } catch (e) { logger.warn('wlpdf bewaren mislukt', e && e.message); }
   }
   await uit.set({t: Date.now(), eerst: (al.exists && al.get('eerst')) || Date.now(), uid: tok.uid, van: em, naam, aan, cc: cc.map((c) => c.email), onderwerp, bestand, kb: Math.round(grootte / 1024), status: 'ok', soort, st: status, brevo: tekst(j.messageId, 200),
-    fout: admin.firestore.FieldValue.delete(), code: admin.firestore.FieldValue.delete(), pogingen: admin.firestore.FieldValue.increment(1)}, {merge: true}).catch(() => {});
+    fout: FieldValue.delete(), code: FieldValue.delete(), pogingen: FieldValue.increment(1)}, {merge: true}).catch(() => {});
   logger.info(soort + ' gemaild', {uid: tok.uid, aan, bestand, kb: Math.round(grootte / 1024)});
   return res.json({ok: true});
 });
@@ -508,7 +511,7 @@ const slug = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-
 const lokaal = (a) => String(a || '').toLowerCase().split('@')[0];
 const projectId = () => {
   let fc = {}; try { fc = JSON.parse(process.env.FIREBASE_CONFIG || '{}'); } catch (e) { /* leeg */ }
-  let ap = ''; try { ap = admin.app().options.projectId || ''; } catch (e) { /* leeg */ }
+  let ap = ''; try { ap = getApp().options.projectId || ''; } catch (e) { /* leeg */ }
   return process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT || fc.projectId || ap || 'backup-loonlijst-werkbon-mit';
 };
 const inboxUrl = () => `https://europe-west1-${projectId()}.cloudfunctions.net/mailInbox`;
@@ -533,16 +536,19 @@ function parseSR(it) {
   if (s.length) g.storing = s.join(NLc);
   return g;
 }
+// pdf.js (v6, alleen nog als ES-module): één keer laden. isEvalSupported blijft uit (veiligheid bij kwaadaardige PDF's).
+let _pdfjs = null;
+function pdfLib() { if (!_pdfjs) _pdfjs = import('pdfjs-dist/legacy/build/pdf.mjs'); return _pdfjs; }
 // ---- agenda-PDF (v180): tekst met posities -> regels (zelfde lezer als kantoor.html: agenda-parse.js) ----
 async function pdfWoorden(buf) {
-  const pdfjs = require('pdfjs-dist/legacy/build/pdf.js');
-  const doc = await pdfjs.getDocument({data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0}).promise;
+  const pdfjs = await pdfLib();
+  const task = pdfjs.getDocument({data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0}), doc = await task.promise;
   const P = [];
   for (let p = 1; p <= Math.min(doc.numPages, 20); p++) {
     const pg = await doc.getPage(p), vp = pg.getViewport({scale: 1}), tc = await pg.getTextContent();
     P.push({w: vp.width, h: vp.height, items: tc.items.filter((i) => i.str && i.str.trim()).map((i) => { const q = vp.convertToViewportPoint(i.transform[4], i.transform[5]); return {s: i.str, x: q[0], y: q[1], w: i.width}; })});
   }
-  await doc.destroy();
+  await task.destroy();
   return P;
 }
 // agenda-regels opslaan voor één monteur (v181): vergelijken met wat er al stond in dezelfde periode (van..tot van de hele PDF),
@@ -583,10 +589,10 @@ async function verwerkRoosterMail(m, van, logRef) {
     let buf; try { buf = await b.buf(); } catch (e) { fouten.push(naam + ' kon niet worden opgehaald.'); continue; }
     if (buf.length > MAX_PDF_IN || buf.slice(0, 4).toString('latin1') !== '%PDF') { fouten.push(naam + ' is geen PDF of is te groot.'); continue; }
     try {
-      const pdfjs = require('pdfjs-dist/legacy/build/pdf.js');
-      const doc = await pdfjs.getDocument({data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0}).promise;
+      const pdfjs = await pdfLib();
+      const task = pdfjs.getDocument({data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0}), doc = await task.promise;
       const pg = await doc.getPage(1), vp = pg.getViewport({scale: 1}), tc = await pg.getTextContent();
-      await doc.destroy();
+      await task.destroy();
       if (tc.items.filter((i) => i.str && i.str.trim()).length < 20) { fouten.push(naam + ': hierin staat geen tekst (een foto of scan). Stuur de PDF zoals hij uit het programma komt, of lees hem in via de kantoor-app > Rooster.'); continue; }
       const x = R.parse(tc.items, vp.height);
       if (!x.weken || !x.weken.length || !x.weken.some((w) => w.wie && w.wie.length)) { fouten.push(naam + ': geen storingsrooster gevonden' + (x.fouten && x.fouten.length ? ' (' + x.fouten.join(' ') + ')' : '') + '.'); continue; }
@@ -667,11 +673,11 @@ async function verwerkAgendaMail(m, van, logRef, cache) {
 
 async function leesBon(buf) {
   try {
-    const pdfjs = require('pdfjs-dist/legacy/build/pdf.js');
-    const doc = await pdfjs.getDocument({data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0}).promise;
+    const pdfjs = await pdfLib();
+    const task = pdfjs.getDocument({data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0}), doc = await task.promise;
     const pg = await doc.getPage(1), vp = pg.getViewport({scale: 1}), tc = await pg.getTextContent();
     const it = tc.items.filter((i) => i.str && i.str.trim()).map((i) => { const p = vp.convertToViewportPoint(i.transform[4], i.transform[5]); return {s: i.str, x: p[0] * 924 / vp.width, y: p[1] * 1307 / vp.height}; });
-    await doc.destroy();
+    await task.destroy();
     return it.length ? parseSR(it) : {};
   } catch (e) { logger.warn('PDF uitlezen mislukt', e && e.message); return {}; }
 }
@@ -1006,7 +1012,7 @@ exports.inboxSetup = onRequest({cors: true, invoker: 'public', timeoutSeconds: 6
   const fout = (c, m) => res.status(c).json({ok: false, fout: m});
   if (req.method !== 'POST') return fout(405, 'Alleen POST.');
   const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
-  let tok; try { tok = await admin.auth().verifyIdToken(m ? m[1] : ''); } catch (e) { return fout(401, 'Niet ingelogd.'); }
+  let tok; try { tok = await getAuth().verifyIdToken(m ? m[1] : ''); } catch (e) { return fout(401, 'Niet ingelogd.'); }
   if (!tok.email_verified || !BEHEERDERS.includes(String(tok.email || '').toLowerCase())) return fout(403, 'Alleen de beheerder.');
   // Cloudflare: nieuwe sleutel maken en het script teruggeven (de oude sleutel werkt dan niet meer)
   if ((req.body && req.body.mode) === 'cloudflare') {
@@ -1028,7 +1034,7 @@ async function koppelVooraf(uid, email) {
   const pre = q.docs.filter((d) => d.id !== uid && d.id.startsWith('pre_') && d.get('vooraf') === true);
   if (!pre.length) return 0;
   let u;
-  try { u = await admin.auth().getUser(uid); } catch (e) { return 0; }
+  try { u = await getAuth().getUser(uid); } catch (e) { return 0; }
   if (!u.emailVerified || String(u.email || '').toLowerCase() !== em || u.disabled) return 0;
   const gb = await db.doc('geblokkeerd/' + em).get().catch(() => null);
   if (gb && gb.exists && gb.get('volledig') === true) return 0;
@@ -1089,7 +1095,7 @@ exports.nieuwAccount = functionsV1.region('europe-west1').auth.user().onCreate(a
   }
   if (ok) return;
   try {
-    await admin.auth().deleteUser(user.uid);
+    await getAuth().deleteUser(user.uid);
     await db.collection('users').doc(user.uid).delete().catch(() => {});
     logger.warn('nieuwAccount: account weggehaald (adres niet toegelaten)', {uid: user.uid, domein: a.split('@')[1] || '(geen adres)'});
   } catch (e) { logger.error('nieuwAccount: weghalen mislukt', e); }

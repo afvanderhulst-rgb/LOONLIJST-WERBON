@@ -1,3 +1,15 @@
+SERVER: ONDERDELEN BIJGEWERKT (veiligheid, server, 03-12-2026)
+- npm audit vond 14 bekende problemen in de onderdelen van de servercode (1 kritiek, 3 hoog, 10 middel). Nu 0.
+  * firebase-admin 12 -> 14 en firebase-functions 6 -> 7. De servercode gebruikt nu de nieuwe schrijfwijze
+    (getFirestore, getAuth, FieldValue uit firebase-admin/...); werking ongewijzigd.
+  * pdfjs-dist 3.11 -> 6.5 (PDF-lezer voor agenda@, rooster@ en klaarzetten per mail). Dezelfde tekst uit de PDF's:
+    agenda, storingsrooster, werkbon en LMRA gaven precies dezelfde woorden en posities. isEvalSupported blijft uit.
+    Daarmee zijn ook de kritieke/hoge problemen in tar en canvas weg (die kwamen via de oude pdfjs-dist).
+  * mailauth 8.1 -> 8.2, en fast-xml-parser vastgezet op 5.12.1 (overrides in functions/package.json) tegen een
+    traagheidsaanval (ReDoS).
+- Getest in de emulator: monteur vooraf koppelen, weeklijst-PDF bewaren, werkbon/klant/weeklijst mailen (ook testaccount).
+- De app en de kantoor-app veranderen niet. (In de browser gebruikt de app nog pdf.js 3.11, met isEvalSupported uit.)
+
 KANTOOR-APP: AANDACHT ALLEEN DE LAATSTE BON PER BONNUMMER (kantoor, 02-12-2026)
 - "Niet gereed of reparatiemelding: opvolgen" liep vol: werd er later nog een werkbon met hetzelfde bonnummer verstuurd (bijv.
   de week erna weer aan dezelfde klus gewerkt), dan bleef de eerdere bon ook staan. Nu telt alleen de laatst verstuurde bon met

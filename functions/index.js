@@ -565,7 +565,7 @@ async function zetAgenda(mt, regels, door, bestand, via, van, tot) {
   const A = require('./agenda-parse.js');
   van = van || regels.reduce((a, r) => (!a || r.pd < a ? r.pd : a), ''); tot = tot || regels.reduce((a, r) => (r.pd > a ? r.pd : a), '');
   const oudQ = await db.collection('agenda').where('voor', '==', mt.uid).get();
-  const oud = oudQ.docs.filter((d) => { const pd = d.get('pd') || ''; return pd >= van && pd <= tot; });
+  const oud = oudQ.docs.filter((d) => { const pd = d.get('pd') || ''; return pd >= van && pd <= tot && !d.get('afw'); }); // v246: vrij/ADV die kantoor zelf zette blijft staan
   const vg = A.vergelijk(oud.map((d) => d.data() || {}), regels), ids = A.docIds(mt.uid, regels), houd = new Set(ids);
   const imp = db.collection('agendaimport').doc(), t = Date.now();
   let b = db.batch(), n = 0;

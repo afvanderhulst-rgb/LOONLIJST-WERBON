@@ -1,3 +1,13 @@
+v244 (04-12-2026) – Projectnummer bij klaargezette bonnen + bon kopiëren naar collega's (app + kantoor)
+- Kantoor > "+ Bon handmatig aanmaken": het veld heet nu "Werkbon- of projectnummer" en mag letters bevatten (bijv. 25065R04,
+  2 tot 16 tekens: letters, cijfers, streepje). Met het vinkje "Dit is een projectnummer" (gaat vanzelf aan zodra er een letter
+  in staat) komt het nummer in de werkbon bij Project nr. in plaats van Werkorder nr. (g.isPr). App v244 neemt dat over.
+- Kantoor > Bonnen klaarzetten > Klaargezet: knop "Kopiëren" bij elke bon, en in het venster van een bon in de planning
+  "Kopiëren naar collega's". Vink een of meer collega's aan, eventueel dag/tijd en opmerking: dezelfde bon (PDF, gegevens en
+  bijlagen) wordt voor ieder apart klaargezet (met melding). Ieder maakt er zijn eigen werkbon van. Komt in het logboek.
+- Planning: een eigen werkbon met alleen een projectnummer staat niet dubbel naast de klaargezette bon met dat nummer.
+- Geen nieuwe Firestore-regels nodig.
+
 KANTOOR-APP: OVERZICHTELIJKER (kantoor, 03-12-2026)
 - Planning: de legenda staat als één regel boven het rooster (Gepland, Bezig, Gereed, Niet gereed, REP, CORR); de volledige
   uitleg zit achter de i. Bij elke monteur een balkje met gewerkt (donker) en gepland (licht), tot 40 uur. Staat er op

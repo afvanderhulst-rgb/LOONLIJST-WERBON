@@ -847,6 +847,7 @@ function drawSent(){var el=$('bsent');if(!el)return;if(el.contains(document.acti
  if(!L.length){el.innerHTML='<p class="mu">Niets gevonden met deze filters.</p>';return}
  var tag=function(o){var klaar=o.status==='klaar';if(o.verstuurd)return '<span class="tag" style="margin:0;border:1px solid;'+(o.gereed==='nee'?'background:#fdeaea;color:#b3261e':'background:#e3f5e8;color:#16693e')+'">verstuurd '+ee(fd(o.verstuurd))+ee(plGr(o))+'</span>';return '<span class="tag'+(klaar?'':' ok')+'" style="margin:0">'+(klaar?'klaargezet':'opgehaald '+ee(fd(o.opgehaald)))+'</span>'};
  var acties=function(o,i){var klaar=o.status==='klaar';return (o.verstuurd?bonPdfKnop(o.voor,(o.g||{}).wb||'','').replace('class="btn"','class="btn sm"').replace('Verstuurde werkbon (PDF)','Verstuurde bon'):'')+(o.parts?'<button class="btn sm" type="button" data-sp="'+i+'">PDF</button>':'<span class="tag" style="margin:0">handmatig</span>')+
+  '<button class="btn sm" type="button" data-sc="'+i+'" title="Dezelfde bon ook voor een of meer collega\'s klaarzetten">Kopiëren</button>'+
   (klaar?'<select data-sm="'+i+'"><option value="">Verplaatsen naar…</option>'+monteurs().filter(function(u){return u.uid!==o.voor}).map(function(u){return '<option value="'+ee(u.uid)+'">'+ee(uLabel(u))+'</option>'}).join('')+'</select><button class="btn sm dg" type="button" data-sx="'+i+'">Intrekken</button>':'')};
  if(KP&&WIDE&&WIDE.matches){
   el.innerHTML='<table class="st"><thead><tr><th>Werkbon</th><th>Monteur</th><th>Klaargezet</th><th>Status</th><th></th></tr></thead><tbody>'+L.map(function(i){var o=SENT[i];
@@ -860,6 +861,7 @@ function drawSent(){var el=$('bsent');if(!el)return;if(el.contains(document.acti
   try{var bl=await pdfOf(o.ref,o.parts),url=URL.createObjectURL(bl);if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}});
  el.querySelectorAll('[data-sm]').forEach(function(s){s.onchange=async function(){var o=SENT[+s.dataset.sm],u=USERS.filter(function(x){return x.uid===s.value})[0];s.blur();if(!u)return;
   try{await o.ref.set({voor:u.uid,voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||''},{merge:true});blog('verplaatst',o,u.naam||u.email);kToast('Verplaatst naar '+(u.naam||u.email)+'.',4000);loadSent()}catch(e){alert0(err(e))}}});
+ el.querySelectorAll('[data-sc]').forEach(function(b){b.onclick=function(){kopDlg(SENT[+b.dataset.sc])}});
  el.querySelectorAll('[data-sx]').forEach(function(b){b.onclick=async function(){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker? Tik nogmaals';return}b.disabled=true;var o=SENT[+b.dataset.sx];
   try{await o.ref.set({status:'ingetrokken',ingetrokken:Date.now(),ingetrokkenDoor:String(auth.currentUser.email||'').toLowerCase()},{merge:true});blog('ingetrokken',o);loadSent()}catch(e){b.disabled=false;alert0(err(e))}}});
  // v212: ingetrokken bonnen 30 dagen terug te zetten
@@ -896,7 +898,8 @@ function drawPlan(){try{aDot();DUPD=Date.now();if(TAB==='d')drawDash();if(TAB===
    '<div class="urb"><i class="p" style="width:'+Math.min(100,U.tpl/60/mx*100).toFixed(1)+'%"></i><i class="g" style="width:'+Math.min(100,U.tgw/60/mx*100).toFixed(1)+'%"></i></div><div class="urs"><span>0</span><span>'+mx.toFixed(0)+' u</span></div></div>'})()+'</div>';
   ds.forEach(function(x){var L=mine.filter(function(o){return o.pd===x}),wbs={};L.forEach(function(o){if(o.g&&o.g.wb)wbs[o.g.wb]=1});
    AG.forEach(function(a){if(a.voor===u.uid&&a.pd===x&&!(a.wb&&wbs[a.wb])){L.push({ag:a,pt:a.pt,id:a.id});if(a.wb)wbs[a.wb]=1}});
-   BL.forEach(function(e){if(e.voor!==u.uid||(e.wb&&wbs[e.wb]))return;(e.dagen||[]).forEach(function(dd){if(dd.pd===x)L.push({eb:e,dd:dd,pt:dd.ws,id:e.id})})}); // v205: per dag: staat dezelfde bon die dag al gepland, dan niet dubbel
+   BL.forEach(function(e){var en=e.wb||e.pr;if(e.voor!==u.uid||(en&&wbs[en]))return; // v244: ook op projectnummer
+(e.dagen||[]).forEach(function(dd){if(dd.pd===x)L.push({eb:e,dd:dd,pt:dd.ws,id:e.id})})}); // v205: per dag: staat dezelfde bon die dag al gepland, dan niet dubbel
    L.sort(function(a,b){return String(a.pt||'99').localeCompare(String(b.pt||'99'))});
    var UD=UREN[u.uid]||{gw:{},pl:{}};h+='<div class="'+(x===vandaag?'td':'')+'" data-dm="'+ee(u.uid)+'" data-dd="'+x+'">'+L.map(function(o){if(o.eb){var e=o.eb;return '<div class="pb e '+(!e.verstuurd?'z':e.gereed==='nee'?'n':'k')+'" data-ebi="'+ee(e.id)+'" title="Werkbon van de monteur zelf (niet gepland)'+(e.verstuurd?ee(plGr(e)):' · bezig, nog niet verstuurd')+'"><b>'+ee((o.dd.ws||'')+(o.dd.we?'–'+o.dd.we:''))+(e.repm?'<span class="rp">REP</span>':'')+corrTag(e.voor,e.wb)+'</b>'+wbN(e.wb||e.pr)+ee((e.klant||'')+(e.plaats?', '+String(e.plaats).replace(/^\d{4}\s*[A-Z]{2}\s*/,''):''))+rsHtml(reisTxt(o.dd))+'</div>'}
     if(o.ag){var a=o.ag,wt=gewTijd(u.uid,a.wb,x);return '<div class="pb a '+plKl(a)+'"'+(a.verstuurd?'':' draggable="true"')+' data-agi="'+ee(a.id)+'" title="Uit de agenda-PDF · '+(a.verstuurd?'':'slepen = verzetten · ')+'gepland '+ee(agTijd(a))+(wt?' · gewerkt '+ee(wt):'')+ee(plGr(a))+'"><b>'+ee(wt||agTijd(a))+(wt?' ✓':'')+(a.repm?'<span class="rp">REP</span>':'')+corrTag(u.uid,a.wb)+'</b>'+(a.wb?wbN(a.wb)+ee((a.klant||'')+(a.plaats?', '+String(a.plaats).replace(/^\d{4}\s*[A-Z]{2}\s*/,''):'')):ee(agKort(a)))+rsHtml(gewReis(u.uid,a.wb,x))+'</div>'}var g=o.g||{},wt2=gewTijd(u.uid,g.wb,x);
@@ -951,17 +954,18 @@ async function plZet(id,w,stil){var o=plO(id);if(!o)return false;var d={pv:Date.
   if(!stil)kToast((o.g&&o.g.wb?'Werkbon '+o.g.wb:'Bon')+(o.pd?' staat op '+pdTxt(o):' staat weer bij "Nog in te plannen"')+(o.voorNaam?' bij '+o.voorNaam:'')+'.',4000);
   drawPlan();try{drawSent()}catch(e){}return true}catch(e){alert0(err(e));return false}}
 function plDlg(id){var o=plO(id),dl=$('plDlg');if(!o)return;var g=o.g||{},a=String(g.wadres||'').split(NL);
- dl.innerHTML='<div class="card"><b>'+ee(g.wb?'Werkbon '+g.wb:o.bestand)+'</b><div class="mu">'+ee(a.filter(Boolean).join(', '))+'</div>'+(g.storing?'<div style="margin-top:4px">'+ee(String(g.storing).split(NL).join(' '))+'</div>':'')+
+ dl.innerHTML='<div class="card"><b>'+ee(g.wb?(g.isPr?'Project ':'Werkbon ')+g.wb:o.bestand)+'</b><div class="mu">'+ee(a.filter(Boolean).join(', '))+'</div>'+(g.storing?'<div style="margin-top:4px">'+ee(String(g.storing).split(NL).join(' '))+'</div>':'')+
   gewTxt(o.voor,g.wb)+corrHtml(o.voor,g.wb)+histVan(o.voor,g.wb)+(o.verstuurd?'<p style="font-weight:700;color:'+(o.gereed==='nee'?'#b3261e':'#16693e')+'">Werkbon verstuurd '+ee(fd(o.verstuurd))+ee(plGr(o))+'</p>':o.status==='opgehaald'?'<p class="mu" style="color:#9a5a00">De monteur heeft deze bon al overgenomen.</p>':'')+
   '<label>Monteur</label><select id="pdM"><option value="">— nog geen monteur —</option>'+planMonteurs().map(function(u){return '<option value="'+ee(u.uid)+'"'+(u.uid===o.voor?' selected':'')+'>'+ee(uLabel(u))+'</option>'}).join('')+'</select>'+
   '<div style="display:flex;gap:8px"><div style="flex:1"><label>Dag</label><input type="date" id="pdD" value="'+ee(o.pd||daIso(g.da)||'')+'"></div><div style="flex:1"><label>Tijd</label><input type="time" id="pdT" value="'+ee(o.pt||g.tijd||'')+'"></div></div>'+
   '<label>Opmerking voor de monteur</label><input id="pdO" maxlength="300" value="'+ee(o.opm||'')+'">'+'<div id="bjW"></div>'+
-  '<div class="tools" style="margin:14px 0 0;flex-wrap:wrap"><button class="btn pr" type="button" id="pdS">Opslaan</button>'+(o.pd?'<button class="btn" type="button" id="pdU">Uit de planning</button>':'')+''+(o.parts?'<button class="btn" type="button" id="pdP">PDF</button>':'')+(o.verstuurd?bonPdfKnop(o.voor,g.wb||'','')+corrKnop(o.voor,g.wb||'','',o.id,String(g.wadres||'').split(NL)[0]):'')+'<button class="btn" type="button" id="pdX">Sluiten</button></div><div class="mu" id="pdR"></div></div>';
+  '<div class="tools" style="margin:14px 0 0;flex-wrap:wrap"><button class="btn pr" type="button" id="pdS">Opslaan</button>'+(o.pd?'<button class="btn" type="button" id="pdU">Uit de planning</button>':'')+''+(o.parts?'<button class="btn" type="button" id="pdP">PDF</button>':'')+(o.verstuurd?bonPdfKnop(o.voor,g.wb||'','')+corrKnop(o.voor,g.wb||'','',o.id,String(g.wadres||'').split(NL)[0]):'')+'<button class="btn" type="button" id="pdK">Kopiëren naar collega\'s</button><button class="btn" type="button" id="pdX">Sluiten</button></div><div class="mu" id="pdR"></div></div>';
  dl.hidden=false;dl.onclick=function(e){if(e.target===dl)dl.hidden=true};$('pdX').onclick=function(){dl.hidden=true};
  if(!o.verstuurd)bijlBox($('bjW'),o,o.status==='opgehaald'?'Let op: de monteur heeft de bon al overgenomen; nieuwe bijlagen komen niet meer vanzelf in zijn werkbon.':'De monteur krijgt ze bij de bon in de app.');
  $('pdS').onclick=async function(){var b=this,m=$('pdM').value,dd=$('pdD').value;if(dd&&!m){$('pdR').innerHTML='<span class="er">Kies een monteur, of maak de dag leeg.</span>';return}
   b.disabled=true;if(await plZet(id,{voor:m,pd:dd,pt:$('pdT').value,opm:$('pdO').value.trim()}))dl.hidden=true;else b.disabled=false};
  if($('pdU'))$('pdU').onclick=async function(){this.disabled=true;if(await plZet(id,{pd:'',pt:''}))dl.hidden=true};
+ $('pdK').onclick=function(){dl.hidden=true;kopDlg(o)};
  if($('pdP'))$('pdP').onclick=async function(){var b=this,w=window.open('','_blank');b.disabled=true;try{var url=URL.createObjectURL(await pdfOf(o.ref,o.parts));if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}}
 /* ---------- v234: bijlagen bij een klaargezette bon of een agenda-afspraak (zelfde opslag als klaarzetten per mail: parts b<nr>_<deel>) ---------- */
 var BIJ_NEE=/\.(exe|bat|cmd|com|scr|pif|js|jse|vbs|vbe|wsf|ps1|msi|msp|jar|lnk|hta|htm|html|svg|iso|img|dll|reg|cpl|apk|sh|app|dmg)$/i;
@@ -1419,7 +1423,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('hlpDlg'
 function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
  dl.innerHTML='<div class="card" style="width:100%;max-width:560px;max-height:92vh;overflow:auto;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Bon handmatig aanmaken</b><button class="btn sm" type="button" id="hbX">Sluiten</button></div>'+
   '<p class="mu">Voor een bon zonder PDF (bijv. telefonische melding). De monteur krijgt hem bij "Klaargezet door kantoor" en/of in zijn planning, en maakt er met Overnemen een werkbon van.</p>'+
-  '<label for="hbWb">Werkbonnummer (mag leeg)</label><input id="hbWb" inputmode="numeric" maxlength="12">'+
+  '<label for="hbWb">Werkbon- of projectnummer (mag leeg)</label><input id="hbWb" maxlength="16" autocapitalize="characters" placeholder="bijv. 29215 of 25065R04">'+
+  '<label style="display:flex;align-items:center;gap:8px;font-weight:400;margin-top:6px"><input type="checkbox" id="hbPr" style="width:auto"> Dit is een projectnummer (komt bij Project nr. in de werkbon)</label>'+
   '<label for="hbN">Klant / naam *</label><input id="hbN" maxlength="120">'+
   '<label for="hbA">Adres</label><input id="hbA" maxlength="160" placeholder="Straat en huisnummer">'+
   '<label for="hbP">Postcode en plaats</label><input id="hbP" maxlength="80" placeholder="1234 AB Plaats">'+
@@ -1430,20 +1435,44 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
   '<label for="hbO">Opmerking voor de monteur</label><input id="hbO" maxlength="300" placeholder="bijv. sleutel bij de buren">'+
   '<div class="tools" style="margin:14px 0 0"><button class="btn pr" type="button" id="hbOk">Bon aanmaken</button></div><div id="hbR" class="mu"></div></div>';
  dl.hidden=false;dl.onclick=function(e){if(e.target===dl)dl.hidden=true};$('hbX').onclick=function(){dl.hidden=true};setTimeout(function(){try{$('hbN').focus()}catch(e){}},50);
+ $('hbWb').oninput=function(){if(/[A-Za-z]/.test(this.value))$('hbPr').checked=true};
  $('hbOk').onclick=async function(){var b=this,v=function(i){return String($(i).value||'').replace(/\s+$/,'').trim()},n=v('hbN'),st=String($('hbS').value||'').trim(),wb=v('hbWb').replace(/\s/g,''),m=$('hbM').value,d=$('hbD').value,t=$('hbT').value;
   if(!n){$('hbR').innerHTML='<span class="er">Vul de klant / naam in.</span>';return}
   if(!st){$('hbR').innerHTML='<span class="er">Vul de storing of de werkzaamheden in.</span>';return}
-  if(wb&&!/^\d{3,12}$/.test(wb)){$('hbR').innerHTML='<span class="er">Het werkbonnummer mag alleen cijfers bevatten.</span>';return}
+  wb=wb.toUpperCase();var isPr=$('hbPr').checked;
+  if(wb&&!/^[0-9A-Z][0-9A-Z-]{1,15}$/.test(wb)){$('hbR').innerHTML='<span class="er">Het nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
   if(d&&!m){$('hbR').innerHTML='<span class="er">Kies een monteur, of maak de dag leeg.</span>';return}
   b.disabled=true;
-  try{var u=USERS.filter(function(x){return x.uid===m})[0]||{},p=d?d.split('-'):null,g={wb:wb,wadres:[n,v('hbA'),v('hbP'),v('hbC')].join(NL).replace(/\n+$/,''),storing:st};
+  try{var u=USERS.filter(function(x){return x.uid===m})[0]||{},p=d?d.split('-'):null,g={wb:wb,wadres:[n,v('hbA'),v('hbP'),v('hbC')].join(NL).replace(/\n+$/,''),storing:st};if(wb&&isPr)g.isPr=true;
    if(p){g.da=(+p[2])+'-'+(+p[1])+'-'+p[0];if(t)g.tijd=t}
    var id=Date.now()+'_'+Math.random().toString(36).slice(2,8),o={voor:m||'',voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||'',door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now(),status:'klaar',bestand:'',size:0,parts:0,g:g,opm:v('hbO'),handmatig:true};
    if(d){o.pd=d;o.pt=t||'';o.pv=Date.now()}
    await db.collection('inbox').doc(id).set(o);blog('handmatig aangemaakt'+(d?' en ingepland':''),{g:g,voorNaam:u.naam,voorMail:u.email});
-   dl.hidden=true;kToast((wb?'Werkbon '+wb:'Bon')+' aangemaakt'+(m?' voor '+(u.naam||u.email):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',5000);loadSent()}
+   dl.hidden=true;kToast((wb?(isPr?'Project ':'Werkbon ')+wb:'Bon')+' aangemaakt'+(m?' voor '+(u.naam||u.email):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',5000);loadSent()}
   catch(e){b.disabled=false;$('hbR').innerHTML='<span class="er">Niet gelukt: '+ee(err(e))+'</span>'}}}
 $('hbNew').onclick=function(){hbOpen(lastMon(),'')};$('hbNew2').onclick=function(){hbOpen('','')};
+/* ---------- v244 (kantoor): klaargezette bon kopiëren naar een of meer collega's (zelfde PDF, gegevens en bijlagen) ---------- */
+function kopDlg(o){if(!o)return;var dl=$('hbDlg'),g=o.g||{},nr=g.wb?(g.isPr?'Project ':'Werkbon ')+g.wb:(o.bestand||'Bon'),M=planMonteurs().filter(function(u){return u.uid!==o.voor});
+ dl.innerHTML='<div class="card" style="width:100%;max-width:520px;max-height:92vh;overflow:auto;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Kopiëren: '+ee(nr)+'</b><button class="btn sm" type="button" id="kpX">Sluiten</button></div>'+
+  '<p class="mu">'+ee(String(g.wadres||'').split(NL).filter(Boolean).join(', '))+'</p><p class="mu">Dezelfde bon (met PDF, gegevens en bijlagen) komt ook bij de collega\'s die je aanvinkt, bij "Klaargezet door kantoor" en eventueel in hun planning. Ieder maakt er zijn eigen werkbon van.</p>'+
+  '<label>Voor wie?</label><div id="kpM" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:4px 0 8px">'+(M.length?M.map(function(u){return '<label style="display:flex;align-items:center;gap:8px;font-weight:400;margin:0"><input type="checkbox" value="'+ee(u.uid)+'" style="width:auto">'+ee(uLabel(u))+'</label>'}).join(''):'<span class="mu">Geen andere monteurs.</span>')+'</div>'+
+  '<div style="display:flex;gap:8px"><div style="flex:1"><label>Dag (mag leeg)</label><input type="date" id="kpD" value="'+ee(o.pd||'')+'"></div><div style="flex:1"><label>Tijd</label><input type="time" id="kpT" value="'+ee(o.pt||'')+'"></div></div>'+
+  '<label>Opmerking voor de monteur</label><input id="kpO" maxlength="300" value="'+ee(o.opm||'')+'">'+
+  '<div class="tools" style="margin:14px 0 0"><button class="btn pr" type="button" id="kpOk">Kopiëren</button></div><div id="kpR" class="mu"></div></div>';
+ dl.hidden=false;dl.onclick=function(e){if(e.target===dl)dl.hidden=true};$('kpX').onclick=function(){dl.hidden=true};
+ var tel=function(){var n=dl.querySelectorAll('#kpM input:checked').length;$('kpOk').textContent=n?'Kopiëren naar '+n+(n===1?' collega':' collega\'s'):'Kopiëren'};dl.querySelectorAll('#kpM input').forEach(function(c){c.onchange=tel});
+ $('kpOk').onclick=async function(){var b=this,uids=[].map.call(dl.querySelectorAll('#kpM input:checked'),function(c){return c.value}),d=$('kpD').value,t=$('kpT').value,opm=$('kpO').value.trim(),gelukt=[];
+  if(!uids.length){$('kpR').innerHTML='<span class="er">Vink minstens één collega aan.</span>';return}
+  b.disabled=true;$('kpR').textContent='Bezig met kopiëren…';
+  try{var P=(o.parts||(o.bijl&&o.bijl.length))?(await o.ref.collection('parts').get()).docs:[];
+   for(var i=0;i<uids.length;i++){var u=USERS.filter(function(x){return x.uid===uids[i]})[0]||{},id=Date.now()+'_'+Math.random().toString(36).slice(2,8),ref=db.collection('inbox').doc(id);
+    for(var k=0;k<P.length;k++)await ref.collection('parts').doc(P[k].id).set(P[k].data());
+    var n={voor:u.uid,voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||'',door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now(),status:'klaar',bestand:o.bestand||'',size:o.size||0,parts:o.parts||0,g:o.g||{},opm:opm,kopieVan:o.id};
+    if(o.handmatig)n.handmatig=true;if(o.bijl)n.bijl=o.bijl;if(o.via)n.via=o.via;if(d){n.pd=d;n.pt=t||'';n.pv=Date.now()}
+    await ref.set(n);blog('gekopieerd naar collega',{g:o.g,voorNaam:u.naam,voorMail:u.email});gelukt.push(u.naam||u.email)}
+   dl.hidden=true;kToast(nr+' gekopieerd naar '+gelukt.join(', ')+'.',5000);loadSent()}
+  catch(e){b.disabled=false;$('kpR').innerHTML='<span class="er">'+(gelukt.length?'Gekopieerd naar '+ee(gelukt.join(', '))+'; daarna mislukt: ':'Niet gelukt: ')+ee(err(e))+'</span>';if(gelukt.length)loadSent()}}}
+window.mitKop=kopDlg;
 /* ---------- kantoor: tandwiel > toegang tot kantoor.html (v185) ---------- */
 var KDOM='@mit-installatietechniek.com',KSL={};
 async function ksLoad(){var el=$('ksL');el.innerHTML='<p class="mu">Laden…</p>';

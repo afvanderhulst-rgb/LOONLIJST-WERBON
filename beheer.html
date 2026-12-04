@@ -54,7 +54,7 @@ table.rt tr.leeg td{color:var(--mu)}
 .scroll{overflow-x:auto}
 
 /* ---- opgeknapt (v149) ---- */
-html,body{overflow-x:hidden}
+html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}} /* v244: clip i.p.v. hidden, zodat "Nog in te plannen" kan blijven staan (sticky) */
 body{-webkit-font-smoothing:antialiased}
 header{padding:0;display:block;background:linear-gradient(135deg,var(--ac),#2b24a8);box-shadow:0 2px 10px #0002}
 .hw{max-width:980px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -91,7 +91,9 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--ac)}
 @media (max-width:640px){.uh{flex-wrap:wrap}.chev{display:none}.tools input{min-width:0}}
 /* ---- planning (v170) ---- */
 .plw{display:grid;grid-template-columns:1fr;gap:14px}
-@media (min-width:1000px){.plw{grid-template-columns:300px 1fr;align-items:start}.plw>.card{margin:0}}
+@media (min-width:1000px){.plw{grid-template-columns:300px 1fr;align-items:start}.plw>.card{margin:0}
+/* v244 (kantoor): Nog in te plannen blijft staan bij het scrollen door de agenda */
+.plw>.card:first-child{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
 .pldrop{border:2px dashed var(--bd);border-radius:12px;padding:16px 10px;text-align:center;color:var(--mu);margin:8px 0}
 .plwk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.plwk b{font-size:17px}
 .plg{display:grid;grid-template-columns:140px repeat(6,minmax(120px,1fr));border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:var(--bg);min-width:900px}

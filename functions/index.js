@@ -304,7 +304,7 @@ exports.mailKantoor = onRequest({
   const b = req.body || {};
   const id = tekst(b.id, 80), naam = tekst(b.naam, 80).trim();
   const soort = b.soort === 'weeklijst' ? 'weeklijst' : b.soort === 'klant' ? 'klant' : 'werkbon';
-  let aan = tekst(b.to, 200).trim();
+  let aan = tekst(b.to, 400).trim();
   // vast kantooradres van de beheerder gaat altijd voor (alleen bij werkbonnen; de weeklijst gaat naar de leidinggevende)
   let vast = '', ccMag = true;
   if (soort === 'werkbon') try {
@@ -369,7 +369,15 @@ exports.mailKantoor = onRequest({
     if (!magNaar(a)) return mislukt(400, 'CC: naar ' + a + ' kan de app niet mailen. Alleen adressen op @' + TOEGESTANE_DOMEINEN.join(' of @') + '.');
     if (!gezien.has(a.toLowerCase())) { gezien.add(a.toLowerCase()); cc.push({email: a}); }
   }
-  if (soort === 'klant' && !MAIL_RE.test(aan)) return mislukt(400, 'Het e-mailadres van de klant klopt niet: ' + aan);
+  // v245: werkbon naar de klant mag naar 1 tot 3 adressen (komma of puntkomma)
+  let klantAan = [];
+  if (soort === 'klant') {
+    const L = aan.split(/[;,\s]+/).map((x) => x.trim()).filter(Boolean), fout = L.filter((x) => !MAIL_RE.test(x));
+    if (!L.length || fout.length) return mislukt(400, 'Het e-mailadres van de klant klopt niet: ' + (fout.join(', ') || aan));
+    klantAan = [...new Map(L.map((x) => [x.toLowerCase(), x])).values()];
+    if (klantAan.length > 3) return mislukt(400, 'Naar de klant: maximaal 3 adressen.');
+    aan = klantAan.join(', ');
+  }
   if (soort !== 'klant' && !vast && !magNaar(aan)) return mislukt(400, 'Naar dit adres kan de app niet mailen. Alleen adressen op @' + TOEGESTANE_DOMEINEN.join(' of @') + '.');
   // de PDF('s): werkbon = 1 PDF (b.pdf), weeklijst = lijst b.bijlagen [{name, pdf}]
   const bijlagen = [];
@@ -418,7 +426,7 @@ exports.mailKantoor = onRequest({
   // 5. versturen via Brevo
   const mail = {
     sender: soort === 'klant' ? {name: 'MIT Installatietechniek', email: AFZENDER.email} : AFZENDER,
-    to: [{email: aan}],
+    to: soort === 'klant' ? klantAan.map((x) => ({email: x})) : [{email: aan}],
     replyTo: soort === 'klant' ? {email: kantoorAdres, name: 'MIT Installatietechniek'} : {email: em, name: naam || em},
     subject: onderwerp,
     textContent: bericht || onderwerp, // de status staat al in de tekst (tussen de tekst en de groet)

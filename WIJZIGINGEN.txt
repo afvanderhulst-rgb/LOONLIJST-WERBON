@@ -1,3 +1,11 @@
+v245 (04-12-2026) – Werkbon naar de klant: meerdere adressen + geweigerde adressen zichtbaar (app + server)
+- Verzenden naar klant: 1 tot 3 e-mailadressen, gescheiden door een komma of puntkomma (in het veld E-mailadres klant of in het
+  verzendvenster). Ze komen samen bij Aan in dezelfde mail. Dubbele adressen worden er één. De server controleert elk adres.
+- Klopt een adres niet (of meer dan 3), dan zegt de app welk adres niet klopt en wordt er niets verstuurd. Dat komt nu ook in
+  beheer > Systeem > Foutenlogboek (soort "klantmail", met het adres en het bonnummer) en in de geschiedenis van de bon
+  ("versturen naar klant geweigerd: ..."). Weigert de server een adres, dan staat dat zoals altijd bij Verzonden mails (Mislukt).
+- De 30 klantmails per dag tellen per verzonden mail (niet per adres).
+
 KANTOOR-APP: ALLEEN EIGEN MONTEURS IN DE PLANNING (kantoor + beheer + server, 04-12-2026)
 - Wie met een eigen/privé-adres een account in de werkbon-app had, verscheen ook in de planning van kantoor. Nu staan in de
   kantoor-app (planning, keuzelijsten, weeklijsten, agenda inlezen, kopiëren) alleen: adressen op @mit-installatietechniek.com,

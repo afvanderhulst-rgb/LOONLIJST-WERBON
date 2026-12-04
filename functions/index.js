@@ -638,7 +638,11 @@ async function verwerkAgendaMail(m, van, logRef, cache) {
   // v188: test/beheer-accounts (zelfde lijst als PLAN_NIET in beheer.html) niet in de agenda
   // v237: wie uit dienst is (of volledig geblokkeerd) krijgt geen agenda meer
   const weg = new Set((await db.collection('geblokkeerd').where('volledig', '==', true).get()).docs.map((d) => d.id));
-  const lijst = (await db.collection('monteurs').get()).docs.map((d) => Object.assign({uid: d.id}, d.data() || {})).filter((m) => !['a.f.vanderhulst@gmail.com'].includes(String(m.email || '').toLowerCase()) && !weg.has(String(m.email || '').toLowerCase()));
+  // v244: zelfde regel als de kantoor-app: alleen MIT-adressen, vooraf aangemelde monteurs, testaccounts en adressen in instellingen/app.planExtra
+  let extra = new Set();
+  try { const io = (await db.doc('instellingen/app').get()).data() || {}; extra = new Set([].concat(io.testAcc || [], io.planExtra || []).map((x) => String(x || '').toLowerCase())); } catch (e) { /* alleen MIT-adressen */ }
+  const inPlan = (m) => { const e = String(m.email || '').toLowerCase(); return /@mit-installatietechniek\.com$/.test(e) || m.vooraf === true || extra.has(e); };
+  const lijst = (await db.collection('monteurs').get()).docs.map((d) => Object.assign({uid: d.id}, d.data() || {})).filter((m) => !['a.f.vanderhulst@gmail.com'].includes(String(m.email || '').toLowerCase()) && !weg.has(String(m.email || '').toLowerCase()) && inPlan(m));
   const pdfs = (m.bijlagen || []).filter((b) => /pdf/i.test(b.type || '') || /\.pdf$/i.test(b.naam || '')).slice(0, 10);
   const goed = [], fouten = [];
   if (!pdfs.length) fouten.push('Er zat geen PDF bij de mail.');

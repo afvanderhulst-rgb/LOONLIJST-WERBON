@@ -1,3 +1,12 @@
+KANTOOR-APP: ALLEEN EIGEN MONTEURS IN DE PLANNING (kantoor + beheer + server, 04-12-2026)
+- Wie met een eigen/privé-adres een account in de werkbon-app had, verscheen ook in de planning van kantoor. Nu staan in de
+  kantoor-app (planning, keuzelijsten, weeklijsten, agenda inlezen, kopiëren) alleen: adressen op @mit-installatietechniek.com,
+  vooraf aangemelde monteurs, testaccounts, en adressen die de beheerder toevoegt.
+- Beheer > Instellingen > "Wie staat er in de planning van kantoor?": adres toevoegen/weghalen (instellingen/app.planExtra),
+  met een lijst van accounts die nu niet in de planning staan en de knop "In de planning zetten". Komt in het logboek beheer.
+- agenda@mit-werkbon.com gebruikt dezelfde regel (een afspraak gaat niet naar een account dat niet in de planning staat).
+- De werkbon-app zelf blijft voor iedereen met toegang gewoon werken. Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: "NOG IN TE PLANNEN" BLIJFT STAAN (kantoor, 04-12-2026)
 - Planning (breed scherm): het vak "Nog in te plannen" (met Agenda inlezen) blijft links in beeld staan als je door het
   weekrooster naar beneden scrollt, zodat je bonnen naar elke monteur kunt slepen. Is het vak hoger dan het scherm, dan

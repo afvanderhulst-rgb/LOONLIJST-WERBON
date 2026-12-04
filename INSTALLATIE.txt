@@ -70,6 +70,8 @@ Groen vinkje = online. Rood = klik erop en lees de laatste regels; de vorige ver
 - Werkbonnen gaan standaard altijd naar storingen@mit-installatietechniek.com (monteur kan het niet wijzigen, CC uit).
 - De storingsdienstlijst gaat altijd naar hetzelfde kantooradres (zonder CC). De monteur krijgt van geen enkele mail een kopie.
   Adres wijzigen, vrijgeven of CC aanzetten: beheer > Instellingen > Werkbonnen naar kantoor.
+- Planning van kantoor: alleen @mit-installatietechniek.com, vooraf aangemelde monteurs en testaccounts; een ander adres
+  (bijv. zzp'er) toevoegen bij beheer > Instellingen > "Wie staat er in de planning van kantoor?".
 - Beheer > Instellingen: kantooradres, meldingen, saldo verlof/ADV, afzendercontrole, automatisch uitloggen van de
   kantoor-app (standaard na 5 uur, 0 = nooit) enz. (alles in het logboek).
 - Beheer > Instellingen en Systeem: elke kaart klapt open/dicht door op de titel te klikken (of Alles uitvouwen).

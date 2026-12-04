@@ -1,3 +1,14 @@
+v247 (04-12-2026) – Minder "Online back-up mislukt: timeout" in het foutenlogboek (app)
+- Oorzaak: de app maakt een online back-up als je hem wegklikt. Een iPhone zet de app dan meteen stil; bij terugkomen was de
+  wachttijd om en kwam "timeout" in het foutenlogboek, met de verkeerde tekst "De inlogserver van Firebase antwoordt niet".
+  Er ging niets verloren: de volgende back-up (binnen een kwartier, of bij openen) lukte gewoon.
+- Nu: tijdelijke fouten (time-out, server even onbereikbaar, geen netwerk) komen pas in het foutenlogboek als het 3 keer achter
+  elkaar misgaat terwijl de app open bleef, met "(bij deel 1 van 2, 3 keer achter elkaar)". Echte fouten (bijv. geen toegang)
+  meteen. Na een tijdelijke fout probeert de app het na 3 minuten opnieuw. Zelfde regel voor fouten bij synchroniseren.
+- Tekst bij een mislukte handmatige back-up: "De online opslag reageerde niet op tijd (zwak internet, of de app was weggeklikt).
+  Het gaat vanzelf opnieuw."
+- Blijvende problemen zie je nog steeds: beheer > Gebruikers (rood: geen back-up sinds 3 dagen) en bij de gebruiker > Synchronisatie.
+
 v246 (04-12-2026) – Vrij/ADV in de agenda van kantoor + synchronisatie zichtbaar in beheer (app + kantoor + beheer + server)
 - Kantoor-app > Planning: knop "+ Vrij / ADV" (of dubbelklik op een lege dag in het rooster). Kies Vrij, ADV, Ziek of Anders (eigen
   omschrijving, bijv. Cursus), een of meer monteurs, een dag of periode (van – t/m; zaterdag en zondag worden overgeslagen,

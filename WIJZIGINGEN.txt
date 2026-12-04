@@ -1,3 +1,22 @@
+v246 (04-12-2026) – Vrij/ADV in de agenda van kantoor + synchronisatie zichtbaar in beheer (app + kantoor + beheer + server)
+- Kantoor-app > Planning: knop "+ Vrij / ADV" (of dubbelklik op een lege dag in het rooster). Kies Vrij, ADV, Ziek of Anders (eigen
+  omschrijving, bijv. Cursus), een of meer monteurs, een dag of periode (van – t/m; zaterdag en zondag worden overgeslagen,
+  behalve als je één dag kiest), hele dag of van–tot, en eventueel een opmerking voor de monteur.
+- Staat er op die dag al werk gepland, dan waarschuwt de kantoor-app eerst ("Toch in de agenda zetten"); die afspraken blijven staan.
+- In het rooster een gestreept blok (groen = vrij, blauw = ADV, rood = ziek, paars = anders); klik erop om te wijzigen of weg te
+  halen. Bij de uren van de monteur staat "… u afwezig" (hele dag = 8 uur); dat telt niet mee bij "gepland".
+- De monteur krijgt een melding ("Planning gewijzigd: ADV: wo 25-11 t/m vr 27-11 (hele dag)"), ook bij wijzigen of weghalen.
+  In de app: op de kaart Vandaag "🌴 Vandaag: Vrij · hele dag", in Mijn planning een eigen kaart (zonder werkbonknop) en een
+  icoontje bij de dag. Telt niet mee als afspraak.
+- Een nieuwe agenda-PDF (inlezen in de kantoor-app of mailen naar agenda@) laat vrij/ADV/ziek staan (server: zetAgenda).
+- Opslag: collectie agenda met afw (vrij|adv|ziek|anders) en hd (hele dag); geen regelwijziging nodig.
+- Synchroniseren: de app geeft per apparaat door hoe het ging (users/{uid}/sync/{apparaat}: soort apparaat, appversie, laatst
+  gesynchroniseerd, aantal werkbonnen/weeklijsten/storingsdienstlijsten, wachtende bonnen, conflicten, laatste fout). Alleen bij
+  een verandering of hooguit elke 10 minuten; "Nu" stuurt het meteen.
+- Beheer > gebruiker openklappen > "Synchronisatie tussen apparaten": per apparaat ✓ gelukt / laatste poging mislukt / niet
+  recent / nog niet gestart, met tijd, aantallen en fout; vergelijkt de aantallen tussen de apparaten en legt verschillen uit.
+  Apparaten die 30 dagen niet gezien zijn staan ingeklapt. Werkt zodra de gebruiker app v246 heeft.
+
 KANTOOR-APP: BON HANDMATIG AANMAKEN NAAST DE PLANNING (kantoor, 04-12-2026)
 - Het venster "Bon handmatig aanmaken" staat nu rechts als paneel naast de planning in plaats van erover. Klikken of scrollen in
   de planning sluit het niet meer; je kunt dus even terugkijken wat er in de agenda staat.

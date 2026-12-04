@@ -1,3 +1,9 @@
+KANTOOR-APP: "NOG IN TE PLANNEN" BLIJFT STAAN (kantoor, 04-12-2026)
+- Planning (breed scherm): het vak "Nog in te plannen" (met Agenda inlezen) blijft links in beeld staan als je door het
+  weekrooster naar beneden scrollt, zodat je bonnen naar elke monteur kunt slepen. Is het vak hoger dan het scherm, dan
+  scrollt het zelf. (Techniek: html/body overflow-x: clip i.p.v. hidden, anders werkt position: sticky niet.)
+- Geen nieuwe app-versie nodig.
+
 v244 (04-12-2026) – Projectnummer bij klaargezette bonnen + bon kopiëren naar collega's (app + kantoor)
 - Kantoor > "+ Bon handmatig aanmaken": het veld heet nu "Werkbon- of projectnummer" en mag letters bevatten (bijv. 25065R04,
   2 tot 16 tekens: letters, cijfers, streepje). Met het vinkje "Dit is een projectnummer" (gaat vanzelf aan zodra er een letter

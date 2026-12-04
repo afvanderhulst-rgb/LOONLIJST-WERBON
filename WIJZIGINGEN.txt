@@ -1,3 +1,11 @@
+KANTOOR-APP: BON HANDMATIG AANMAKEN NAAST DE PLANNING (kantoor, 04-12-2026)
+- Het venster "Bon handmatig aanmaken" staat nu rechts als paneel naast de planning in plaats van erover. Klikken of scrollen in
+  de planning sluit het niet meer; je kunt dus even terugkijken wat er in de agenda staat.
+- Knop "– Verkleinen": het paneel wordt een klein balkje rechtsonder (je invoer blijft staan); "▢ Groter" maakt het weer groot.
+- Wat je invult wordt als concept bewaard, ook na Sluiten of verversen ("Concept van 14:05 teruggezet", met Leegmaken), tot de
+  bon is aangemaakt. Per computer, 12 uur.
+- Geen nieuwe app-versie nodig.
+
 v245 (04-12-2026) – Werkbon naar de klant: meerdere adressen + geweigerde adressen zichtbaar (app + server)
 - Verzenden naar klant: 1 tot 3 e-mailadressen, gescheiden door een komma of puntkomma (in het veld E-mailadres klant of in het
   verzendvenster). Ze komen samen bij Aan in dezelfde mail. Dubbele adressen worden er één. De server controleert elk adres.

@@ -1,3 +1,15 @@
+KANTOOR-APP: AFSPRAAK OF KLAARGEZETTE BON WIJZIGEN (kantoor, 05-12-2026)
+- Planning > klik op een agenda-afspraak > "✏️ Wijzigen": werkbon- of projectnummer, klant, adres, plaats, telefoon/contact en
+  omschrijving aanpassen. Dag, tijd en monteur blijven via Verzetten (of slepen).
+- Planning > klik op een klaargezette of handmatige bon > "✏️ Gegevens wijzigen": nummer (met vinkje projectnummer), klant,
+  adres, postcode en plaats, contactpersoon/telefoon en storing/werkzaamheden. De PDF van de bon zelf verandert niet.
+- De monteur krijgt een melding ("Gewijzigd: 29240 · Zorgcentrum (di 8-12 10:00): adres, omschrijving") en ziet het meteen in
+  zijn planning. Is hij al met de werkbon bezig (of heeft hij de bon overgenomen), dan staat er een waarschuwing: de wijziging
+  komt dan niet vanzelf in zijn werkbon. Verstuurde bonnen kun je niet meer wijzigen.
+- In het venster staat "Gewijzigd op ... door ... (wat)"; het komt ook in het logboek beheer.
+- Agenda: lees je later een nieuwe agenda-PDF in voor die dag, dan staat er weer wat op die agenda staat.
+- Geen nieuwe app-versie en geen nieuwe Firestore-regels nodig.
+
 v247 (04-12-2026) – Minder "Online back-up mislukt: timeout" in het foutenlogboek (app)
 - Oorzaak: de app maakt een online back-up als je hem wegklikt. Een iPhone zet de app dan meteen stil; bij terugkomen was de
   wachttijd om en kwam "timeout" in het foutenlogboek, met de verkeerde tekst "De inlogserver van Firebase antwoordt niet".

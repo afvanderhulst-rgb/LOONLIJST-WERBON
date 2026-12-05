@@ -970,13 +970,13 @@ function plDlg(id){var o=plO(id),dl=$('plDlg');if(!o)return;var g=o.g||{},a=Stri
   '<label>Monteur</label><select id="pdM"><option value="">— nog geen monteur —</option>'+planMonteurs().map(function(u){return '<option value="'+ee(u.uid)+'"'+(u.uid===o.voor?' selected':'')+'>'+ee(uLabel(u))+'</option>'}).join('')+'</select>'+
   '<div style="display:flex;gap:8px"><div style="flex:1"><label>Dag</label><input type="date" id="pdD" value="'+ee(o.pd||daIso(g.da)||'')+'"></div><div style="flex:1"><label>Tijd</label><input type="time" id="pdT" value="'+ee(o.pt||g.tijd||'')+'"></div></div>'+
   '<label>Opmerking voor de monteur</label><input id="pdO" maxlength="300" value="'+ee(o.opm||'')+'">'+'<div id="bjW"></div>'+
-  '<div class="tools" style="margin:14px 0 0;flex-wrap:wrap"><button class="btn pr" type="button" id="pdS">Opslaan</button>'+(o.pd?'<button class="btn" type="button" id="pdU">Uit de planning</button>':'')+''+(o.parts?'<button class="btn" type="button" id="pdP">PDF</button>':'')+(o.verstuurd?bonPdfKnop(o.voor,g.wb||'','')+corrKnop(o.voor,g.wb||'','',o.id,String(g.wadres||'').split(NL)[0]):'')+'<button class="btn" type="button" id="pdK">Kopiëren naar collega\'s</button><button class="btn" type="button" id="pdX">Sluiten</button></div><div class="mu" id="pdR"></div></div>';
+  (o.gewijzigd&&o.gewijzigd.t?'<p class="mu" style="font-size:13px;margin:8px 0 0">Gegevens gewijzigd op '+ee(fd(o.gewijzigd.t))+' door '+ee(o.gewijzigd.door||'')+(o.gewijzigd.wat?' ('+ee(o.gewijzigd.wat)+')':'')+'.</p>':'')+'<div class="tools" style="margin:14px 0 0;flex-wrap:wrap"><button class="btn pr" type="button" id="pdS">Opslaan</button>'+(o.verstuurd?'':'<button class="btn" type="button" id="pdW">✏️ Gegevens wijzigen</button>')+(o.pd?'<button class="btn" type="button" id="pdU">Uit de planning</button>':'')+''+(o.parts?'<button class="btn" type="button" id="pdP">PDF</button>':'')+(o.verstuurd?bonPdfKnop(o.voor,g.wb||'','')+corrKnop(o.voor,g.wb||'','',o.id,String(g.wadres||'').split(NL)[0]):'')+'<button class="btn" type="button" id="pdK">Kopiëren naar collega\'s</button><button class="btn" type="button" id="pdX">Sluiten</button></div><div class="mu" id="pdR"></div></div>';
  dl.hidden=false;dl.onclick=function(e){if(e.target===dl)dl.hidden=true};$('pdX').onclick=function(){dl.hidden=true};
  if(!o.verstuurd)bijlBox($('bjW'),o,o.status==='opgehaald'?'Let op: de monteur heeft de bon al overgenomen; nieuwe bijlagen komen niet meer vanzelf in zijn werkbon.':'De monteur krijgt ze bij de bon in de app.');
  $('pdS').onclick=async function(){var b=this,m=$('pdM').value,dd=$('pdD').value;if(dd&&!m){$('pdR').innerHTML='<span class="er">Kies een monteur, of maak de dag leeg.</span>';return}
   b.disabled=true;if(await plZet(id,{voor:m,pd:dd,pt:$('pdT').value,opm:$('pdO').value.trim()}))dl.hidden=true;else b.disabled=false};
  if($('pdU'))$('pdU').onclick=async function(){this.disabled=true;if(await plZet(id,{pd:'',pt:''}))dl.hidden=true};
- $('pdK').onclick=function(){dl.hidden=true;kopDlg(o)};
+ $('pdK').onclick=function(){dl.hidden=true;kopDlg(o)};if($('pdW'))$('pdW').onclick=function(){plWijzig(id)};
  if($('pdP'))$('pdP').onclick=async function(){var b=this,w=window.open('','_blank');b.disabled=true;try{var url=URL.createObjectURL(await pdfOf(o.ref,o.parts));if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}}
 /* ---------- v234: bijlagen bij een klaargezette bon of een agenda-afspraak (zelfde opslag als klaarzetten per mail: parts b<nr>_<deel>) ---------- */
 var BIJ_NEE=/\.(exe|bat|cmd|com|scr|pif|js|jse|vbs|vbe|wsf|ps1|msi|msp|jar|lnk|hta|htm|html|svg|iso|img|dll|reg|cpl|apk|sh|app|dmg)$/i;
@@ -1391,13 +1391,59 @@ function agInfo(id){var o=[].concat(AG,ZA||[]).filter(function(x){return x.id===
    '<label>Monteur</label><select id="avM">'+planMonteurs().map(function(u){return '<option value="'+ee(u.uid)+'"'+(u.uid===o.voor?' selected':'')+'>'+ee(uLabel(u))+'</option>'}).join('')+'</select>'+
    '<div style="display:flex;gap:8px"><div style="flex:1.3;min-width:0"><label>Dag</label><input type="date" id="avD" value="'+ee(o.pd||'')+'"></div><div style="flex:1;min-width:0"><label>Van</label><input type="time" id="avT" value="'+ee(o.pt||'')+'"></div><div style="flex:1;min-width:0"><label>Tot</label><input type="time" id="avE" value="'+ee(totVan(o.pt,+o.min||0))+'"></div></div>'+
    '<div class="tools" style="margin:10px 0 0"><button class="btn pr" type="button" id="avS">Verzetten</button><span class="mu" id="avR"></span></div></div><div id="bjA"></div>')+'<p class="mu">Uit de agenda-PDF '+ee(o.bestand||'')+' ('+ee(fd(o.t))+', '+ee(o.door||'')+').'+(o.verzet&&o.verzet.t?' Verzet op '+ee(fd(o.verzet.t))+' door '+ee(o.verzet.door||'')+' (was '+ee(pdTxt({pd:o.verzet.pd})+(o.verzet.pt?' '+o.verzet.pt:''))+').':'')+' Lees je de agenda opnieuw in, dan geldt weer wat op de agenda staat.</p>'+
-  corrHtml(o.voor,o.wb)+'<div class="tools" style="margin:10px 0 0">'+(o.verstuurd?bonPdfKnop(o.voor,o.wb,'')+corrKnop(o.voor,o.wb,'','',o.klant):'')+'<button class="btn dg" type="button" id="agDel">Verwijderen</button><button class="btn" type="button" id="agC">Sluiten</button></div></div>';
- dl.hidden=false;dl.onclick=function(e){if(e.target===dl)dl.hidden=true};$('agC').onclick=function(){dl.hidden=true};
+  (o.gewijzigd&&o.gewijzigd.t?'<p class="mu" style="font-size:13px">Gewijzigd op '+ee(fd(o.gewijzigd.t))+' door '+ee(o.gewijzigd.door||'')+(o.gewijzigd.wat?' ('+ee(o.gewijzigd.wat)+')':'')+'.</p>':'')+corrHtml(o.voor,o.wb)+'<div class="tools" style="margin:10px 0 0;flex-wrap:wrap">'+(o.verstuurd?bonPdfKnop(o.voor,o.wb,'')+corrKnop(o.voor,o.wb,'','',o.klant):'<button class="btn pr" type="button" id="agW">✏️ Wijzigen</button>')+'<button class="btn dg" type="button" id="agDel">Verwijderen</button><button class="btn" type="button" id="agC">Sluiten</button></div></div>';
+ dl.hidden=false;dl.onclick=function(e){if(e.target===dl)dl.hidden=true};$('agC').onclick=function(){dl.hidden=true};if($('agW'))$('agW').onclick=function(){agWijzig(o)};
  if($('avS'))$('avS').onclick=async function(){var b=this,dd=$('avD').value,t=$('avT').value,e=$('avE').value;if(!dd){$('avR').innerHTML='<span class="er">Kies een dag.</span>';return}
   if(t&&e&&!minTot(t,e)){$('avR').innerHTML='<span class="er">De eindtijd moet na de begintijd liggen.</span>';return}
   b.disabled=true;if(await agZet(o.id,{voor:$('avM').value,pd:dd,pt:t,min:t&&e?minTot(t,e):(t===(o.pt||'')?+o.min||0:0)}))dl.hidden=true;else b.disabled=false};
  if($('bjA'))bijlBox($('bjA'),o,'De monteur krijgt ze in zijn planning en in de werkbon die hij van deze afspraak maakt (app v234 of nieuwer).');
  $('agDel').onclick=async function(){var b=this;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker? Tik nogmaals';return}b.disabled=true;try{(o.bijl||[]).forEach(function(x,j){for(var k=0;k<(x.n||1);k++)o.ref.collection('parts').doc('b'+j+'_'+k).delete().catch(function(){})});await o.ref.delete();AG=AG.filter(function(x){return x!==o});dl.hidden=true;drawPlan()}catch(e){b.disabled=false;alert0(err(e))}}}
+/* ---------- v248 (kantoor): gegevens van een agenda-afspraak of klaargezette bon wijzigen ----------
+   Bonnummer, klant, adres, plaats, telefoon/contact en omschrijving. De monteur krijgt een melding (agendaimport, via 'wijzig').
+   Agenda: een nieuwe agenda-PDF voor die periode zet weer neer wat op de agenda staat. */
+var WZ_NR=/^[0-9A-Z][0-9A-Z-]{1,15}$/;
+function wzVeld(id,lab,val,opt){opt=opt||{};return '<label for="'+id+'">'+lab+'</label>'+(opt.ta?'<textarea id="'+id+'" rows="'+(opt.ta)+'" maxlength="'+(opt.max||800)+'" style="width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:inherit">'+ee(val||'')+'</textarea>':'<input id="'+id+'" maxlength="'+(opt.max||120)+'" value="'+ee(val||'')+'"'+(opt.ph?' placeholder="'+ee(opt.ph)+'"':'')+'>')}
+function wzWat(oud,nw,namen){return Object.keys(namen).filter(function(k){return String(oud[k]||'').trim()!==String(nw[k]||'').trim()}).map(function(k){return namen[k]})}
+function wzWaarsch(t){return t?'<p style="margin:8px 0;padding:8px 10px;border-radius:9px;background:#fff1dc;color:#7a4a00;font-size:14px">'+t+'</p>':''}
+function agWijzig(o){var dl=$('plDlg'),nr=String(o.wb||'');
+ dl.innerHTML='<div class="card" style="max-width:560px"><b>Afspraak wijzigen</b><div class="mu">'+ee([o.voorNaam||o.voorMail||'',pdTxt({pd:o.pd}),agTijd(o)].filter(Boolean).join(' · '))+' (dag, tijd en monteur: knop Verzetten)</div>'+
+  wzWaarsch(o.bezig?'De monteur is al met de werkbon bezig. Wat je hier wijzigt komt <b>niet</b> vanzelf in zijn werkbon; hij ziet het wel in zijn planning en krijgt een melding.':'')+
+  wzVeld('wzNr','Werkbon- of projectnummer (mag leeg)',nr,{max:16,ph:'bijv. 29240 of 25065R04'})+wzVeld('wzK','Klant / naam',o.klant,{max:120})+
+  '<div style="display:flex;gap:8px"><div style="flex:1.4;min-width:0">'+wzVeld('wzA','Adres',o.adres,{max:160})+'</div><div style="flex:1;min-width:0">'+wzVeld('wzP','Plaats',o.plaats,{max:80})+'</div></div>'+
+  wzVeld('wzT','Telefoon / contactpersoon',o.tel,{max:40})+wzVeld('wzO','Omschrijving',o.oms,{ta:4,max:800})+
+  '<p class="mu" style="font-size:13px">Lees je later een nieuwe agenda-PDF in voor deze dag, dan staat er weer wat op die agenda staat.</p>'+
+  '<div class="tools" style="margin:12px 0 0"><button class="btn pr" type="button" id="wzS">Opslaan</button><button class="btn" type="button" id="wzX">Terug</button></div><div class="mu" id="wzR"></div></div>';
+ dl.hidden=false;$('wzX').onclick=function(){agInfo(o.id)};
+ $('wzS').onclick=async function(){$('wzR').innerHTML='';var b=this,v=function(i){return String($(i).value||'').trim()},n=v('wzNr').toUpperCase().replace(/\s+/g,'');
+  if(n&&!WZ_NR.test(n)){$('wzR').innerHTML='<span class="er">Het nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  var nw={wb:n,klant:v('wzK'),adres:v('wzA'),plaats:v('wzP'),tel:v('wzT'),oms:String($('wzO').value||'').replace(/\s+$/,'').slice(0,800)};
+  if(!nw.wb&&!nw.klant&&!nw.oms){$('wzR').innerHTML='<span class="er">Vul minstens een nummer, klant of omschrijving in.</span>';return}
+  var wat=wzWat(o,nw,{wb:'nummer',klant:'klant',adres:'adres',plaats:'plaats',tel:'telefoon',oms:'omschrijving'});if(!wat.length){agInfo(o.id);return}
+  b.disabled=true;var me=String(auth.currentUser.email||'').toLowerCase();
+  try{await o.ref.set(Object.assign({},nw,{gewijzigd:{t:Date.now(),door:me,wat:wat.join(', ')}}),{merge:true});Object.assign(o,nw,{gewijzigd:{t:Date.now(),door:me,wat:wat.join(', ')}});
+   vrMeld(vrU(o.voor,o),['Gewijzigd: '+(nw.wb?nw.wb+' · ':'')+(nw.klant||String(nw.oms).split(NL)[0])+' ('+pdTxt(o)+'): '+wat.join(', ')],{gew:1},o.pd,o.pd);
+   alog('afspraak gewijzigd',(o.voorNaam||o.voorMail||'')+' '+pdTxt(o)+': '+(nw.wb||nw.klant)+' ('+wat.join(', ')+')');kToast('Opgeslagen. De monteur krijgt een melding.',4000);drawPlan();agInfo(o.id)}
+  catch(e){b.disabled=false;$('wzR').innerHTML='<span class="er">'+ee(err(e))+'</span>'}}}
+function plWijzig(id){var o=plO(id),dl=$('plDlg');if(!o)return;var g=o.g||{},a=String(g.wadres||'').split(NL);
+ dl.innerHTML='<div class="card" style="max-width:560px"><b>Gegevens van de bon wijzigen</b><div class="mu">'+ee(g.wb?(g.isPr?'Project ':'Werkbon ')+g.wb:o.bestand||'')+(o.voorNaam?' · '+ee(o.voorNaam):'')+'</div>'+
+  wzWaarsch(o.status==='opgehaald'?'De monteur heeft deze bon al overgenomen. Wat je hier wijzigt komt <b>niet</b> meer vanzelf in zijn werkbon; hij krijgt wel een melding.':'')+
+  wzVeld('wzNr','Werkbon- of projectnummer (mag leeg)',g.wb,{max:16})+'<label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:600"><input type="checkbox" id="wzPr" style="width:auto;margin:0"'+(g.isPr?' checked':'')+'> Dit is een projectnummer</label>'+
+  wzVeld('wzK','Klant / naam',a[0],{max:120})+wzVeld('wzA','Adres',a[1],{max:160})+wzVeld('wzP','Postcode en plaats',a[2],{max:80})+wzVeld('wzC','Contactpersoon / telefoon',a.slice(3).join(' '),{max:120})+
+  wzVeld('wzO','Storing / werkzaamheden',g.storing,{ta:4,max:800})+(o.parts?'<p class="mu" style="font-size:13px">De PDF van de bon zelf verandert niet; de monteur krijgt deze gegevens in zijn werkbon.</p>':'')+
+  '<div class="tools" style="margin:12px 0 0"><button class="btn pr" type="button" id="wzS">Opslaan</button><button class="btn" type="button" id="wzX">Terug</button></div><div class="mu" id="wzR"></div></div>';
+ dl.hidden=false;$('wzX').onclick=function(){plDlg(id)};
+ $('wzNr').addEventListener('input',function(){if(/[A-Za-z]/.test(this.value))$('wzPr').checked=true});
+ $('wzS').onclick=async function(){$('wzR').innerHTML='';var b=this,v=function(i){return String($(i).value||'').trim().replace(/\n/g,' ')},n=v('wzNr').toUpperCase().replace(/\s+/g,'');
+  if(n&&!WZ_NR.test(n)){$('wzR').innerHTML='<span class="er">Het nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  if(!v('wzK')){$('wzR').innerHTML='<span class="er">Vul de klant of naam in.</span>';return}
+  var wad=[v('wzK'),v('wzA'),v('wzP'),v('wzC')].join(NL).replace(/\n+$/,''),st=String($('wzO').value||'').replace(/\s+$/,'').slice(0,800),isPr=!!(n&&$('wzPr').checked);
+  var oud={wb:g.wb||'',klant:a[0]||'',adres:a[1]||'',pl:a[2]||'',ct:a.slice(3).join(' '),st:g.storing||'',pr:g.isPr?'1':''},nw={wb:n,klant:v('wzK'),adres:v('wzA'),pl:v('wzP'),ct:v('wzC'),st:st,pr:isPr?'1':''};
+  var wat=wzWat(oud,nw,{wb:'nummer',pr:'project/werkbon',klant:'klant',adres:'adres',pl:'plaats',ct:'contact',st:'omschrijving'});if(!wat.length){plDlg(id);return}
+  b.disabled=true;var me=String(auth.currentUser.email||'').toLowerCase(),ng={wb:n,wadres:wad,storing:st,isPr:isPr};
+  try{await o.ref.set({g:ng,gewijzigd:{t:Date.now(),door:me,wat:wat.join(', ')}},{merge:true});o.g=Object.assign({},g,ng);o.gewijzigd={t:Date.now(),door:me,wat:wat.join(', ')};
+   if(o.voor)vrMeld(vrU(o.voor,o),['Gewijzigd: '+(n?n+' · ':'')+v('wzK')+(o.pd?' ('+pdTxt(o)+')':'')+': '+wat.join(', ')],{gew:1},o.pd||isoD(new Date()),o.pd||isoD(new Date()));
+   alog('klaargezette bon gewijzigd',(n||v('wzK'))+(o.voorNaam?' ('+o.voorNaam+')':'')+': '+wat.join(', '));kToast('Opgeslagen.'+(o.voor?' De monteur krijgt een melding.':''),4000);try{drawPlan()}catch(x){}plDlg(id)}
+  catch(e){b.disabled=false;$('wzR').innerHTML='<span class="er">'+ee(err(e))+'</span>'}}}
 /* ---------- v246 (kantoor): vrij, ADV, ziek of iets anders in de agenda van een monteur ----------
    Staat in de collectie agenda (de monteur ziet het in Mijn planning) met afw = vrij | adv | ziek | anders, hd = hele dag.
    Een nieuwe agenda-PDF (inlezen of mailen) laat deze regels staan. De monteur krijgt een melding (via agendaimport). */

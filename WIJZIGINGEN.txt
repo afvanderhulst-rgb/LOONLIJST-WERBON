@@ -1,3 +1,16 @@
+v250 (06-12-2026) – Meekijken door beheer, ondersteuning op afstand (app + beheer + regels)
+- Beheer > Gebruikers: bij een monteur die in de werkbon-app zit staat de knop "Meekijken" (ook bij de gebruiker, open klikken).
+- De monteur krijgt in zijn app de vraag "Beheer wil meekijken" met Toestaan / Weigeren. Zonder toestemming ziet beheer niets.
+- Na Toestaan ziet beheer in een venster live (binnen een paar seconden) de werkbon die de monteur open heeft: op welk scherm en
+  tabblad hij is, wat er nog ontbreekt voor Afronden (rood) en wat niet verplicht maar wel leeg is (oranje), de opdracht,
+  omschrijving, Ja/Nee-vragen, uren per dag, materialen, handtekeningen (wel/niet gezet) en het aantal foto's/bijlagen.
+  Alleen kijken: beheer kan niets wijzigen. Handtekeningen en foto's zelf worden niet gedeeld.
+- Bij de monteur staat zolang een paarse knop "Beheer kijkt mee · Stoppen". Na 30 minuten stopt het vanzelf. Sluit beheer
+  het venster, dan stopt het ook (de gedeelde gegevens worden dan weggehaald).
+- Elke sessie komt in het logboek beheer: gevraagd, toegestaan, gestopt (met duur).
+- Firestore-regels: nieuwe collectie meekijk/{uid}: alleen de beheerder vraagt en verwijdert; alleen de monteur zelf antwoordt
+  en deelt zijn bon (met test). Werkt zodra de monteur app v250 heeft.
+
 v249 (06-12-2026) – Beheer ziet wie er in de werkbon-app zit (app + beheer + regels)
 - Beheer > Gebruikers: naast "Online in de kantoor-app" nu ook de kaart "Online in de werkbon-app" (live): wie de app nu open heeft,
   groen = in beeld met het scherm waar hij is (Startscherm, Werkbonnen, Weeklijst, Mijn planning), oranje = op de achtergrond,

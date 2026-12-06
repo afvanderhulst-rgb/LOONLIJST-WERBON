@@ -126,7 +126,7 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--ac)}
 #hbNew,#hbNew2{white-space:normal;text-align:left}
 .plw>*{min-width:0}
 .tabs button svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px;flex:none}
-#dlist .dt{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}.dchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.dchips span{font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
+#dlist .dt{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}.dchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;margin-bottom:-22px;position:static}.dchips span{font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
 .dtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 18px 34px;text-align:left;font:inherit;color:var(--tx);cursor:pointer;box-shadow:0 1px 3px #0000000f;position:relative}
 .dtile:hover{border-color:var(--ac);box-shadow:0 4px 14px #1a147f1a}
 .dtile .di{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;margin-bottom:10px}
@@ -627,7 +627,7 @@ function drawDash(){var el=$('dlist');if(!el||el.hidden)return;kStatus();
  SENT.forEach(function(o){if(o.status==='opgehaald'&&!o.verstuurd)bz['k'+o.id]=1});AG.forEach(function(a){if(a.bezig&&!a.verstuurd&&a.pd===vd)bz['a'+a.id]=1});var nBz=Object.keys(bz).length;
  var nA=aItems().filter(function(x){return !AFG[x.key]}).length;
  var pl=[].concat(AG.filter(function(a){return a.pd===vd&&a.wb}),SENT.filter(function(o){return o.voor&&o.pd===vd})),plK=pl.filter(function(o){return o.verstuurd}).length;
- var tile=function(t,ic,kl,n,l,d){return '<button type="button" class="dtile" data-dt="'+t+'"><div class="di" style="background:'+kl+'">'+kIcon(ic)+'</div><div class="dn">'+n+'</div><div class="dl">'+ee(l)+'</div>'+(d?'<div class="dd">'+d+'</div>':'')+'</button>'};
+ var tile=function(t,ic,kl,n,l,d){return '<button type="button" class="dtile" data-dt="'+t+'"><div class="di" style="background:'+kl+'">'+kIcon(ic)+'</div><div class="dn">'+n+'</div><div class="dl">'+ee(l)+'</div>'+(d?(/dchips/.test(d)?d:'<div class="dd">'+d+'</div>'):'')+'</button>'}; // v249: labeltjes (aandachtspunten) onder de tekst, niet eroverheen
  var dif=vsV-vsG,h='<div class="dt">'+tile('z','doc','#2f6bff',vsV,'Werkbonnen binnen vandaag',dif?'<span style="color:'+(dif>0?'#16693e':'#b3261e')+'">'+(dif>0?'↑ +':'↓ ')+dif+' t.o.v. gisteren</span>':'')+
   tile('p','klok','#f08a1c',nBz,'Bezig, nog niet verstuurd','')+tile('a','a','#d33',nA,'Aandachtspunten open',dAChips())+
   tile('p','ok','#16a34a',pl.length,'Afspraken vandaag',pl.length?'<span style="color:#16693e">'+plK+' afgerond</span>':'')+dWlTile()+'</div>';

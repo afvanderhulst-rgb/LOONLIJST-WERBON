@@ -1,3 +1,7 @@
+KANTOOR-APP: DASHBOARD-TEGEL AANDACHTSPUNTEN (kantoor, 06-12-2026)
+- De labeltjes per soort (bijv. "1 correctie", "13 niet gereed/REP") lagen over het getal en de tekst van de rode tegel. Nu staan
+  ze onder "Aandachtspunten open" en lopen ze door op een volgende regel als ze niet passen. Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: VENSTERS VERPLAATSEN EN NAAST ELKAAR (kantoor, 06-12-2026)
 - Planning (computer, breed scherm): een venster van een afspraak, bon of eigen werkbon heeft bovenaan een balk "Slepen om te
   verplaatsen" en een ✕. Sleep de balk om het venster ergens anders neer te zetten; het rooster erachter blijft bruikbaar.

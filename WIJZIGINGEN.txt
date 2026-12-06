@@ -1,11 +1,20 @@
+KANTOOR-APP: VENSTERS VERPLAATSEN EN NAAST ELKAAR (kantoor, 06-12-2026)
+- Planning (computer, breed scherm): een venster van een afspraak, bon of eigen werkbon heeft bovenaan een balk "Slepen om te
+  verplaatsen" en een ✕. Sleep de balk om het venster ergens anders neer te zetten; het rooster erachter blijft bruikbaar.
+- Klik je in het rooster op een tweede afspraak terwijl er al een venster open staat, dan blijft het eerste staan en komt het
+  nieuwe ernaast (rechts, of iets verschoven als het niet past). Zo kun je twee of meer afspraken naast elkaar bekijken.
+- Klik in een venster om ermee te werken (Wijzigen, Verzetten, Opslaan); dat venster komt dan vooraan. "Sluiten" of ✕ sluit
+  alleen dat venster. Op een telefoon blijft het één venster in het midden, zoals voorheen.
+- Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: UITLEG ACHTER EEN i (kantoor, 06-12-2026)
 - Planning: de uitlegtekst onder "Nog in te plannen" en onder "Agenda inlezen (PDF)" staat nu achter een rond i-knopje naast de
   titel (klik = uitleg in een venster). Het vak is daardoor korter. Geen nieuwe app-versie nodig.
 - Onder "Agenda inlezen (PDF)" staat "Agenda verzenden naar: agenda@mit-werkbon.com".
 - De knop heet nu "+ Vrij / ADV / Ziek", is zo breed als het vak en staat onder "+ Bon handmatig aanmaken" (niet meer naast
   "Deze week"); "+ Bon handmatig aanmaken" is even breed. Dubbelklikken op een lege dag in het rooster werkt nog steeds.
-- Instellingen kantoor (tandwiel): Toegang, Monteur vooraf aanmelden en Monteur uit dienst zijn uitvouwbalken (klik = open/dicht;
-  per computer onthouden).
+- Instellingen kantoor (tandwiel): Toegang, Monteur vooraf aanmelden en Monteur uit dienst zijn uitvouwbalken (klik = open/dicht).
+  Sluit je de instellingen, dan klappen alle balken weer in.
 
 BEHEER: WIE IS ER ONLINE IN DE KANTOOR-APP (beheer + kantoor + regels, 06-12-2026)
 - Beheer > Gebruikers: bovenaan de kaart "Online in de kantoor-app" (live): wie nu online is, met groen = actief (en bij welk

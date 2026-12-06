@@ -219,6 +219,17 @@ service cloud.firestore {
       allow read, delete: if isBeheerder();
     }
     // v211: aandachtspunten die kantoor als afgehandeld heeft gemarkeerd
+    // v249: wie is er online in de kantoor-app? Elke collega schrijft alleen zijn eigen regel; alleen de beheerder leest ze
+    match /kantooronline/{uid} {
+      allow read: if isBeheerder();
+      allow create, update: if (isKantoor() || isBeheerder()) && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 't', 'st', 'sinds', 'dev', 'tab', 'site', 'weg', 'v'])
+        && request.resource.data.email == em()
+        && request.resource.data.t is int
+        && (!('dev' in request.resource.data) || (request.resource.data.dev is string && request.resource.data.dev.size() <= 80))
+        && (!('tab' in request.resource.data) || (request.resource.data.tab is string && request.resource.data.tab.size() <= 40));
+      allow delete: if isBeheerder();
+    }
     match /afgehandeld/{id} {
       allow read, write: if isBeheerder() || isKantoor();
     }

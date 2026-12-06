@@ -1639,7 +1639,7 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
   '<label for="hbP">Postcode en plaats</label><input id="hbP" maxlength="80" placeholder="1234 AB Plaats">'+
   '<label for="hbC">Contactpersoon / telefoon</label><input id="hbC" maxlength="120" placeholder="Mevr. Bakker 06 12345678">'+
   '<label for="hbS">Storing / werkzaamheden volgens klant *</label><textarea id="hbS" rows="3" maxlength="1500" style="width:100%;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)"></textarea>'+
-  '<label for="hbM">Monteur (mag leeg: komt dan bij "Nog in te plannen")</label><select id="hbM" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:var(--bg);color:var(--tx)"><option value="">— nog geen monteur —</option>'+M.map(function(u){return '<option value="'+ee(u.uid)+'"'+(u.uid===voor?' selected':'')+'>'+ee(uLabel(u))+'</option>'}).join('')+'</select>'+
+  '<label>Monteur(s) <span class="mu" style="font-weight:400">(een of meer aanvinken; geen = komt bij "Nog in te plannen")</span></label><div id="hbM" class="vrM">'+(M.map(function(u){return '<label><input type="checkbox" data-hbm="'+ee(u.uid)+'" style="width:auto;margin:0;flex:none"'+(u.uid===voor?' checked':'')+'> '+ee(u.naam||u.email)+'</label>'}).join('')||'<span class="mu">Nog geen monteurs.</span>')+'</div>'+
   '<div style="display:flex;gap:8px"><div style="flex:1"><label for="hbD">Dag (planning, mag leeg)</label><input type="date" id="hbD" value="'+ee(pd||'')+'"></div><div style="flex:1"><label for="hbT">Tijd</label><input type="time" id="hbT"></div></div>'+
   '<label for="hbO">Opmerking voor de monteur</label><input id="hbO" maxlength="300" placeholder="bijv. sleutel bij de buren">'+
   '<div class="tools" style="margin:14px 0 0"><button class="btn pr" type="button" id="hbOk">Bon aanmaken</button></div><div id="hbR" class="mu"></div></div></div>';
@@ -1647,26 +1647,30 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
  // en wat je invult blijft als concept bewaard (ook na Sluiten of verversen) tot de bon is aangemaakt of je Leegmaken kiest
  dl.hidden=false;dl.onclick=null;$('hbX').onclick=function(){dl.hidden=true;dl.classList.remove('mini')};
  $('hbMin').onclick=function(){var m=dl.classList.toggle('mini');this.textContent=m?'▢ Groter':'– Verkleinen';this.title=m?'Weer groot maken':'Verkleinen: de planning blijft te zien en je invoer blijft staan'};
- var HBF=['hbWb','hbPr','hbN','hbA','hbP','hbC','hbS','hbM','hbD','hbT','hbO'],hbSave=function(){var v={},iets=false;HBF.forEach(function(i){var e=$(i);if(!e)return;v[i]=e.type==='checkbox'?e.checked:e.value;if(i!=='hbM'&&i!=='hbD'&&v[i]&&v[i]!==false)iets=true});try{if(iets)localStorage.setItem('kt:hbConcept',JSON.stringify({t:Date.now(),v:v}));else localStorage.removeItem('kt:hbConcept')}catch(e){}};
- try{var C=JSON.parse(localStorage.getItem('kt:hbConcept')||'null');if(C&&C.v&&Date.now()-C.t<12*3600e3){HBF.forEach(function(i){var e=$(i);if(!e||!(i in C.v))return;if(e.type==='checkbox')e.checked=!!C.v[i];else e.value=C.v[i]});if(voor)$('hbM').value=voor;if(pd)$('hbD').value=pd;
+ var HBF=['hbWb','hbPr','hbN','hbA','hbP','hbC','hbS','hbD','hbT','hbO'],hbMs=function(){return [].map.call(dl.querySelectorAll('[data-hbm]:checked'),function(c){return c.dataset.hbm})},hbSave=function(){var v={},iets=false;HBF.forEach(function(i){var e=$(i);if(!e)return;v[i]=e.type==='checkbox'?e.checked:e.value;if(i!=='hbD'&&v[i]&&v[i]!==false)iets=true});v.hbM=hbMs();try{if(iets)localStorage.setItem('kt:hbConcept',JSON.stringify({t:Date.now(),v:v}));else localStorage.removeItem('kt:hbConcept')}catch(e){}};
+ try{var C=JSON.parse(localStorage.getItem('kt:hbConcept')||'null');if(C&&C.v&&Date.now()-C.t<12*3600e3){HBF.forEach(function(i){var e=$(i);if(!e||!(i in C.v))return;if(e.type==='checkbox')e.checked=!!C.v[i];else e.value=C.v[i]});var cm=Array.isArray(C.v.hbM)?C.v.hbM:(C.v.hbM?[C.v.hbM]:[]);if(voor&&cm.indexOf(voor)<0)cm.push(voor);dl.querySelectorAll('[data-hbm]').forEach(function(c){c.checked=cm.indexOf(c.dataset.hbm)>=0});if(pd)$('hbD').value=pd;
   var dt=new Date(C.t);$('hbCon').innerHTML='Concept van '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)+' teruggezet. <a href="#" id="hbLeeg">Leegmaken</a>';
   $('hbLeeg').onclick=function(e){e.preventDefault();try{localStorage.removeItem('kt:hbConcept')}catch(x){}hbOpen(voor,pd)}}}catch(e){}
- HBF.forEach(function(i){var e=$(i);if(e){e.addEventListener('input',hbSave);e.addEventListener('change',hbSave)}});
+ HBF.forEach(function(i){var e=$(i);if(e){e.addEventListener('input',hbSave);e.addEventListener('change',hbSave)}});dl.querySelectorAll('[data-hbm]').forEach(function(c){c.addEventListener('change',hbSave)});
  setTimeout(function(){try{$('hbN').focus()}catch(e){}},50);
  $('hbWb').oninput=function(){if(/[A-Za-z]/.test(this.value))$('hbPr').checked=true};
- $('hbOk').onclick=async function(){var b=this,v=function(i){return String($(i).value||'').replace(/\s+$/,'').trim()},n=v('hbN'),st=String($('hbS').value||'').trim(),wb=v('hbWb').replace(/\s/g,''),m=$('hbM').value,d=$('hbD').value,t=$('hbT').value;
+ $('hbOk').onclick=async function(){var b=this,v=function(i){return String($(i).value||'').replace(/\s+$/,'').trim()},n=v('hbN'),st=String($('hbS').value||'').trim(),wb=v('hbWb').replace(/\s/g,''),ms=hbMs(),d=$('hbD').value,t=$('hbT').value;
   if(!n){$('hbR').innerHTML='<span class="er">Vul de klant / naam in.</span>';return}
   if(!st){$('hbR').innerHTML='<span class="er">Vul de storing of de werkzaamheden in.</span>';return}
   wb=wb.toUpperCase();var isPr=$('hbPr').checked;
   if(wb&&!/^[0-9A-Z][0-9A-Z-]{1,15}$/.test(wb)){$('hbR').innerHTML='<span class="er">Het nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
-  if(d&&!m){$('hbR').innerHTML='<span class="er">Kies een monteur, of maak de dag leeg.</span>';return}
+  if(d&&!ms.length){$('hbR').innerHTML='<span class="er">Kies een of meer monteurs, of maak de dag leeg.</span>';return}
   b.disabled=true;
-  try{var u=USERS.filter(function(x){return x.uid===m})[0]||{},p=d?d.split('-'):null,g={wb:wb,wadres:[n,v('hbA'),v('hbP'),v('hbC')].join(NL).replace(/\n+$/,''),storing:st};if(wb&&isPr)g.isPr=true;
+  try{var p=d?d.split('-'):null,g={wb:wb,wadres:[n,v('hbA'),v('hbP'),v('hbC')].join(NL).replace(/\n+$/,''),storing:st};if(wb&&isPr)g.isPr=true;
    if(p){g.da=(+p[2])+'-'+(+p[1])+'-'+p[0];if(t)g.tijd=t}
-   var id=Date.now()+'_'+Math.random().toString(36).slice(2,8),o={voor:m||'',voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||'',door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now(),status:'klaar',bestand:'',size:0,parts:0,g:g,opm:v('hbO'),handmatig:true};
-   if(d){o.pd=d;o.pt=t||'';o.pv=Date.now()}
-   await db.collection('inbox').doc(id).set(o);blog('handmatig aangemaakt'+(d?' en ingepland':''),{g:g,voorNaam:u.naam,voorMail:u.email});
-   try{localStorage.removeItem('kt:hbConcept')}catch(x){}dl.hidden=true;dl.classList.remove('mini');kToast((wb?(isPr?'Project ':'Werkbon ')+wb:'Bon')+' aangemaakt'+(m?' voor '+(u.naam||u.email):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',5000);loadSent()}
+   // v249: een of meer monteurs: ieder krijgt zijn eigen klaargezette bon (net als Kopiëren); geen monteur = Nog in te plannen
+   var lijst=ms.length?ms:[''],namen=[];
+   for(var i=0;i<lijst.length;i++){var m=lijst[i],u=USERS.filter(function(x){return x.uid===m})[0]||{},id=Date.now()+'_'+Math.random().toString(36).slice(2,8),
+     o={voor:m||'',voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||'',door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now(),status:'klaar',bestand:'',size:0,parts:0,g:Object.assign({},g),opm:v('hbO'),handmatig:true};
+    if(d){o.pd=d;o.pt=t||'';o.pv=Date.now()}
+    $('hbR').textContent=lijst.length>1?'Aanmaken '+(i+1)+' van '+lijst.length+'…':'';
+    await db.collection('inbox').doc(id).set(o);blog('handmatig aangemaakt'+(d?' en ingepland':''),{g:g,voorNaam:u.naam,voorMail:u.email});if(m)namen.push(u.naam||u.email||'?')}
+   try{localStorage.removeItem('kt:hbConcept')}catch(x){}dl.hidden=true;dl.classList.remove('mini');kToast((wb?(isPr?'Project ':'Werkbon ')+wb:'Bon')+' aangemaakt'+(namen.length?' voor '+namen.join(', '):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',6000);loadSent()}
   catch(e){b.disabled=false;$('hbR').innerHTML='<span class="er">Niet gelukt: '+ee(err(e))+'</span>'}}}
 $('hbNew').onclick=function(){hbOpen(lastMon(),'')};$('hbNew2').onclick=function(){hbOpen('','')};
 /* ---------- v244 (kantoor): klaargezette bon kopiëren naar een of meer collega's (zelfde PDF, gegevens en bijlagen) ---------- */

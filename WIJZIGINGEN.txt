@@ -1,3 +1,12 @@
+BEHEER: WIE IS ER ONLINE IN DE KANTOOR-APP (beheer + kantoor + regels, 06-12-2026)
+- Beheer > Gebruikers: bovenaan de kaart "Online in de kantoor-app" (live): wie nu online is, met groen = actief (en bij welk
+  tabblad: Dashboard, Planning, Zoeken ...) of oranje = kantoor-app staat open maar niet in beeld, sinds hoe laat, apparaat en
+  adres (mit-kantoor.web.app of kantoor.html). Onder "Eerder (laatste 7 dagen)" wie er eerder was en wanneer.
+- De kantoor-app geeft elke minuut een teken van leven (en bij wisselen van tabblad); online = minder dan 3 minuten geleden.
+  Uitloggen (ook automatisch) of het venster sluiten = meteen uit de lijst.
+- Firestore-regels: nieuwe collectie kantooronline/{uid}: elke collega schrijft alleen zijn eigen regel, alleen de beheerder
+  leest (met test). Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: WORD/EXCEL VAN DE MONTEUR ZICHTBAAR (kantoor + server, 06-12-2026)
 - Stuurt een monteur Word of Excel mee met een werkbon (app v248), dan staat in de kantoor-app naast "Verstuurde werkbon (PDF)"
   een knop per bestand (blauw DOC of groen XLS met de naam). Klikken = het bestand downloaden en openen in Word/Excel.

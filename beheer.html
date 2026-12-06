@@ -229,6 +229,7 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
  <div class="card" id="msg" hidden></div>
  <nav class="tabs" id="tabs" hidden><button type="button" data-tab="d">Dashboard</button><button type="button" class="on" data-tab="u">Gebruikers</button><button type="button" data-tab="b">Bonnen klaarzetten</button><button type="button" data-tab="k">Klanten</button><button type="button" data-tab="p">Planning</button><button type="button" data-tab="z">Zoeken</button><button type="button" data-tab="a">Aandacht<span class="dot" id="adot" hidden></span></button><button type="button" data-tab="w">Weeklijsten</button><button type="button" data-tab="r">Rooster</button><button type="button" data-tab="i">Instellingen</button><button type="button" data-tab="s">Systeem<span class="dot" id="sdot" hidden></span></button><button type="button" data-tab="f">Info</button><a class="kpl" href="https://mit-kantoor.web.app/" target="_blank" rel="noopener">Kantoor-app ↗</a></nav>
  <div id="list" hidden>
+  <div class="card" id="onlC" hidden></div>
   <div class="tiles" id="tiles"></div>
   <div class="tools"><input id="q" type="search" placeholder="Zoek op naam of e-mailadres…"><button class="btn" id="rf" type="button">Vernieuwen</button></div>
   <div class="mu" id="cnt" style="margin:0 2px 10px"></div>
@@ -435,16 +436,43 @@ $('lf').onsubmit=async function(e){e.preventDefault();$('le').textContent='';$('
   try{localStorage.setItem('kt:inlog',String(Date.now()))}catch(x){}$('lp').value='';$('lp2').value='';if(LREG)lfMode(false)}
  catch(x){var c2=(x&&x.code)||'';$('le').textContent=c2==='auth/email-already-in-use'?'Er bestaat al een account met dit e-mailadres (bijvoorbeeld uit de werkbon-app). Kies "Inloggen" en gebruik dat wachtwoord, of "Wachtwoord vergeten?".':c2==='auth/invalid-email'?'Dit e-mailadres klopt niet.':c2==='auth/weak-password'?'Kies een sterker wachtwoord (minimaal 8 tekens).':err(x)}
  $('lb').disabled=false};
-$('out').onclick=function(){try{localStorage.removeItem('kt:inlog')}catch(x){}auth.signOut()};
+$('out').onclick=function(){try{localStorage.removeItem('kt:inlog')}catch(x){}var f=function(){try{onlStop()}catch(x){}auth.signOut()};try{onlBeat(true).then(f,f)}catch(x){f()}};
 /* v214: kantoor-app automatisch uitloggen na een instelbaar aantal uur (beheer > Instellingen) */
 var UITU=5,UITT=null,UITW=false;
 function uitStart(){if(!KP)return;clearInterval(UITT);UITW=false;var t0=0;try{t0=+localStorage.getItem('kt:inlog')||0}catch(e){}if(!t0){t0=Date.now();try{localStorage.setItem('kt:inlog',String(t0))}catch(e){}}
  uitChk();UITT=setInterval(uitChk,30000)}
 function uitTijd(){var t0=0;try{t0=+localStorage.getItem('kt:inlog')||0}catch(e){}return UITU>0&&t0?t0+UITU*3600e3:0}
 function uitChk(){if(!KP||!auth.currentUser)return;var e=uitTijd();if(!e)return;var rest=e-Date.now();
- if(rest<=0){clearInterval(UITT);try{localStorage.removeItem('kt:inlog');sessionStorage.setItem('kt:uit',String(UITU))}catch(x){}auth.signOut();return}
+ if(rest<=0){clearInterval(UITT);try{localStorage.removeItem('kt:inlog');sessionStorage.setItem('kt:uit',String(UITU))}catch(x){}var f=function(){try{onlStop()}catch(x){}auth.signOut()};try{onlBeat(true).then(f,f)}catch(x){f()}return}
  if(rest<=5*60e3&&!UITW){UITW=true;kToast('Over '+Math.max(1,Math.round(rest/60e3))+' minuten word je automatisch uitgelogd. Sla je werk op.',15000)}}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')uitChk()});
+/* ---------- v249: wie is er online in de kantoor-app? De kantoor-app schrijft elke minuut kantooronline/{uid};
+   beheer > Gebruikers toont het (live). Online = laatste teken van leven minder dan 3 minuten geleden. ---------- */
+var ONLT=null,ONLS=0,ONLU=null,ONLD=[],ONLR=null,TABN={d:'Dashboard',b:'Bonnen klaarzetten',r:'Rooster',p:'Planning',z:'Zoeken',a:'Aandacht',w:'Weeklijsten'};
+function onlDev(){var u=navigator.userAgent||'',os=/Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?'iPhone/iPad':/Windows/i.test(u)?'Windows':/Mac OS X|Macintosh/i.test(u)?'Mac':/CrOS/.test(u)?'Chromebook':/Linux/i.test(u)?'Linux':'Apparaat',
+ br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari/.test(u)?'Safari':'browser',st=false;
+ try{st=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}return (os+' · '+br+(st?' (app)':'')).slice(0,80)}
+function onlBeat(weg){var u=auth.currentUser;if(!KP||!u||!u.email||!db)return Promise.resolve();if(!ONLS)ONLS=Date.now();
+ var o={email:String(u.email).toLowerCase(),t:Date.now(),sinds:ONLS,dev:onlDev(),tab:(document.visibilityState==='visible'?(TABN[TAB]||''):'achtergrond').slice(0,40),site:String(location.hostname||'').slice(0,40),weg:!!weg};
+ try{if(db.now)o.st=db.now()}catch(e){}
+ return Promise.race([db.collection('kantooronline').doc(u.uid).set(o).catch(function(){}),new Promise(function(r){setTimeout(r,1500)})])}
+function onlStart(){if(!KP)return;if(ONLT){onlBeat();return}ONLS=Date.now();onlBeat();ONLT=setInterval(function(){onlBeat()},60000)}
+function onlStop(){clearInterval(ONLT);ONLT=null;ONLS=0}
+document.addEventListener('visibilitychange',function(){if(ONLT)onlBeat()});
+window.addEventListener('pagehide',function(){if(ONLT)onlBeat(true)});
+// beheer: live lijst
+function onlRender(){var el=$('onlC');if(!el)return;var nu=Date.now(),L=ONLD.slice().sort(function(a,b){return (b.t||0)-(a.t||0)});
+ var on=L.filter(function(o){return !o.weg&&nu-(o.t||0)<3*60e3}),eer=L.filter(function(o){return on.indexOf(o)<0&&nu-(o.t||0)<7*864e5});
+ var nm=function(o){var u=USERS.filter(function(x){return String(x.email||'').toLowerCase()===o.email})[0];return u&&u.naam?u.naam:o.email},hm=function(t){var d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+ var rij=function(o,act){var ach=o.tab==='achtergrond';return '<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)"><span style="width:11px;height:11px;border-radius:50%;flex:none;background:'+(act?(ach?'#e0a100':'#1e9e4a'):'#b8bccb')+'"></span><div style="flex:1;min-width:0"><b>'+ee(nm(o))+'</b>'+(nm(o)!==o.email?' <span class="mu" style="font-size:13px">'+ee(o.email)+'</span>':'')+
+  '<div class="mu" style="font-size:13px">'+(act?(ach?'op de achtergrond (venster niet in beeld)':'nu bij <b>'+ee(o.tab||'?')+'</b>')+' · sinds '+hm(o.sinds||o.t):(o.weg?'uitgelogd of venster gesloten ':'laatst gezien ')+ee(fd(o.t)))+' · '+ee(o.dev||'')+(o.site?' · '+ee(o.site):'')+'</div></div></div>'};
+ el.hidden=false;el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Online in de kantoor-app</b><span style="font-size:13px;font-weight:700;padding:2px 10px;border-radius:10px;background:'+(on.length?'#dff3e6;color:#16693e':'#eceef3;color:#5b6170')+'">'+on.length+' online</span></div>'+
+  (on.length?on.map(function(o){return rij(o,true)}).join(''):'<p class="mu" style="margin:6px 0 0">Er is nu niemand online in de kantoor-app.</p>')+
+  (eer.length?'<details style="margin-top:6px"><summary class="mu" style="cursor:pointer">Eerder (laatste 7 dagen, '+eer.length+')</summary>'+eer.map(function(o){return rij(o,false)}).join('')+'</details>':'')+
+  '<p class="mu" style="font-size:12px;margin:6px 0 0">Live bijgewerkt. Groen = actief, oranje = kantoor-app staat open maar niet in beeld. Werkt vanaf nu; wie de kantoor-app al open had, verschijnt na verversen.</p>'}
+function onlWatch(){if(KP||ONLU||!db)return;try{ONLU=db.collection('kantooronline').onSnapshot(function(s){ONLD=s.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});onlRender()},function(){var el=$('onlC');if(el){el.hidden=false;el.innerHTML='<b>Online in de kantoor-app</b><p class="mu">Kon niet gelezen worden (Firestore-regels nog niet bijgewerkt?).</p>'}})}catch(e){}
+ clearInterval(ONLR);ONLR=setInterval(onlRender,30000)}
+
 $('rf').onclick=function(){load()};
 $('q').oninput=function(){render()};
 
@@ -453,7 +481,7 @@ auth.onAuthStateChanged(async function(u){
  try{if(UNSUB){UNSUB();UNSUB=null}}catch(x){}
  try{if(typeof AGU==='function'){AGU();}AGU=null;AGL=false;AG=[]}catch(x){}try{if(typeof BLU==='function'){BLU();}BLU=null;BLL=false;BL=[]}catch(x){}
  $('login').hidden=!!u;$('out').hidden=!u;$('list').hidden=true;$('klist').hidden=true;$('rlist').hidden=true;$('blist').hidden=true;$('flist').hidden=true;$('zlist').hidden=true;$('alist').hidden=true;$('tabs').hidden=true;show('');ROLE='';
- if(!u){clearInterval(UITT);$('who').textContent=KP?'Bonnen klaarzetten en storingsrooster':'Gebruikers en back-ups';if(ADMIN&&!KP)$('lm').value=ADMIN;
+ if(!u){clearInterval(UITT);try{onlStop()}catch(x){}$('who').textContent=KP?'Bonnen klaarzetten en storingsrooster':'Gebruikers en back-ups';if(ADMIN&&!KP)$('lm').value=ADMIN;
   try{var _u=sessionStorage.getItem('kt:uit');if(_u){sessionStorage.removeItem('kt:uit');$('lok').textContent='';$('le').textContent='Je bent automatisch uitgelogd na '+String(_u).replace('.',',')+' uur. Log opnieuw in.'}}catch(x){}return}
  $('who').textContent='Ingelogd als '+u.email;
  ROLE='admin';
@@ -472,7 +500,7 @@ auth.onAuthStateChanged(async function(u){
 
 var TAB=KP?'d':'u',TABK=KP?'kt:tab':'bh:tab',PLANON=false;try{var _t=sessionStorage.getItem(TABK);if((KP?/^[dbrpzaw]$/:/^[uksif]$/).test(_t||''))TAB=_t}catch(e){}
 function planMag(){return PLANON||isAdm(auth&&auth.currentUser&&auth.currentUser.email)}
-function showTab(){[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===TAB);if(x.dataset.tab===TAB&&x.scrollIntoView)try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}if(!x.dataset.tab){x.hidden=KP;return}x.hidden=(ROLE==='kantoor'&&!/^[dbrpzaw]$/.test(x.dataset.tab))||(x.dataset.tab==='p'&&!planMag())||(!KP&&/^[dbrpzaw]$/.test(x.dataset.tab))});if(TAB==='p'&&!planMag())TAB='b';if(!KP&&/^[dbrpzaw]$/.test(TAB))TAB='u';$('plist').hidden=TAB!=='p';document.body.classList.toggle('wide',TAB==='p');$('list').hidden=TAB!=='u';$('ilist').hidden=TAB!=='i';$('slist').hidden=TAB!=='s';$('klist').hidden=TAB!=='k';$('rlist').hidden=TAB!=='r';$('blist').hidden=TAB!=='b';$('flist').hidden=TAB!=='f';$('zlist').hidden=TAB!=='z';$('alist').hidden=TAB!=='a';$('wlst').hidden=TAB!=='w';if(TAB==='w')try{wlDraw()}catch(e){}$('dlist').hidden=TAB!=='d';if(TAB==='d')try{drawDash()}catch(e){}}
+function showTab(){try{if(ONLT){clearTimeout(window._onlb);window._onlb=setTimeout(function(){onlBeat()},800)}}catch(e){}[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===TAB);if(x.dataset.tab===TAB&&x.scrollIntoView)try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}if(!x.dataset.tab){x.hidden=KP;return}x.hidden=(ROLE==='kantoor'&&!/^[dbrpzaw]$/.test(x.dataset.tab))||(x.dataset.tab==='p'&&!planMag())||(!KP&&/^[dbrpzaw]$/.test(x.dataset.tab))});if(TAB==='p'&&!planMag())TAB='b';if(!KP&&/^[dbrpzaw]$/.test(TAB))TAB='u';$('plist').hidden=TAB!=='p';document.body.classList.toggle('wide',TAB==='p');$('list').hidden=TAB!=='u';$('ilist').hidden=TAB!=='i';$('slist').hidden=TAB!=='s';$('klist').hidden=TAB!=='k';$('rlist').hidden=TAB!=='r';$('blist').hidden=TAB!=='b';$('flist').hidden=TAB!=='f';$('zlist').hidden=TAB!=='z';$('alist').hidden=TAB!=='a';$('wlst').hidden=TAB!=='w';if(TAB==='w')try{wlDraw()}catch(e){}$('dlist').hidden=TAB!=='d';if(TAB==='d')try{drawDash()}catch(e){}}
 $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.tab)return;TAB=b.dataset.tab;try{sessionStorage.setItem(TABK,TAB)}catch(e){}showTab();window.scrollTo(0,0);if(TAB==='b')loadSent();if(TAB==='k'&&!KL.length)loadK();if(TAB==='r')loadR();if(TAB==='p'){loadSent();drawPlan()}if(TAB==='d'){ensureData();drawDash()}if(TAB==='z'||TAB==='a'){ensureData();if(TAB==='a')drawAandacht();else{try{arVul()}catch(x){}try{xlVul()}catch(x){}try{$('zQ').focus()}catch(x){}zoekC()}}};
 /* ---------- rooster ---------- */
 var RP=null,RFILE='',RVOR=null;
@@ -1761,6 +1789,7 @@ $('blf').onclick=function(){var v=$('blm').value.trim().toLowerCase();if(!/^[^@\
 $('blb').onclick=function(){var v=$('blm').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){alert0('Vul een geldig e-mailadres in.');return}setBlock(v,true);$('blm').value=''};
 async function load(){show('');$('tabs').hidden=false;showTab();if(TAB==='r')loadR();$('users').innerHTML='<p class="mu">Laden…</p>';
  try{var _ia=await db.collection('instellingen').doc('app').get(),_io=_ia.exists?(_ia.data()||{}):{};PLANON=!!_io.planAan;TESTACC=Array.isArray(_io.testAcc)?_io.testAcc.map(function(x){return String(x).toLowerCase()}):[];PLANX=Array.isArray(_io.planExtra)?_io.planExtra.map(function(x){return String(x).toLowerCase()}):[];UITU=_io.kantoorUitlog==null?5:+_io.kantoorUitlog||0}catch(e){}showTab();
+ if(KP)onlStart();else onlWatch();
  if(KP&&ROLE==='kantoor'){uitChk();var _e=uitTijd();if(_e)$('who').textContent='Kantoor · '+auth.currentUser.email+' · automatisch uitloggen om '+p2(new Date(_e).getHours())+':'+p2(new Date(_e).getMinutes())}
  if(ROLE==='kantoor'){$('blogc').hidden=true;await loadUitd();setTimeout(function(){try{ensureData()}catch(e){}},TAB==='d'?50:1500);try{await auth.currentUser.getIdToken(true);var qk=await db.collection('monteurs').get();USERS=qk.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o})}catch(e){show('<b>Kon de monteurs niet laden.</b><p class="mu">'+ee(err(e))+' (zijn de nieuwste Firestore-regels gepubliceerd?)</p>')}renderNew();loadSent();if(TAB==='w')try{wlDraw()}catch(e){}return}
  try{await auth.currentUser.getIdToken(true);var q=await db.collection('users').get();

@@ -226,3 +226,14 @@ test('herinnering weeklijst (v240): kantoor maakt aan, monteur niet', async () =
   await assertSucceeds(getDocs(query(collection(db(KANTOOR), 'herinnering'), where('wk', '==', '2026-48'))));
   await assertFails(getDoc(doc(db(JAN), 'herinnering/h1')));
 });
+test('kantoor-app online (v249): alleen eigen regel, alleen beheerder leest', async () => {
+  const o = {email: KANTOOR.email, t: 1, sinds: 1, dev: 'Windows · Edge', tab: 'Planning', site: 'mit-kantoor', weg: false, v: '249'};
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'kantooronline/' + KANTOOR.uid), o));
+  await assertFails(setDoc(doc(db(KANTOOR), 'kantooronline/' + JAN.uid), o));
+  await assertFails(setDoc(doc(db(KANTOOR), 'kantooronline/' + KANTOOR.uid), Object.assign({}, o, {email: 'nep@mit-installatietechniek.com'})));
+  await assertFails(setDoc(doc(db(KANTOOR), 'kantooronline/' + KANTOOR.uid), Object.assign({}, o, {extra: 1})));
+  await assertFails(setDoc(doc(db(JAN), 'kantooronline/' + JAN.uid), Object.assign({}, o, {email: JAN.email})));
+  await assertFails(getDoc(doc(db(KANTOOR), 'kantooronline/' + KANTOOR.uid)));
+  await assertSucceeds(getDocs(collection(db(ADMIN), 'kantooronline')));
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'kantooronline/' + ADMIN.uid), Object.assign({}, o, {email: ADMIN.email})));
+});

@@ -226,6 +226,7 @@ exports.opruimen = onSchedule({schedule: 'every day 03:17', timeZone: 'Europe/Am
   for (const d of q.docs) {
     const n = d.get('parts') || 0;
     for (let i = 0; i < n; i++) await d.ref.collection('parts').doc(String(i)).delete().catch(() => {});
+    for (const x of (d.get('extra') || [])) for (let i = 0; i < (x.n || 0); i++) await d.ref.collection('parts').doc(x.id + '_' + i).delete().catch(() => {}); // v249: Word/Excel
     await d.ref.delete().catch(() => {});
   }
   logger.info('opruimen bonpdf', {weg: q.size});
@@ -477,14 +478,22 @@ exports.mailKantoor = onRequest({
     return mislukt(tijdelijk ? 503 : 422, 'De mailserver weigerde de mail (' + r.status + (j && j.message ? ': ' + tekst(j.message, 150) : '') + ').');
   }
   // v197: de verstuurde werkbon-PDF bewaren, zodat kantoor hem in de planning kan openen (7 jaar; zie opruimen)
-  if (soort === 'werkbon' && bijlagen[0] && grootte <= 8 * 1048576) {
+  if (soort === 'werkbon' && bijlagen[0] && bijlagen[0].content.length * 3 / 4 <= 8 * 1048576) {
     try {
       const bonId = tekst(b.bon, 80).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60) || id;
       const ref = db.doc('bonpdf/' + tok.uid + '_' + bonId), c = bijlagen[0].content, n = Math.ceil(c.length / 300000);
       const oud = await ref.get(), oudN = (oud.exists && oud.get('parts')) || 0;
       for (let i = 0; i < n; i++) await ref.collection('parts').doc(String(i)).set({d: c.slice(i * 300000, (i + 1) * 300000)});
       for (let i = n; i < oudN; i++) await ref.collection('parts').doc(String(i)).delete().catch(() => {});
-      await ref.set({uid: tok.uid, bon: bonId, wb: tekst(b.wb, 12).trim(), naam, bestand: bijlagen[0].name, t: Date.now(), st: status, parts: n, kb: Math.round(c.length * 3 / 4 / 1024)});
+      // v249: Word/Excel van de monteur ook bewaren (parts x<nr>_<deel>), zodat kantoor ze in de kantoor-app ziet en kan openen
+      for (const x of ((oud.exists && oud.get('extra')) || [])) for (let i = 0; i < (x.n || 0); i++) await ref.collection('parts').doc(x.id + '_' + i).delete().catch(() => {});
+      const extra = [];
+      for (let j = 1; j < bijlagen.length; j++) {
+        const xc = bijlagen[j].content, xn = Math.max(1, Math.ceil(xc.length / 300000)), xid = 'x' + (j - 1);
+        for (let i = 0; i < xn; i++) await ref.collection('parts').doc(xid + '_' + i).set({d: xc.slice(i * 300000, (i + 1) * 300000)});
+        extra.push({id: xid, naam: bijlagen[j].name, n: xn, kb: Math.round(xc.length * 3 / 4 / 1024)});
+      }
+      await ref.set({uid: tok.uid, bon: bonId, wb: tekst(b.wb, 12).trim(), naam, bestand: bijlagen[0].name, t: Date.now(), st: status, parts: n, kb: Math.round(c.length * 3 / 4 / 1024), extra});
     } catch (e) { logger.warn('bonpdf bewaren mislukt', e && e.message); }
   }
   // v239: de verstuurde weeklijst-PDF (niet de verzamel-PDF) bewaren, zodat kantoor ziet wie zijn weeklijst van een week heeft verstuurd

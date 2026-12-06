@@ -1,3 +1,11 @@
+KANTOOR-APP: WORD/EXCEL VAN DE MONTEUR ZICHTBAAR (kantoor + server, 06-12-2026)
+- Stuurt een monteur Word of Excel mee met een werkbon (app v248), dan staat in de kantoor-app naast "Verstuurde werkbon (PDF)"
+  een knop per bestand (blauw DOC of groen XLS met de naam). Klikken = het bestand downloaden en openen in Word/Excel.
+  Overal waar de PDF-knop staat: planning, agenda, eigen werkbonnen, zoeken.
+- Server: bewaart de Word/Excel-bestanden bij de werkbon-PDF (bonpdf, delen x<nr>_<deel>, 7 jaar zoals de PDF). Opnieuw
+  versturen vervangt ze; opruimen na 7 jaar en "Verwijderen" door de beheerder halen ze ook weg.
+- Alleen voor werkbonnen die vanaf nu worden verstuurd. Geen nieuwe app-versie of Firestore-regels nodig.
+
 v248 (06-12-2026) – Word en Excel als bijlage bij een werkbon (app + server)
 - Werk > Aanvullend rapport > Bestand(en) toevoegen: naast foto's en PDF's nu ook Word (.doc, .docx) en Excel (.xls, .xlsx),
   max. 10 MB per bestand. De app controleert of het echt een Word/Excel-bestand is (inhoud, niet alleen de naam).

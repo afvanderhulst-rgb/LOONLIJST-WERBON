@@ -1,8 +1,11 @@
 KANTOOR-APP: UITLEG ACHTER EEN i (kantoor, 06-12-2026)
 - Planning: de uitlegtekst onder "Nog in te plannen" en onder "Agenda inlezen (PDF)" staat nu achter een rond i-knopje naast de
   titel (klik = uitleg in een venster). Het vak is daardoor korter. Geen nieuwe app-versie nodig.
-- Onder "Agenda inlezen (PDF)" staat "Agenda verzenden naar: agenda@mit-werkbon.com", en de knop "+ Vrij / ADV" staat nu daar
-  (onder het sleepvak van de agenda) in plaats van naast "Deze week". Dubbelklikken op een lege dag werkt nog steeds.
+- Onder "Agenda inlezen (PDF)" staat "Agenda verzenden naar: agenda@mit-werkbon.com".
+- De knop heet nu "+ Vrij / ADV / Ziek", is zo breed als het vak en staat onder "+ Bon handmatig aanmaken" (niet meer naast
+  "Deze week"); "+ Bon handmatig aanmaken" is even breed. Dubbelklikken op een lege dag in het rooster werkt nog steeds.
+- Instellingen kantoor (tandwiel): Toegang, Monteur vooraf aanmelden en Monteur uit dienst zijn uitvouwbalken (klik = open/dicht;
+  per computer onthouden).
 
 BEHEER: WIE IS ER ONLINE IN DE KANTOOR-APP (beheer + kantoor + regels, 06-12-2026)
 - Beheer > Gebruikers: bovenaan de kaart "Online in de kantoor-app" (live): wie nu online is, met groen = actief (en bij welk

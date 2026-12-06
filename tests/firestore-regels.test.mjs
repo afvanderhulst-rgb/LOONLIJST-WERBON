@@ -19,6 +19,7 @@ const VREEMD = {uid: 'uX', email: 'iemand@gmail.com'};
 const GEBLOKT = {uid: 'uG', email: 'weg@mit-installatietechniek.com'};
 const db = (p) => env.authenticatedContext(p.uid, {email: p.email, email_verified: true}).firestore();
 const anon = () => env.unauthenticatedContext().firestore();
+const onbevestigd = (p) => env.authenticatedContext(p.uid, {email: p.email, email_verified: false}).firestore();
 
 before(async () => {
   env = await initializeTestEnvironment({projectId: 'demo-mit', firestore: {rules: readFileSync(new URL('../firestore-regels.txt', import.meta.url), 'utf8'), host, port: +port}});
@@ -262,4 +263,16 @@ test('meekijken (v250): beheer vraagt, alleen de monteur zelf antwoordt en deelt
   await assertFails(updateDoc(doc(db(PIET), 'meekijk/' + JAN.uid), {status: 'gestopt'}));
   await assertSucceeds(setDoc(doc(db(ADMIN), 'meekijk/' + JAN.uid), {voor: JAN.uid, door: ADMIN.email, status: 'gestopt', t: 4}, {merge: true}));
   await assertSucceeds(getDoc(doc(db(ADMIN), 'meekijk/' + JAN.uid)));
+});
+test('onbevestigd e-mailadres (v252): niet als monteur bij kantoor, geen klaargezet werk', async () => {
+  const NEP = {uid: 'uN', email: 'verzonnen@mit-installatietechniek.com'};
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'inbox/iN'), {voor: NEP.uid, status: 'klaar', t: 1}); await setDoc(doc(c.firestore(), 'agenda/aN'), {voor: NEP.uid, pd: '2026-11-23', oms: 'x'}); });
+  await assertFails(setDoc(doc(onbevestigd(NEP), 'monteurs/uN'), {email: NEP.email, naam: 'Nep Monteur'}));
+  await assertFails(setDoc(doc(onbevestigd(NEP), 'bonlog/uN_b1'), {voor: NEP.uid, wb: '1', klant: 'k', dagen: [], t: 1}));
+  await assertFails(getDoc(doc(onbevestigd(NEP), 'inbox/iN')));
+  await assertFails(getDocs(query(collection(onbevestigd(NEP), 'agenda'), where('voor', '==', NEP.uid))));
+  await assertFails(setDoc(doc(onbevestigd(NEP), 'apponline/uN'), {email: NEP.email, t: 1}));
+  await assertSucceeds(setDoc(doc(onbevestigd(NEP), 'users/uN/backups/x'), {t: 1}));
+  await assertSucceeds(setDoc(doc(db(NEP), 'monteurs/uN'), {email: NEP.email, naam: 'Nep Monteur'}));
+  await assertSucceeds(getDoc(doc(db(NEP), 'inbox/iN')));
 });

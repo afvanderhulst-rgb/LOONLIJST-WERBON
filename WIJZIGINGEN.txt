@@ -1,3 +1,8 @@
+BEHEER: MEEKIJKEN – SCROLLEN WERKT (beheer, 06-12-2026)
+- Het meekijk-venster sprong elke seconde terug naar boven, waardoor je niet naar beneden kon scrollen. Oorzaak: het hele venster
+  werd elke seconde opnieuw opgebouwd (voor de tekst "bijgewerkt … s geleden"). Nu wordt alleen bijgewerkt wat veranderd is;
+  komt er een nieuwe stand van de bon binnen, dan blijft je scrollpositie staan. Geen nieuwe app-versie nodig.
+
 v253 (06-12-2026) – PDF-lezer bijgewerkt: pdf.js 3.11 -> 6.5 (app + kantoor)
 - De app en de kantoor-app gebruiken nu pdf.js 6.5.438 (zelfde versie als de server), de "legacy"-uitvoering, zodat het ook op
   oudere telefoons werkt. Daarmee zijn de bekende lekken van de oude versie weg (o.a. CVE-2024-4367; isEvalSupported blijft uit).

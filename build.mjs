@@ -1,4 +1,4 @@
-// Bouwt de app voor Vercel: kopieert de app naar dist/ en de externe onderdelen uit node_modules naar dist/lib/.
+// Bouwt de app voor Firebase Hosting (workflow "App naar Firebase Hosting"): kopieert de app naar dist/ en de externe onderdelen uit node_modules naar dist/lib/.
 // Ontbreekt een onderdeel, dan gaat het publiceren gewoon door; de app gebruikt dan voor dat onderdeel de oude externe plek.
 import fs from 'fs';
 import path from 'path';

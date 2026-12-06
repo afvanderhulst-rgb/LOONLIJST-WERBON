@@ -5,7 +5,7 @@
 var EXT='https://www.gstatic.com/firebasejs/10.12.2/',P=null,BASE=EXT;
 window.mitAppCheck='uit';
 window.mitFBsrc='';
-// eerst van het eigen adres (lib/firebase, gevuld door Vercel), anders van Google (gstatic)
+// eerst van het eigen adres (lib/firebase, gevuld bij het publiceren), anders van Google (gstatic)
 async function mods(){var LOC=new URL('lib/firebase/',location.href).href;
  try{var m=await Promise.all([import(LOC+'firebase-app.js'),import(LOC+'firebase-auth.js'),import(LOC+'firebase-firestore.js')]);
   if(m[0].initializeApp&&m[1].initializeAuth&&m[2].getFirestore){window.mitFBsrc='eigen';BASE=LOC;return m}}catch(e){}

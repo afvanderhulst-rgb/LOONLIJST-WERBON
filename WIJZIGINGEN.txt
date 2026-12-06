@@ -1,5 +1,11 @@
+KANTOOR-APP: INFO IN DE INSTELLINGEN (kantoor, 06-12-2026)
+- Instellingen kantoor (tandwiel) > balk "Info": de adressen van de werkbon-app (https://mit-werkbon.web.app) en de kantoor-app
+  (https://mit-kantoor.web.app), elk met een knop Kopiëren, en "Kopieer tekst voor een mail" (korte uitleg met beide links en
+  hoe je inlogt/installeert) om naar een nieuwe medewerker te sturen. Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: BON HANDMATIG AANMAKEN VOOR MEERDERE MONTEURS (kantoor, 06-12-2026)
-- "+ Bon handmatig aanmaken": de monteurs staan als vinkjes in een uitvouwbalk ("Monteur(s): ..." met de gekozen namen). Vink er een of meer aan; ieder krijgt zijn eigen klaargezette bon
+- "+ Bon handmatig aanmaken": het veld Monteur(s) is weer een keuzelijst; uitgeklapt staat voor elke monteur een vinkje.
+  In het veld staan de gekozen namen. Vink er een of meer aan; ieder krijgt zijn eigen klaargezette bon
   (met dezelfde gegevens, dag, tijd en opmerking) en een melding, net als bij Kopiëren. Niemand aangevinkt = de bon komt bij
   "Nog in te plannen". Het concept onthoudt ook de aangevinkte monteurs. Geen nieuwe app-versie nodig.
 

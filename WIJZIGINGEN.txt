@@ -1,5 +1,5 @@
 KANTOOR-APP: BON HANDMATIG AANMAKEN VOOR MEERDERE MONTEURS (kantoor, 06-12-2026)
-- "+ Bon handmatig aanmaken": de monteurs staan als vinkjes. Vink er een of meer aan; ieder krijgt zijn eigen klaargezette bon
+- "+ Bon handmatig aanmaken": de monteurs staan als vinkjes in een uitvouwbalk ("Monteur(s): ..." met de gekozen namen). Vink er een of meer aan; ieder krijgt zijn eigen klaargezette bon
   (met dezelfde gegevens, dag, tijd en opmerking) en een melding, net als bij Kopiëren. Niemand aangevinkt = de bon komt bij
   "Nog in te plannen". Het concept onthoudt ook de aangevinkte monteurs. Geen nieuwe app-versie nodig.
 

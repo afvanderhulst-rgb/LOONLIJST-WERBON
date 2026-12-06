@@ -559,9 +559,31 @@ async function pdfWoorden(buf) {
   await task.destroy();
   return P;
 }
+// v249: vangnet bij agenda@. Tijdelijke fout bij het opslaan (Firestore even onbereikbaar, time-out): opnieuw na 20 en 40 seconden.
+// Na het opslaan wacht de server 10 seconden en controleert of elke afspraak echt in de planning staat; ontbreekt er een, dan nog
+// een keer opslaan (zonder tweede melding). Wat dan nog mist, staat in de antwoordmail.
+let AG_WACHT = [20000, 40000], AG_CONTROLE = 10000;
+const slaap = (ms) => new Promise((r) => setTimeout(r, ms));
+const tijdelijkeFout = (e) => [4, 8, 10, 13, 14, 'deadline-exceeded', 'resource-exhausted', 'aborted', 'internal', 'unavailable'].includes(e && e.code) ||
+  /unavailable|deadline|ECONNRESET|ETIMEDOUT|EAI_AGAIN|socket hang up|RST_STREAM/i.test(String((e && e.message) || ''));
+async function opnieuw(fn, wat) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (i >= AG_WACHT.length || !tijdelijkeFout(e)) throw e;
+      logger.warn('opnieuw proberen: ' + wat, {poging: i + 2, fout: e && e.message});
+      await slaap(AG_WACHT[i]);
+    }
+  }
+}
+async function agendaOntbreekt(mt, regels) {
+  const A = require('./agenda-parse.js'), refs = A.docIds(mt.uid, regels).map((id) => db.collection('agenda').doc(id));
+  if (!refs.length) return [];
+  const sn = await db.getAll(...refs);
+  return regels.filter((r, i) => !sn[i].exists);
+}
 // agenda-regels opslaan voor één monteur (v181): vergelijken met wat er al stond in dezelfde periode (van..tot van de hele PDF),
 // alleen echt gewijzigde afspraken aanpassen, vervallen afspraken weghalen; de wijzigingen gaan mee voor de pushmelding
-async function zetAgenda(mt, regels, door, bestand, via, van, tot) {
+async function zetAgenda(mt, regels, door, bestand, via, van, tot, stil) {
   const A = require('./agenda-parse.js');
   van = van || regels.reduce((a, r) => (!a || r.pd < a ? r.pd : a), ''); tot = tot || regels.reduce((a, r) => (r.pd > a ? r.pd : a), '');
   const oudQ = await db.collection('agenda').where('voor', '==', mt.uid).get();
@@ -579,6 +601,7 @@ async function zetAgenda(mt, regels, door, bestand, via, van, tot) {
     await tel();
   }
   await b.commit();
+  if (stil) return {van, tot, vg}; // v249: herstel na de controle: geen tweede melding
   await imp.set({voor: mt.uid, voorNaam: mt.naam || '', voorMail: String(mt.email || '').toLowerCase(), door, t, n: regels.length, van, tot,
     bij: vg.bij, weg: vg.weg, gew: vg.gew, eerste: vg.eerste, wijz: vg.regels.slice(0, 20).map((x) => tekst(x, 160)), bestand: tekst(bestand, 120), via});
   return {van, tot, vg};
@@ -652,7 +675,7 @@ async function verwerkAgendaMail(m, van, logRef, cache) {
   const inPlan = (m) => { const e = String(m.email || '').toLowerCase(); return /@mit-installatietechniek\.com$/.test(e) || m.vooraf === true || extra.has(e); };
   const lijst = (await db.collection('monteurs').get()).docs.map((d) => Object.assign({uid: d.id}, d.data() || {})).filter((m) => !['a.f.vanderhulst@gmail.com'].includes(String(m.email || '').toLowerCase()) && !weg.has(String(m.email || '').toLowerCase()) && inPlan(m));
   const pdfs = (m.bijlagen || []).filter((b) => /pdf/i.test(b.type || '') || /\.pdf$/i.test(b.naam || '')).slice(0, 10);
-  const goed = [], fouten = [];
+  const goed = [], fouten = [], gezet = [];
   if (!pdfs.length) fouten.push('Er zat geen PDF bij de mail.');
   for (const b of pdfs) {
     let buf; try { buf = await b.buf(); } catch (e) { fouten.push((b.naam || 'bijlage') + ' kon niet worden opgehaald.'); continue; }
@@ -666,17 +689,44 @@ async function verwerkAgendaMail(m, van, logRef, cache) {
     const pvan = r.regels.reduce((a, x) => (!a || x.pd < a ? x.pd : a), ''), ptot = r.regels.reduce((a, x) => (x.pd > a ? x.pd : a), '');
     V.los.forEach((x) => fouten.push('Monteur "' + (x.monteur || '?') + '" (' + x.pd + ' ' + x.pt + ') niet gevonden in de app; die regel is overgeslagen.'));
     for (const g of V.groepen) {
-      const z = await zetAgenda(g.mt, g.regels, van, b.naam || 'agenda.pdf', 'mail', pvan, ptot), v = z.vg;
+      const wie = g.mt.naam || g.mt.email;
+      let z;
+      try { z = await opnieuw(() => zetAgenda(g.mt, g.regels, van, b.naam || 'agenda.pdf', 'mail', pvan, ptot), 'agenda ' + wie); } catch (e) {
+        logger.error('agenda opslaan mislukt', {wie, fout: e && e.message});
+        fouten.push(wie + ': opslaan in de planning is mislukt (' + tekst(e && e.message, 120) + '). Stuur de agenda opnieuw.');
+        continue;
+      }
+      const v = z.vg;
+      gezet.push({g, bestand: b.naam || 'agenda.pdf', pvan, ptot});
       goed.push('- ' + (g.mt.naam || g.mt.email) + ': ' + g.regels.length + (g.regels.length === 1 ? ' afspraak' : ' afspraken') +
         (v.eerste ? ' (nieuw)' : (v.bij + v.weg + v.gew ? ' (' + [v.gew ? v.gew + ' gewijzigd' : '', v.bij ? v.bij + ' nieuw' : '', v.weg ? v.weg + ' vervallen' : ''].filter(Boolean).join(', ') + ')' : ' (ongewijzigd, geen melding)')) +
         (!v.eerste && v.regels.length ? '\n    ' + v.regels.slice(0, 8).join('\n    ') : ''));
     }
   }
+  // v249: controle na 10 seconden: staat elke afspraak er echt? Zo niet: nog een keer opslaan (zonder melding) en opnieuw kijken
+  let controle = '';
+  if (gezet.length) {
+    await slaap(AG_CONTROLE);
+    let nMis = 0;
+    for (const x of gezet) {
+      const wie = x.g.mt.naam || x.g.mt.email;
+      try {
+        let mis = await agendaOntbreekt(x.g.mt, x.g.regels);
+        if (mis.length) {
+          logger.warn('agenda-controle: afspraken ontbreken, opnieuw opslaan', {wie, mis: mis.length});
+          await opnieuw(() => zetAgenda(x.g.mt, x.g.regels, van, x.bestand, 'mail', x.pvan, x.ptot, true), 'agenda herstel ' + wie);
+          mis = await agendaOntbreekt(x.g.mt, x.g.regels);
+        }
+        if (mis.length) { nMis += mis.length; fouten.push(wie + ': ' + mis.length + (mis.length === 1 ? ' afspraak staat' : ' afspraken staan') + ' na controle niet in de planning (' + mis.slice(0, 3).map((r) => r.pd + ' ' + (r.pt || '') + ' ' + (r.wb || r.klant || '')).join('; ') + '). Stuur de agenda opnieuw.'); }
+      } catch (e) { nMis++; fouten.push(wie + ': controle mislukt (' + tekst(e && e.message, 120) + ').'); }
+    }
+    controle = nMis ? '' : 'Gecontroleerd na 10 seconden: alle afspraken staan in de planning.\n';
+  }
   const aan = await planAan();
   await logRef.set({status: goed.length ? 'agenda ingelezen' : 'agenda mislukt', aantal: goed.length, fouten}, {merge: true});
   logger.info('agenda per mail', {van, goed: goed.length, fouten});
   await brevoMail(van, (goed.length ? 'Agenda ingelezen' : 'Agenda niet ingelezen') + ': ' + tekst(m.onderwerp || 'agenda', 150),
-    (goed.length ? 'Deze planning staat nu in de app:\n' + goed.join('\n') + '\n' : 'Er is niets in de planning gezet.\n') +
+    (goed.length ? 'Deze planning staat nu in de app:\n' + goed.join('\n') + '\n' + controle : 'Er is niets in de planning gezet.\n') +
     (fouten.length ? '\nLet op:\n- ' + fouten.join('\n- ') + '\n' : '') +
     (goed.length && !aan ? '\nDe planning staat nog uit (beheer.html > Instellingen): alleen de beheerder ziet hem nu.\n' : '') +
     '\nControleren of aanpassen: kantoor.html > Planning.\n\nMIT Werkbon\n(Verstuurd met de MIT Werkbon-app. Dit mailadres wordt niet beantwoord.)');
@@ -828,7 +878,11 @@ async function verwerkMail(m, cache) {
   const msgId = crypto.createHash('sha256').update(String(m.sleutel)).digest('hex').slice(0, 40);
   const logRef = db.doc('inboundlog/' + msgId);
   try {
-    if ((await logRef.get()).exists) return 'dubbel'; // al verwerkt
+    const oudLog = await logRef.get();
+    if (oudLog.exists) { // al verwerkt; v249: agenda@ toch opnieuw als het vorige keer mislukte of bleef hangen (opslaan is veilig te herhalen)
+      const st = String(oudLog.get('status') || ''), naarAgenda = (m.adressen || []).some((a) => /^agenda@/i.test(String(a || '').trim()));
+      if (!(naarAgenda && (/^(fout|agenda mislukt)/.test(st) || (st === 'bezig' && Date.now() - (+oudLog.get('t') || 0) > 10 * 60000)))) return 'dubbel';
+    }
     await logRef.set({t: Date.now(), van, onderwerp: tekst(m.onderwerp, 200), status: 'bezig'});
     // afzender controleren; onbekenden krijgen GEEN antwoord (geen spam terugsturen)
     if (!(await magKlaarzetten(van))) { await logRef.set({status: 'geweigerd: afzender onbekend'}, {merge: true}); logger.warn('klaarzetten: onbekende afzender', {van}); return 'onbekend'; }

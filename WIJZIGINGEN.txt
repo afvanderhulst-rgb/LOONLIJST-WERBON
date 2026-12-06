@@ -1,3 +1,16 @@
+SERVER: VANGNET BIJ AGENDA PER MAIL (server, 06-12-2026)
+- agenda@mit-werkbon.com: mislukt het opslaan in de planning door een tijdelijke storing (database even onbereikbaar, time-out),
+  dan probeert de server het zelf opnieuw na 20 en nog eens na 40 seconden. Mislukt het dan nog voor één monteur, dan gaan de
+  andere monteurs gewoon door en staat in de antwoordmail "<monteur>: opslaan in de planning is mislukt ... Stuur de agenda opnieuw."
+- Controle: 10 seconden na het opslaan kijkt de server of elke afspraak echt in de planning staat. Ontbreekt er een, dan slaat hij
+  het nog een keer op (zonder tweede melding naar de monteur) en kijkt opnieuw. In de antwoordmail: "Gecontroleerd na 10 seconden:
+  alle afspraken staan in de planning." of welke afspraken ontbreken.
+- Komt dezelfde mail nog een keer binnen terwijl het inlezen de vorige keer mislukte of bleef hangen, dan wordt hij opnieuw
+  verwerkt (eerst werd hij als "al verwerkt" overgeslagen). Alleen voor agenda@ (opnieuw opslaan is daar veilig).
+- Let op: een afspraak die de lezer niet kan lezen (geen leesbare datum, onbekende monteur) blijft overgeslagen; dat staat onder
+  "Let op" in de antwoordmail. Stuur zo'n PDF door, dan wordt de lezer verbeterd.
+- Geen nieuwe app-versie nodig.
+
 KANTOOR-APP: AFSPRAAK OF KLAARGEZETTE BON WIJZIGEN (kantoor, 05-12-2026)
 - Planning > klik op een agenda-afspraak > "✏️ Wijzigen": werkbon- of projectnummer, klant, adres, plaats, telefoon/contact en
   omschrijving aanpassen. Dag, tijd en monteur blijven via Verzetten (of slepen).

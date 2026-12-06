@@ -526,9 +526,14 @@ function mkRender(){var P=MKP;if(!P)return;var d=MKD[P.uid]||null,nu=Date.now(),
  else if(d.status==='gestopt'){st=nm+' heeft het meekijken gestopt.';kl='g'}
  if(d&&d.bon&&(d.status==='toegestaan'||d.status==='gestopt'))body=mkBonHtml(d.bon);
  var kan=!d||d.status==='geweigerd'||d.status==='gestopt'||(d.status==='vraag'&&nu-(d.t||0)>10*60000)||(d.status==='toegestaan'&&MKMAX-(nu-(d.ok||nu))<=0);
- P.el.innerHTML='<div class="mkb"><b>&#128065; Meekijken · '+nm+'</b><button type="button" class="mkx" data-mkx title="Sluiten en stoppen">&#10005;</button></div>'+
-  '<div class="mks '+kl+'">'+st+'</div><div class="mkc">'+body+(body?'':'<p class="mu" style="margin:8px 0">Je ziet hier de werkbon die de monteur open heeft zodra hij toestaat. Je kunt alleen kijken, niets wijzigen.</p>')+'</div>'+
-  '<div class="mkf">'+(kan?'<button type="button" class="btn" data-mkn>Opnieuw vragen</button>':'')+'<button type="button" class="btn" data-mkx>Stoppen en sluiten</button></div>'}
+ // v254: niet elke seconde alles opnieuw opbouwen (dan sprong het venster steeds naar boven). Alleen veranderde delen bijwerken;
+ // bij een nieuwe stand van de bon blijft de scrollpositie staan.
+ if(!P.el.querySelector('.mkc'))P.el.innerHTML='<div class="mkb"><b></b><button type="button" class="mkx" data-mkx title="Sluiten en stoppen">&#10005;</button></div><div class="mks"></div><div class="mkc"></div><div class="mkf"></div>';
+ var zet=function(sel,h){var e=P.el.querySelector(sel);if(e&&e._h!==h){var y=e.scrollTop;e.innerHTML=h;e._h=h;e.scrollTop=y}return e};
+ zet('.mkb b','&#128065; Meekijken · '+nm);
+ var se=zet('.mks',st);if(se)se.className='mks '+kl;
+ zet('.mkc',body||'<p class="mu" style="margin:8px 0">Je ziet hier de werkbon die de monteur open heeft zodra hij toestaat. Je kunt alleen kijken, niets wijzigen.</p>');
+ zet('.mkf',(kan?'<button type="button" class="btn" data-mkn>Opnieuw vragen</button>':'')+'<button type="button" class="btn" data-mkx>Stoppen en sluiten</button>')}
 function mkWatch(){if(MKU||!db)return;try{MKU=db.collection('meekijk').onSnapshot(function(s){MKD={};s.docs.forEach(function(d){MKD[d.id]=d.data()||{}});mkRender()},function(){if(MKP)MKP.el.querySelector('.mks').textContent='Kon niet gelezen worden (Firestore-regels nog niet bijgewerkt?).';MKU=null})}catch(e){}}
 async function mkVraag(uid){var em=String(auth.currentUser&&auth.currentUser.email||'').toLowerCase();
  try{await db.collection('meekijk').doc(uid).set({voor:uid,door:em,t:Date.now(),status:'vraag'});alog('meekijken gevraagd',mkNaam(uid))}catch(e){alert('Meekijken vragen mislukt: '+(e&&e.message||e))}}

@@ -1,4 +1,4 @@
-/* Externe onderdelen: eerst van het eigen adres (lib/, gevuld door Vercel bij publiceren),
+/* Externe onderdelen: eerst van het eigen adres (lib/, gevuld bij het publiceren naar Firebase Hosting),
    lukt dat niet dan automatisch van de oude externe plek (terugval). */
 (function(){
 var L={

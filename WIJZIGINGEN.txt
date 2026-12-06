@@ -1,3 +1,13 @@
+v251 (06-12-2026) – Vercel eruit (app + beheer + handleiding)
+- De app draait alleen nog op Firebase Hosting: https://mit-werkbon.web.app (en de kantoor-app op https://mit-kantoor.web.app).
+  vercel.json is weg uit GitHub; het oude adres loonlijst-werkbon.vercel.app wordt niet meer bijgewerkt.
+- In de app (tandwieltje > Info) en in handleiding.pdf staat nu het adres https://mit-werkbon.web.app.
+- Beheer > Beveiliging controleren: Authorized domains = alleen mit-werkbon.web.app, mit-kantoor.web.app en firebaseapp.com.
+- Opmerkingen in build.mjs, libs.js, fb.js, package.json en MAILEN-NAAR-KANTOOR.txt aangepast.
+- Zelf doen (beheerder): Vercel > project loonlijst-werkbon > Settings > helemaal onderaan Delete Project; en in Firebase >
+  Authentication > Settings > Authorized domains loonlijst-werkbon.vercel.app verwijderen. Oude uitleg over Vercel verderop in
+  dit bestand is achterhaald.
+
 v250 (06-12-2026) – Meekijken door beheer, ondersteuning op afstand (app + beheer + regels)
 - Beheer > Gebruikers: bij een monteur die in de werkbon-app zit staat de knop "Meekijken" (ook bij de gebruiker, open klikken).
 - De monteur krijgt in zijn app de vraag "Beheer wil meekijken" met Toestaan / Weigeren. Zonder toestemming ziet beheer niets.

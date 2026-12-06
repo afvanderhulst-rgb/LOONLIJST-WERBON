@@ -68,7 +68,7 @@ STAPPEN (op de computer waar je ook de pushmeldingen hebt ingesteld)
 4. In Brevo > Settings > Security: staat "blokkeren van onbekende IP-adressen" aan, dan houdt Brevo
    de mails van Google tegen. Zet het uit (of keur het IP-adres goed in de mail die Brevo stuurt).
 5. Pas daarna: firebase-config.js > mailKantoor: true. Zet index.html, sw.js en firebase-config.js op GitHub
-   (Vercel publiceert).
+   (GitHub publiceert naar Firebase Hosting).
 6. Testen: maak een testbon, Afronden > Versturen > Verzenden. Je krijgt de kopie in je eigen mailbox.
    Brevo > Transactional > Logs laat zien of de mail verstuurd is.
 

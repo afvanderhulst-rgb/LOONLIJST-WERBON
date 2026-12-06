@@ -229,7 +229,7 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
  <div class="card" id="msg" hidden></div>
  <nav class="tabs" id="tabs" hidden><button type="button" data-tab="d">Dashboard</button><button type="button" class="on" data-tab="u">Gebruikers</button><button type="button" data-tab="b">Bonnen klaarzetten</button><button type="button" data-tab="k">Klanten</button><button type="button" data-tab="p">Planning</button><button type="button" data-tab="z">Zoeken</button><button type="button" data-tab="a">Aandacht<span class="dot" id="adot" hidden></span></button><button type="button" data-tab="w">Weeklijsten</button><button type="button" data-tab="r">Rooster</button><button type="button" data-tab="i">Instellingen</button><button type="button" data-tab="s">Systeem<span class="dot" id="sdot" hidden></span></button><button type="button" data-tab="f">Info</button><a class="kpl" href="https://mit-kantoor.web.app/" target="_blank" rel="noopener">Kantoor-app ↗</a></nav>
  <div id="list" hidden>
-  <div class="card" id="onlC" hidden></div>
+  <div class="onlw" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px"><div class="card" id="onlA" hidden style="margin:0"></div><div class="card" id="onlC" hidden style="margin:0"></div></div>
   <div class="tiles" id="tiles"></div>
   <div class="tools"><input id="q" type="search" placeholder="Zoek op naam of e-mailadres…"><button class="btn" id="rf" type="button">Vernieuwen</button></div>
   <div class="mu" id="cnt" style="margin:0 2px 10px"></div>
@@ -470,16 +470,21 @@ function onlStop(){clearInterval(ONLT);ONLT=null;ONLS=0}
 document.addEventListener('visibilitychange',function(){if(ONLT)onlBeat()});
 window.addEventListener('pagehide',function(){if(ONLT)onlBeat(true)});
 // beheer: live lijst
-function onlRender(){var el=$('onlC');if(!el)return;var nu=Date.now(),L=ONLD.slice().sort(function(a,b){return (b.t||0)-(a.t||0)});
- var on=L.filter(function(o){return !o.weg&&nu-(o.t||0)<3*60e3}),eer=L.filter(function(o){return on.indexOf(o)<0&&nu-(o.t||0)<7*864e5});
- var nm=function(o){var u=USERS.filter(function(x){return String(x.email||'').toLowerCase()===o.email})[0];return u&&u.naam?u.naam:o.email},hm=function(t){var d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
- var rij=function(o,act){var ach=o.tab==='achtergrond';return '<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)"><span style="width:11px;height:11px;border-radius:50%;flex:none;background:'+(act?(ach?'#e0a100':'#1e9e4a'):'#b8bccb')+'"></span><div style="flex:1;min-width:0"><b>'+ee(nm(o))+'</b>'+(nm(o)!==o.email?' <span class="mu" style="font-size:13px">'+ee(o.email)+'</span>':'')+
-  '<div class="mu" style="font-size:13px">'+(act?(ach?'op de achtergrond (venster niet in beeld)':'nu bij <b>'+ee(o.tab||'?')+'</b>')+' · sinds '+hm(o.sinds||o.t):(o.weg?'uitgelogd of venster gesloten ':'laatst gezien ')+ee(fd(o.t)))+' · '+ee(o.dev||'')+(o.site?' · '+ee(o.site):'')+'</div></div></div>'};
- el.hidden=false;el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Online in de kantoor-app</b><span style="font-size:13px;font-weight:700;padding:2px 10px;border-radius:10px;background:'+(on.length?'#dff3e6;color:#16693e':'#eceef3;color:#5b6170')+'">'+on.length+' online</span></div>'+
-  (on.length?on.map(function(o){return rij(o,true)}).join(''):'<p class="mu" style="margin:6px 0 0">Er is nu niemand online in de kantoor-app.</p>')+
-  (eer.length?'<details style="margin-top:6px"><summary class="mu" style="cursor:pointer">Eerder (laatste 7 dagen, '+eer.length+')</summary>'+eer.map(function(o){return rij(o,false)}).join('')+'</details>':'')+
-  '<p class="mu" style="font-size:12px;margin:6px 0 0">Live bijgewerkt. Groen = actief, oranje = kantoor-app staat open maar niet in beeld. Werkt vanaf nu; wie de kantoor-app al open had, verschijnt na verversen.</p>'}
-function onlWatch(){if(KP||ONLU||!db)return;try{ONLU=db.collection('kantooronline').onSnapshot(function(s){ONLD=s.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});onlRender()},function(){var el=$('onlC');if(el){el.hidden=false;el.innerHTML='<b>Online in de kantoor-app</b><p class="mu">Kon niet gelezen worden (Firestore-regels nog niet bijgewerkt?).</p>'}})}catch(e){}
+var APD=[],APU=null;
+function onlKaart(el,titel,D,o){if(!el)return;var nu=Date.now(),L=D.slice().sort(function(a,b){return (b.t||0)-(a.t||0)});
+ var on=L.filter(function(x){return !x.weg&&nu-(x.t||0)<o.min*60e3}),eer=L.filter(function(x){return on.indexOf(x)<0&&nu-(x.t||0)<7*864e5});
+ var nm=function(x){var u=USERS.filter(function(y){return String(y.email||'').toLowerCase()===x.email})[0];return u&&u.naam?u.naam:x.email},hm=function(t){var d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+ var rij=function(x,act){var w=x[o.veld]||'',ach=w==='achtergrond';return '<div style="display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--bd)"><span style="width:11px;height:11px;border-radius:50%;flex:none;background:'+(act?(ach?'#e0a100':'#1e9e4a'):'#b8bccb')+'"></span><div style="flex:1;min-width:0"><b>'+ee(nm(x))+'</b>'+(nm(x)!==x.email?' <span class="mu" style="font-size:13px">'+ee(x.email)+'</span>':'')+
+  '<div class="mu" style="font-size:13px">'+(act?(ach?o.ach:'nu bij <b>'+ee(w||'?')+'</b>')+' · sinds '+hm(x.sinds||x.t):(x.weg?'app gesloten of uitgelogd ':'laatst gezien ')+ee(fd(x.t)))+' · '+ee(x.dev||'')+(x.v?' · v'+ee(x.v):'')+(x.site?' · '+ee(x.site):'')+'</div></div></div>'};
+ el.hidden=false;el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+titel+'</b><span style="font-size:13px;font-weight:700;padding:2px 10px;border-radius:10px;background:'+(on.length?'#dff3e6;color:#16693e':'#eceef3;color:#5b6170')+'">'+on.length+' online</span></div>'+
+  (on.length?on.map(function(x){return rij(x,true)}).join(''):'<p class="mu" style="margin:6px 0 0">'+o.leeg+'</p>')+
+  (eer.length?'<details style="margin-top:6px"><summary class="mu" style="cursor:pointer">Eerder (laatste 7 dagen, '+eer.length+')</summary>'+eer.map(function(x){return rij(x,false)}).join('')+'</details>':'')+'<p class="mu" style="font-size:12px;margin:6px 0 0">'+o.voet+'</p>'}
+function onlRender(){
+ onlKaart($('onlA'),'Online in de werkbon-app',APD,{min:5,veld:'wat',ach:'app open op de achtergrond',leeg:'Er zit nu niemand in de werkbon-app.',voet:'Live bijgewerkt. Groen = app in beeld (met het scherm waar hij is), oranje = app op de achtergrond. Werkt vanaf app v249.'});
+ onlKaart($('onlC'),'Online in de kantoor-app',ONLD,{min:3,veld:'tab',ach:'op de achtergrond (venster niet in beeld)',leeg:'Er is nu niemand online in de kantoor-app.',voet:'Live bijgewerkt. Groen = actief, oranje = kantoor-app staat open maar niet in beeld.'})}
+function onlWatch(){if(KP||ONLU||!db)return;var fout=function(id,t){return function(){var el=$(id);if(el){el.hidden=false;el.innerHTML='<b>'+t+'</b><p class="mu">Kon niet gelezen worden (Firestore-regels nog niet bijgewerkt?).</p>'}}};
+ try{ONLU=db.collection('kantooronline').onSnapshot(function(s){ONLD=s.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});onlRender()},fout('onlC','Online in de kantoor-app'))}catch(e){}
+ try{APU=db.collection('apponline').onSnapshot(function(s){APD=s.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});onlRender()},fout('onlA','Online in de werkbon-app'))}catch(e){}
  clearInterval(ONLR);ONLR=setInterval(onlRender,30000)}
 
 $('rf').onclick=function(){load()};

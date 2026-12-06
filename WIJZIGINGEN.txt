@@ -1,3 +1,14 @@
+v252 (06-12-2026) – Beveiliging: alleen een bevestigd e-mailadres telt als monteur (app + regels)
+- Lek: iemand kon in de app een account maken met een verzonnen adres op @mit-installatietechniek.com (zonder het te bevestigen).
+  Hij stond dan als monteur in de planning en keuzelijsten van kantoor, kon nep-werkbonnen in de planning zetten (bonlog), en zou
+  klaargezette bonnen en agenda-afspraken (klantgegevens) kunnen lezen als kantoor hem werk gaf.
+- Nu (Firestore-regels, functie bevestigd()): alleen met een bevestigd e-mailadres mag een monteur zich in de monteurslijst zetten,
+  werkbonnen aan kantoor melden, en zijn klaargezette bonnen, agenda, correcties en meekijken lezen/beantwoorden. Ook "online in de
+  werkbon-app" alleen met een bevestigd adres. Eigen back-ups (users/) blijven ook zonder bevestiging werken. Met test.
+- App: doet die dingen pas als het e-mailadres bevestigd is (geen onnodige foutmeldingen). Wie nog niet bevestigd heeft, ziet
+  op het startscherm bij "Eerste keer" de stap "E-mailadres bevestigd"; na bevestigen verschijnt de planning vanzelf.
+- Werkbon naar kantoor mailen vroeg al een bevestigd adres, dus actieve monteurs merken hier niets van.
+
 v251 (06-12-2026) – Vercel eruit (app + beheer + handleiding)
 - De app draait alleen nog op Firebase Hosting: https://mit-werkbon.web.app (en de kantoor-app op https://mit-kantoor.web.app).
   vercel.json is weg uit GitHub; het oude adres loonlijst-werkbon.vercel.app wordt niet meer bijgewerkt.

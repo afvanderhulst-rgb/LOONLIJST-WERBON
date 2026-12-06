@@ -1081,7 +1081,7 @@ async function zDelGo(){var b=this,ids=Object.keys(ZSEL);if(!ids.length)return;
  b.disabled=true;var ok=0,fout=0,wat=[];
  for(var i=0;i<ids.length;i++){var id=ids[i],x=[].concat(BL,ZB||[]).filter(function(e){return e.id===id})[0]||{};b.textContent='Verwijderen '+(i+1)+' van '+ids.length+'…';
   try{var pr=db.collection('bonpdf').doc(id),pd=await pr.get().catch(function(){return null});
-   if(pd&&pd.exists){var np=(pd.data()||{}).parts||0;for(var k=0;k<np;k++)await pr.collection('parts').doc(String(k)).delete().catch(function(){});await pr.delete()}
+   if(pd&&pd.exists){var np=(pd.data()||{}).parts||0;for(var k=0;k<np;k++)await pr.collection('parts').doc(String(k)).delete().catch(function(){});((pd.data()||{}).extra||[]).forEach(function(x){for(var k2=0;k2<(x.n||0);k2++)pr.collection('parts').doc(x.id+'_'+k2).delete().catch(function(){})});await pr.delete()}
    await db.collection('bonlog').doc(id).delete();ok++;wat.push((x.wb||x.pr||'')+' '+(x.klant||''));
    BL=BL.filter(function(e){return e.id!==id});if(ZB)ZB=ZB.filter(function(e){return e.id!==id});delete ZSEL[id]}catch(e){fout++}}
  alog('werkbonnen verwijderd ('+ok+')',wat.join(', ').slice(0,480));
@@ -1273,15 +1273,33 @@ document.addEventListener('click',async function(e){var b=e.target.closest&&e.ta
  try{await db.collection('correctie').doc(b.dataset.cx).delete();alog('correctie ingetrokken',b.dataset.cx);CORR=CORR.filter(function(c){return c.id!==b.dataset.cx});kToast('Correctie ingetrokken.',3000);$('plDlg').hidden=true;drawPlan()}catch(x){b.disabled=false;alert0(err(x))}});
 /* ---------- verstuurde werkbon-PDF openen (v197) ---------- */
 async function bonPdf(uid,wb,bonId,btn){var w=window.open('','_blank'),t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Ophalen…'}
- try{var d=null;if(bonId){var x=await db.collection('bonpdf').doc(uid+'_'+String(bonId).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60)).get();if(x.exists)d=x}
-  if(!d&&wb){var q=await db.collection('bonpdf').where('uid','==',uid).where('wb','==',String(wb)).get();q.docs.forEach(function(y){var o=y.data()||{};if(String(o.wb||'')===String(wb)&&(!d||(o.t||0)>((d.data()||{}).t||0)))d=y})}
+ try{var d=await bonPdfDoc(uid,wb,bonId);
   if(!d){if(w)w.close();alert0('De PDF van deze werkbon is niet bewaard. Dat gebeurt pas bij werkbonnen die direct naar kantoor zijn gemaild met app-versie 197 of nieuwer (niet via de eigen mail-app), en ze blijven 7 jaar bewaard.');return}
   var o=d.data()||{},s='';for(var i=0;i<(o.parts||0);i++){var p=await d.ref.collection('parts').doc(String(i)).get();s+=(p.data()||{}).d||''}
   var bin=atob(s),u=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
   if(w)w.location.href=url;else location.href=url}
  catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}
  if(btn){btn.disabled=false;btn.textContent=t}}
-function bonPdfKnop(uid,wb,bonId){return '<button class="btn" type="button" data-bpu="'+ee(uid||'')+'" data-bpw="'+ee(wb||'')+'" data-bpb="'+ee(bonId||'')+'">Verstuurde werkbon (PDF)</button>'}
+function bonPdfKnop(uid,wb,bonId){return '<button class="btn" type="button" data-bpu="'+ee(uid||'')+'" data-bpw="'+ee(wb||'')+'" data-bpb="'+ee(bonId||'')+'">Verstuurde werkbon (PDF)</button><span class="bpx" data-xu="'+ee(uid||'')+'" data-xw="'+ee(wb||'')+'" data-xb="'+ee(bonId||'')+'"></span>'}
+/* v249: Word/Excel die de monteur bij de werkbon meestuurde (bonpdf.extra, parts x<nr>_<deel>): tonen naast de PDF-knop en openen */
+var BPX={};
+async function bonPdfDoc(uid,wb,bonId){var k=uid+'|'+wb+'|'+bonId;if(k in BPX)return BPX[k];var d=null;
+ if(bonId){var x=await db.collection('bonpdf').doc(uid+'_'+String(bonId).replace(/[^A-Za-z0-9_-]/g,'').slice(0,60)).get();if(x.exists)d=x}
+ if(!d&&wb){var q=await db.collection('bonpdf').where('uid','==',uid).where('wb','==',String(wb)).get();q.docs.forEach(function(y){var o=y.data()||{};if(String(o.wb||'')===String(wb)&&(!d||(o.t||0)>((d.data()||{}).t||0)))d=y})}
+ if(d)BPX[k]=d;return d}
+var XMIME={doc:'application/msword',xls:'application/vnd.ms-excel',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+function bpxFill(el){if(el.dataset.done)return;el.dataset.done='1';var u=el.dataset.xu;if(!u)return;
+ bonPdfDoc(u,el.dataset.xw,el.dataset.xb).then(function(d){var L=d?((d.data()||{}).extra||[]):[];if(!L.length)return;
+  el.innerHTML=L.map(function(x,j){var ex=(/\.([a-z]+)$/i.exec(x.naam||'')||[])[1]||'',xl=/^xls/i.test(ex);
+   return '<button class="btn" type="button" data-bxj="'+j+'" title="Meegestuurd door de monteur, '+ee(x.kb||0)+' kB" style="margin-left:6px"><b style="display:inline-block;font-size:11px;padding:1px 5px;border-radius:4px;color:#fff;background:'+(xl?'#1d6f42':'#2b579a')+'">'+(xl?'XLS':'DOC')+'</b> '+ee(x.naam||'bijlage')+'</button>'}).join('');
+  el.querySelectorAll('[data-bxj]').forEach(function(b){b.onclick=async function(ev){ev.preventDefault();ev.stopPropagation();var x=L[+b.dataset.bxj],t=b.innerHTML;b.disabled=true;b.textContent='Ophalen…';
+   try{var s2='';for(var i=0;i<(x.n||1);i++){var p=await d.ref.collection('parts').doc(x.id+'_'+i).get();s2+=(p.data()||{}).d||''}
+    var bin=atob(s2),a8=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)a8[k]=bin.charCodeAt(k);
+    var ex=((/\.([a-z]+)$/i.exec(x.naam||'')||[])[1]||'').toLowerCase(),url=URL.createObjectURL(new Blob([a8],{type:XMIME[ex]||'application/octet-stream'})),a=document.createElement('a');
+    a.href=url;a.download=x.naam||'bijlage';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000)}
+   catch(e2){alert0('Openen mislukt: '+err(e2))}b.disabled=false;b.innerHTML=t}});
+  }).catch(function(){})}
+try{new MutationObserver(function(){document.querySelectorAll('.bpx:not([data-done])').forEach(bpxFill)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bpu]');if(!b)return;e.preventDefault();bonPdf(b.dataset.bpu,b.dataset.bpw,b.dataset.bpb,b)});
 /* ---------- monteursfilter + verstuurde werkbonnen van de monteur zelf (v194) ---------- */
 var PLSEL=null,BL=[],BLL=false;try{var _s=JSON.parse(localStorage.getItem('kt:plsel')||'null');PLSEL=Array.isArray(_s)?_s:null;var _o=localStorage.getItem('kt:plmon');if(_o&&PLSEL===null)PLSEL=[_o]}catch(e){PLSEL=null}

@@ -1,6 +1,7 @@
 KANTOOR-APP: DASHBOARD-TEGEL AANDACHTSPUNTEN (kantoor, 06-12-2026)
-- De labeltjes per soort (bijv. "1 correctie", "13 niet gereed/REP") lagen over het getal en de tekst van de rode tegel. Nu staan
-  ze onder "Aandachtspunten open" en lopen ze door op een volgende regel als ze niet passen. Geen nieuwe app-versie nodig.
+- De labeltjes per soort (bijv. "1 correctie", "13 niet gereed/REP") in de rode tegel zijn weg: ze lagen over de tekst en stonden
+  dubbel, want dezelfde aantallen staan al in het blok Aandachtspunten eronder. De tegel toont alleen het totaal. Geen nieuwe
+  app-versie nodig.
 
 KANTOOR-APP: VENSTERS VERPLAATSEN EN NAAST ELKAAR (kantoor, 06-12-2026)
 - Planning (computer, breed scherm): een venster van een afspraak, bon of eigen werkbon heeft bovenaan een balk "Slepen om te

@@ -629,7 +629,7 @@ function drawDash(){var el=$('dlist');if(!el||el.hidden)return;kStatus();
  var pl=[].concat(AG.filter(function(a){return a.pd===vd&&a.wb}),SENT.filter(function(o){return o.voor&&o.pd===vd})),plK=pl.filter(function(o){return o.verstuurd}).length;
  var tile=function(t,ic,kl,n,l,d){return '<button type="button" class="dtile" data-dt="'+t+'"><div class="di" style="background:'+kl+'">'+kIcon(ic)+'</div><div class="dn">'+n+'</div><div class="dl">'+ee(l)+'</div>'+(d?(/dchips/.test(d)?d:'<div class="dd">'+d+'</div>'):'')+'</button>'}; // v249: labeltjes (aandachtspunten) onder de tekst, niet eroverheen
  var dif=vsV-vsG,h='<div class="dt">'+tile('z','doc','#2f6bff',vsV,'Werkbonnen binnen vandaag',dif?'<span style="color:'+(dif>0?'#16693e':'#b3261e')+'">'+(dif>0?'↑ +':'↓ ')+dif+' t.o.v. gisteren</span>':'')+
-  tile('p','klok','#f08a1c',nBz,'Bezig, nog niet verstuurd','')+tile('a','a','#d33',nA,'Aandachtspunten open',dAChips())+
+  tile('p','klok','#f08a1c',nBz,'Bezig, nog niet verstuurd','')+tile('a','a','#d33',nA,'Aandachtspunten open','')+
   tile('p','ok','#16a34a',pl.length,'Afspraken vandaag',pl.length?'<span style="color:#16693e">'+plK+' afgerond</span>':'')+dWlTile()+'</div>';
  // aandachtspunten per groep
  var L=aItems().filter(function(x){return !AFG[x.key]}),kl={corr:'#d33',open:'#f08a1c',klaar:'#f08a1c',nietg:'#d33',mis:'#2f6bff',mail:'#d33'};

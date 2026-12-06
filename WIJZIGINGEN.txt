@@ -1,3 +1,14 @@
+v253 (06-12-2026) – PDF-lezer bijgewerkt: pdf.js 3.11 -> 6.5 (app + kantoor)
+- De app en de kantoor-app gebruiken nu pdf.js 6.5.438 (zelfde versie als de server), de "legacy"-uitvoering, zodat het ook op
+  oudere telefoons werkt. Daarmee zijn de bekende lekken van de oude versie weg (o.a. CVE-2024-4367; isEvalSupported blijft uit).
+- Gebruikt voor: werkbon-PDF importeren in de app, voorbeeld van de bon/PDF bekijken, in de kantoor-app bonnen klaarzetten (slepen),
+  agenda inlezen (ook foto/scan met tekstherkenning) en het storingsrooster inlezen.
+- Techniek: pdf.js 6 is een module. libs.js laadt hem met import() en zet hem als window.pdfjsLib (de rest van de code bleef gelijk);
+  getDocument krijgt een kopie van de gegevens (pdf.js geeft het buffer door aan de worker). Bestanden: lib/pdfjs/pdf.min.js en
+  lib/pdfjs/pdf.worker.min.js (build.mjs, uit legacy/build). Terugval als het eigen adres faalt: jsDelivr (pdfjs-dist@6.5.438).
+  De worker-locatie komt uit mitLibs.workerSrc().
+- Getest: importeren, voorbeeld tekenen, agenda (digitaal en foto), klaarzetten; Chrome en Safari-engine (WebKit); echte worker.
+
 v252 (06-12-2026) – Beveiliging: alleen een bevestigd e-mailadres telt als monteur (app + regels)
 - Lek: iemand kon in de app een account maken met een verzonnen adres op @mit-installatietechniek.com (zonder het te bevestigen).
   Hij stond dan als monteur in de planning en keuzelijsten van kantoor, kon nep-werkbonnen in de planning zetten (bonlog), en zou

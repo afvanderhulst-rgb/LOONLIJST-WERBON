@@ -5,7 +5,7 @@ import path from 'path';
 import { execSync } from 'child_process';
 
 // Onderdelen met vaste versies. Elk pakket wordt los geinstalleerd: mislukt er een, dan gaat het publiceren door.
-const PKGS = [['pdfjs-dist', '3.11.174'], ['jspdf', '2.5.1'], ['pdf-lib', '1.17.1'], ['jszip', '3.10.1'],
+const PKGS = [['pdfjs-dist', '6.5.438'], ['jspdf', '2.5.1'], ['pdf-lib', '1.17.1'], ['jszip', '3.10.1'],
   ['tesseract.js', '5.1.1'], ['tesseract.js-core', '5.1.1'], ['@tesseract.js-data/nld', '1.0.0'], ['firebase', '10.12.2']];
 // elk pakket in een eigen map (.mitlibs/<naam>), zodat een volgende installatie de vorige niet opruimt
 const BASE = process.env.MIT_LIBDIR || '.mitlibs';
@@ -44,8 +44,9 @@ try {
 
 
 // losse onderdelen
-copy(`${P('pdfjs-dist')}/build/pdf.min.js`, `${LIB}/pdf.min.js`);
-copy(`${P('pdfjs-dist')}/build/pdf.worker.min.js`, `${LIB}/pdf.worker.min.js`);
+// v253: pdf.js 6.5, legacy-build (werkt ook op oudere telefoons); module-bestanden als .js opgeslagen (altijd het goede MIME-type)
+copy(`${P('pdfjs-dist')}/legacy/build/pdf.min.mjs`, `${LIB}/pdfjs/pdf.min.js`);
+copy(`${P('pdfjs-dist')}/legacy/build/pdf.worker.min.mjs`, `${LIB}/pdfjs/pdf.worker.min.js`);
 copy(`${P('jspdf')}/dist/jspdf.umd.min.js`, `${LIB}/jspdf.umd.min.js`);
 copy(`${P('pdf-lib')}/dist/pdf-lib.min.js`, `${LIB}/pdf-lib.min.js`);
 copy(`${P('jszip')}/dist/jszip.min.js`, `${LIB}/jszip.min.js`);

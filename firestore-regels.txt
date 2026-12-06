@@ -219,6 +219,19 @@ service cloud.firestore {
       allow read, delete: if isBeheerder();
     }
     // v211: aandachtspunten die kantoor als afgehandeld heeft gemarkeerd
+    // v250: meekijken door de beheerder (ondersteuning op afstand). Beheer vraagt, de monteur moet toestaan; daarna zet zijn app
+    // alleen-lezen een samenvatting van de open bon hier neer. De monteur kan altijd stoppen.
+    match /meekijk/{uid} {
+      allow read: if isBeheerder() || (request.auth != null && resource.data.voor == request.auth.uid && !geblokkeerd());
+      allow create, update: if isBeheerder() && request.resource.data.voor == uid
+        && request.resource.data.door is string && request.resource.data.door.lower() == em()
+        && request.resource.data.status in ['vraag', 'gestopt'];
+      allow update: if request.auth != null && request.auth.uid == uid && resource.data.voor == uid && !geblokkeerd()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'ok', 'bon', 'tw'])
+        && request.resource.data.status in ['toegestaan', 'geweigerd', 'gestopt']
+        && (!('bon' in request.resource.data) || request.resource.data.bon is map);
+      allow delete: if isBeheerder();
+    }
     // v249: wie zit er nu in de werkbon-app? Elke gebruiker schrijft alleen zijn eigen regel; alleen de beheerder leest ze
     match /apponline/{uid} {
       allow read: if isBeheerder();

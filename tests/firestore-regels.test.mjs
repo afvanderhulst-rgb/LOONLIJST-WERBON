@@ -248,3 +248,18 @@ test('werkbon-app online (v249): alleen eigen regel, alleen beheerder leest', as
   await assertFails(getDoc(doc(db(JAN), 'apponline/' + JAN.uid)));
   await assertSucceeds(getDocs(collection(db(ADMIN), 'apponline')));
 });
+test('meekijken (v250): beheer vraagt, alleen de monteur zelf antwoordt en deelt', async () => {
+  const v = {voor: JAN.uid, door: ADMIN.email, t: 1, status: 'vraag'};
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'meekijk/' + JAN.uid), v));
+  await assertFails(setDoc(doc(db(KANTOOR), 'meekijk/' + PIET.uid), Object.assign({}, v, {voor: PIET.uid, door: KANTOOR.email})));
+  await assertFails(setDoc(doc(db(ADMIN), 'meekijk/' + JAN.uid), Object.assign({}, v, {voor: PIET.uid})));
+  await assertSucceeds(getDocs(query(collection(db(JAN), 'meekijk'), where('voor', '==', JAN.uid))));
+  await assertFails(getDoc(doc(db(PIET), 'meekijk/' + JAN.uid)));
+  await assertSucceeds(updateDoc(doc(db(JAN), 'meekijk/' + JAN.uid), {status: 'toegestaan', ok: 2}));
+  await assertSucceeds(updateDoc(doc(db(JAN), 'meekijk/' + JAN.uid), {bon: {wb: '29145'}, tw: 3}));
+  await assertFails(updateDoc(doc(db(JAN), 'meekijk/' + JAN.uid), {door: JAN.email}));
+  await assertFails(updateDoc(doc(db(JAN), 'meekijk/' + JAN.uid), {status: 'vraag'}));
+  await assertFails(updateDoc(doc(db(PIET), 'meekijk/' + JAN.uid), {status: 'gestopt'}));
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'meekijk/' + JAN.uid), {voor: JAN.uid, door: ADMIN.email, status: 'gestopt', t: 4}, {merge: true}));
+  await assertSucceeds(getDoc(doc(db(ADMIN), 'meekijk/' + JAN.uid)));
+});

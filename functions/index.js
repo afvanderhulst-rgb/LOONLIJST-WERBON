@@ -396,10 +396,21 @@ exports.mailKantoor = onRequest({
     if (!pdf || !/^[A-Za-z0-9+/]+={0,2}$/.test(pdf)) return mislukt(400, 'De PDF ontbreekt.');
     if (!isPdf(pdf)) return mislukt(400, 'Dit is geen PDF.');
     bijlagen.push({name: naamPdf(b.name, 'werkbon.pdf'), content: pdf});
+    // v248: Word- en Excel-bestanden van de monteur als losse bijlage (niet in de PDF); inhoud moet bij de extensie passen
+    const ex = soort === 'werkbon' && Array.isArray(b.extra) ? b.extra : [];
+    if (ex.length > 5) return mislukt(400, 'Te veel Word/Excel-bijlagen (maximaal 5).');
+    const KANTOOR_EXT = {doc: 'd0cf11e0', xls: 'd0cf11e0', docx: '504b0304', xlsx: '504b0304'};
+    for (const x of ex) {
+      const nm = tekst(x && x.name, 120).replace(/[\\/:*?"<>|]+/g, '-').trim(), ext = ((nm.toLowerCase().match(/\.([a-z]+)$/) || [])[1]) || '';
+      const c = x && typeof x.data === 'string' ? x.data : '';
+      if (!KANTOOR_EXT[ext] || !c || !/^[A-Za-z0-9+/]+={0,2}$/.test(c)) return mislukt(400, 'Bijlage ' + (nm || '?') + ': alleen Word- en Excel-bestanden (.doc, .docx, .xls, .xlsx) gaan los mee.');
+      if (!Buffer.from(c.slice(0, 8), 'base64').toString('hex').startsWith(KANTOOR_EXT[ext])) return mislukt(400, 'Bijlage ' + nm + ': de inhoud past niet bij .' + ext + '.');
+      bijlagen.push({name: nm, content: c});
+    }
   }
   const grootte = bijlagen.reduce((s, x) => s + Math.floor(x.content.length * 3 / 4), 0);
-  const maxB = soort === 'weeklijst' ? MAX_WL : MAX_PDF;
-  if (grootte > maxB) return mislukt(413, (soort === 'weeklijst' ? "De PDF's zijn" : 'De PDF is') + ' te groot (' + (grootte / 1048576).toFixed(1).replace('.', ',') + ' MB, maximaal ' + Math.round(maxB / 1048576) + ' MB).');
+  const maxB = soort === 'weeklijst' || bijlagen.length > 1 ? MAX_WL : MAX_PDF; // v248: met Word/Excel erbij samen max. 13 MB
+  if (grootte > maxB) return mislukt(413, (soort === 'weeklijst' ? "De PDF's zijn" : bijlagen.length > 1 ? 'De PDF en bijlagen zijn samen' : 'De PDF is') + ' te groot (' + (grootte / 1048576).toFixed(1).replace('.', ',') + ' MB, maximaal ' + Math.round(maxB / 1048576) + ' MB).');
   const bestand = bijlagen.map((x) => x.name).join(', ');
   // status van de werkbon (Werk gereed / Reparatiemelding): bovenaan de mail, in kleur
   const STATUS = {gereed: ['GEREED !', '#1e7d34', '#e3f5e8'], niet: ['NIET GEREED !', '#c62828', '#fdeaea'], repm: ['REPARATIE MELDING !', '#c25e00', '#fff1e0']};

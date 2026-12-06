@@ -1,3 +1,13 @@
+v248 (06-12-2026) – Word en Excel als bijlage bij een werkbon (app + server)
+- Werk > Aanvullend rapport > Bestand(en) toevoegen: naast foto's en PDF's nu ook Word (.doc, .docx) en Excel (.xls, .xlsx),
+  max. 10 MB per bestand. De app controleert of het echt een Word/Excel-bestand is (inhoud, niet alleen de naam).
+- Die bestanden gaan niet in de PDF van de bon, maar als losse bijlage mee in de mail naar kantoor (naast de werkbon-PDF).
+  Bij de bijlage staat "Gaat als losse bijlage mee in de mail naar kantoor (niet in de PDF)"; geen "Ook naar klant".
+- Ook bij "Via mijn mail-app" worden ze meegedeeld (als het toestel dat kan). Naar de klant gaan ze niet mee.
+- Server (mailKantoor): accepteert bij een werkbon max. 5 Word/Excel-bestanden (extra), controleert extensie en inhoud;
+  PDF en bijlagen samen max. 13 MB. Andere soorten worden geweigerd met een duidelijke melding.
+- Kantoor-app: de bewaarde PDF (planning/zoeken) blijft alleen de werkbon-PDF; de Word/Excel-bestanden staan in de mail.
+
 SERVER: VANGNET BIJ AGENDA PER MAIL (server, 06-12-2026)
 - agenda@mit-werkbon.com: mislukt het opslaan in de planning door een tijdelijke storing (database even onbereikbaar, time-out),
   dan probeert de server het zelf opnieuw na 20 en nog eens na 40 seconden. Mislukt het dan nog voor één monteur, dan gaan de

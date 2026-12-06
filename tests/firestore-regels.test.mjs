@@ -237,3 +237,14 @@ test('kantoor-app online (v249): alleen eigen regel, alleen beheerder leest', as
   await assertSucceeds(getDocs(collection(db(ADMIN), 'kantooronline')));
   await assertSucceeds(setDoc(doc(db(ADMIN), 'kantooronline/' + ADMIN.uid), Object.assign({}, o, {email: ADMIN.email})));
 });
+test('werkbon-app online (v249): alleen eigen regel, alleen beheerder leest', async () => {
+  const o = {email: JAN.email, t: 1, sinds: 1, dev: 'Android-telefoon · Chrome (app)', wat: 'Werkbonnen', v: '249', weg: false};
+  await assertSucceeds(setDoc(doc(db(JAN), 'apponline/' + JAN.uid), o));
+  await assertFails(setDoc(doc(db(JAN), 'apponline/' + PIET.uid), o));
+  await assertFails(setDoc(doc(db(JAN), 'apponline/' + JAN.uid), Object.assign({}, o, {email: PIET.email})));
+  await assertFails(setDoc(doc(db(JAN), 'apponline/' + JAN.uid), Object.assign({}, o, {extra: 1})));
+  await assertFails(setDoc(doc(db(VREEMD), 'apponline/' + VREEMD.uid), Object.assign({}, o, {email: VREEMD.email})));
+  await assertFails(setDoc(doc(db(GEBLOKT), 'apponline/' + GEBLOKT.uid), Object.assign({}, o, {email: GEBLOKT.email})));
+  await assertFails(getDoc(doc(db(JAN), 'apponline/' + JAN.uid)));
+  await assertSucceeds(getDocs(collection(db(ADMIN), 'apponline')));
+});

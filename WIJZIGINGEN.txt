@@ -1,3 +1,11 @@
+v249 (06-12-2026) – Beheer ziet wie er in de werkbon-app zit (app + beheer + regels)
+- Beheer > Gebruikers: naast "Online in de kantoor-app" nu ook de kaart "Online in de werkbon-app" (live): wie de app nu open heeft,
+  groen = in beeld met het scherm waar hij is (Startscherm, Werkbonnen, Weeklijst, Mijn planning), oranje = op de achtergrond,
+  sinds hoe laat, apparaat en appversie. Onder "Eerder (laatste 7 dagen)" wie er eerder was.
+- De app geeft elke 2 minuten (alleen als hij in beeld is) en bij wegklikken een teken van leven (apponline/{uid});
+  online = minder dan 5 minuten geleden. Werkt zodra de monteur app v249 heeft.
+- Firestore-regels: nieuwe collectie apponline/{uid}: alleen je eigen regel schrijven, alleen de beheerder leest (met test).
+
 KANTOOR-APP: INFO IN DE INSTELLINGEN (kantoor, 06-12-2026)
 - Instellingen kantoor (tandwiel) > balk "Info": de adressen van de werkbon-app (https://mit-werkbon.web.app) en de kantoor-app
   (https://mit-kantoor.web.app), elk met een knop Kopiëren, en "Kopieer tekst voor een mail" (korte uitleg met beide links en

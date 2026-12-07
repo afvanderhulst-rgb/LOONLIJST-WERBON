@@ -1109,6 +1109,38 @@ exports.inboxSetup = onRequest({cors: true, invoker: 'public', timeoutSeconds: 6
   return fout(400, 'Alleen de koppeling met Cloudflare wordt nog ondersteund.');
 });
 
+// ---- v255: herstellink voor een gebruiker die zijn wachtwoord vergeten is (knop in beheer, alleen beheerder) ----
+// Komt de mail "wachtwoord vergeten" niet aan, dan maakt de beheerder hier een herstellink en stuurt die zelf (bijv. WhatsApp).
+// De gebruiker kiest daarmee zelf een nieuw wachtwoord; de beheerder ziet nooit een wachtwoord. De link is 1 uur geldig.
+exports.herstelLink = onRequest({cors: true, invoker: 'public', timeoutSeconds: 30}, async (req, res) => {
+  const fout = (c, m) => res.status(c).json({ok: false, fout: m});
+  if (req.method !== 'POST') return fout(405, 'Alleen POST.');
+  const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
+  let tok; try { tok = await getAuth().verifyIdToken(m ? m[1] : '', true); } catch (e) { return fout(401, 'Niet ingelogd.'); }
+  if (!tok.email_verified || !BEHEERDERS.includes(String(tok.email || '').toLowerCase())) return fout(403, 'Alleen de beheerder.');
+  const uid = String((req.body && req.body.uid) || '');
+  if (!uid || uid.length > 128 || uid.startsWith('pre_')) return fout(400, 'Onbekende gebruiker (nog geen account?).');
+  let u; try { u = await getAuth().getUser(uid); } catch (e) { return fout(404, 'Dit account bestaat niet (meer).'); }
+  const em = String(u.email || '').toLowerCase();
+  if (!em) return fout(400, 'Dit account heeft geen e-mailadres.');
+  if (BEHEERDERS.includes(em)) return fout(403, 'Niet voor een beheerder-account (gebruik daar "Wachtwoord vergeten").');
+  if (u.disabled) return fout(400, 'Dit account is uitgeschakeld in Firebase.');
+  const gb = await db.doc('geblokkeerd/' + em).get().catch(() => null);
+  if (gb && gb.exists && gb.get('volledig') === true) return fout(400, 'Deze gebruiker is geblokkeerd of uit dienst.');
+  // niet te vaak: max. 5 per gebruiker per uur
+  const tel = db.doc('systeem/herstel_' + uid), nu = Date.now();
+  const t0 = await tel.get().catch(() => null), lijst = ((t0 && t0.exists && t0.get('t')) || []).filter((x) => nu - x < 3600e3);
+  if (lijst.length >= 5) return fout(429, 'Al 5 herstellinks in het afgelopen uur voor deze gebruiker. Probeer het later.');
+  let link;
+  try { link = await getAuth().generatePasswordResetLink(u.email); } catch (e) { logger.warn('herstelLink', {uid, e: String(e && e.message || e)}); return fout(500, 'Link maken mislukt: ' + String(e && e.message || e).slice(0, 160)); }
+  try { const L = new URL(link); L.searchParams.set('lang', 'nl'); link = L.toString(); } catch (e) {}
+  await tel.set({t: lijst.concat([nu])}).catch(() => {});
+  await db.collection('beheerlog').doc(nu + '_' + crypto.randomBytes(2).toString('hex')).set({t: nu, door: String(tok.email || '').toLowerCase(),
+    actie: 'herstellink wachtwoord gemaakt', wat: tekst(em + (u.displayName ? ' (' + u.displayName + ')' : '') + ' · 1 uur geldig', 500)});
+  logger.info('herstelLink', {uid, door: tok.email});
+  return res.json({ok: true, link, email: u.email, geldig: '1 uur'});
+});
+
 // ---- v236: monteur vooraf aangemeld door de beheerder (monteurs/pre_<adres>, vooraf: true) ----
 // Kantoor kan voor hem al agenda's inlezen en bonnen klaarzetten (voor = pre_...). Zodra hij een account heeft met dat adres
 // EN zijn e-mailadres heeft bevestigd, zet de server alles over naar zijn account en haalt de plaatshouder weg.

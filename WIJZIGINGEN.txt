@@ -1,3 +1,14 @@
+v254 (07-12-2026) – Naam en eigen handtekening gelijk op al je apparaten (app)
+- Melding: de handtekening van een gebruiker (tandwieltje > Mijn gegevens) werd niet gesynchroniseerd tussen 2 apparaten.
+  Oorzaak: het profiel (naam + handtekening) stond alleen op het apparaat zelf; synchroniseren deed alleen bonnen en weeklijsten.
+- Nu: het profiel staat ook in het account (users/{uid}/instel/prof) en wordt gelijk getrokken bij openen, elke 5 minuten, bij
+  terugkomen in de app en meteen na een wijziging. Per onderdeel (naam / handtekening) wint de nieuwste wijziging; een onderdeel
+  dat op een apparaat nooit is ingevuld telt niet mee (een nieuw apparaat wist dus niets). Opnieuw tekenen en weghalen gaan ook mee.
+  Melding in de app: "Je naam/handtekening is bijgewerkt vanaf je andere apparaat."
+- De overgenomen handtekening komt ook op de weeklijst en op elke nieuwe bon. Handtekeningen óp de bonnen gingen al mee.
+- Geldt voor iedereen die is ingelogd (hetzelfde account), los van de instelling "Synchroniseren tussen apparaten".
+  Werkt zodra beide apparaten v254 hebben. Geen nieuwe Firestore-regels nodig.
+
 KANTOOR-APP EN BEHEER: SCRIPTS ALTIJD VERS NA EEN UPDATE (hosting, 07-12-2026)
 - De losse scriptbestanden (libs.js, fb.js, agenda-parse.js, rooster.js en de manifests) kregen van Firebase standaard
   "max-age=3600": de browser mocht ze na een update nog tot een uur uit zijn geheugen gebruiken. De kantoor-app kon dan een

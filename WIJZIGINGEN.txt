@@ -1,3 +1,13 @@
+BEHEER: HERSTELLINK VOOR WACHTWOORD VERGETEN (beheer + server, 07-12-2026)
+- Beheer > Gebruikers > gebruiker openklappen > "Wachtwoord vergeten" > knop "Herstellink maken". Voor als de mail
+  "Wachtwoord vergeten" niet aankomt. De server (functie herstelLink) maakt een geldige herstellink; in beheer staat meteen een
+  bericht ("Hoi <naam>, met deze link kies je een nieuw wachtwoord ...") met Kopiëren, WhatsApp en Sms.
+- De monteur opent de link, kiest zelf een nieuw wachtwoord (Nederlandse pagina van Firebase) en logt daarna in de app in.
+  De beheerder ziet nooit een wachtwoord. De link is 1 uur geldig en werkt één keer.
+- Veiligheid: alleen de beheerder (bevestigd adres), niet voor een beheerder-account, niet voor geblokkeerde/uit dienst gemelde
+  gebruikers, max. 5 links per gebruiker per uur. Elke link staat in het logboek beheer ("herstellink wachtwoord gemaakt").
+  Niet in de kantoor-app. Geen nieuwe app-versie of Firestore-regels nodig.
+
 v254 (07-12-2026) – Naam en eigen handtekening gelijk op al je apparaten (app)
 - Melding: de handtekening van een gebruiker (tandwieltje > Mijn gegevens) werd niet gesynchroniseerd tussen 2 apparaten.
   Oorzaak: het profiel (naam + handtekening) stond alleen op het apparaat zelf; synchroniseren deed alleen bonnen en weeklijsten.

@@ -115,6 +115,15 @@
           ]
         },
         {
+          "source": "/*.@(js|webmanifest)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
           "source": "/lib/**",
           "headers": [
             {
@@ -199,6 +208,15 @@
             {
               "key": "Content-Type",
               "value": "application/manifest+json"
+            }
+          ]
+        },
+        {
+          "source": "/*.@(js|webmanifest)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
             }
           ]
         },

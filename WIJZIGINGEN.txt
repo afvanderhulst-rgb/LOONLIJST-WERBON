@@ -1,3 +1,13 @@
+KANTOOR-APP EN BEHEER: SCRIPTS ALTIJD VERS NA EEN UPDATE (hosting, 07-12-2026)
+- De losse scriptbestanden (libs.js, fb.js, agenda-parse.js, rooster.js en de manifests) kregen van Firebase standaard
+  "max-age=3600": de browser mocht ze na een update nog tot een uur uit zijn geheugen gebruiken. De kantoor-app kon dan een
+  nieuwe pagina met een oud script draaien (bijv. na de update van de PDF-lezer: fout bij agenda inlezen/klaarzetten tot het
+  oude script verliep). De werkbon-app had hier geen last van (die regelt het via zijn service worker).
+- Nu (firebase.json, beide sites): /*.js en /*.webmanifest krijgen "no-cache": de browser vraagt altijd even of er een nieuwe
+  versie is (onveranderd = geen nieuwe download). lib/ blijft een jaar bewaard; daarom krijgt een nieuwe versie van een onderdeel
+  altijd een nieuwe mapnaam (vaste regel, staat ook in build.mjs).
+- Geen nieuwe app-versie nodig.
+
 BEHEER: MEEKIJKEN – SCROLLEN WERKT (beheer, 06-12-2026)
 - Het meekijk-venster sprong elke seconde terug naar boven, waardoor je niet naar beneden kon scrollen. Oorzaak: het hele venster
   werd elke seconde opnieuw opgebouwd (voor de tekst "bijgewerkt … s geleden"). Nu wordt alleen bijgewerkt wat veranderd is;

@@ -21,6 +21,8 @@ if (!process.env.MIT_SKIP_INSTALL) {
 // map van een pakket na installatie
 const P = n => path.join(dirOf(n), 'node_modules', n);
 
+// LET OP: alles onder lib/ wordt door de browser een jaar bewaard (firebase.json: immutable). Een nieuwe versie van een
+// onderdeel krijgt daarom altijd een NIEUWE map- of bestandsnaam (zoals lib/pdfjs/ bij pdf.js 6.5), anders blijft de oude hangen.
 const OUT = 'dist', LIB = path.join(OUT, 'lib');
 const APP = ['index.html', 'beheer.html', 'sw.js', 'manifest.webmanifest', 'fb.js', 'rooster.js', 'libs.js',
   'firebase-config.js', 'handleiding.pdf', 'lmra.png', 'icon-192.png', 'sc-nieuw.png', 'sc-plan.png', 'sc-week.png', 'icon-512.png', 'icon-maskable-512.png', 'kantoor.webmanifest', 'agenda-parse.js', 'sw-kantoor.js', 'kantoor-192.png', 'kantoor-512.png', 'kantoor-maskable-512.png'];

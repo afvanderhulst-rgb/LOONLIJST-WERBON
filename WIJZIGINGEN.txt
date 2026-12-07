@@ -1,3 +1,19 @@
+BEHEER OVERZICHTELIJKER (beheer, 07-12-2026)
+- Gebruikers: één overzicht in plaats van grote kaarten. Per regel: naam en e-mail (met labels beheerder/kantoor/extern/
+  geblokkeerd/fouten), "Nu / laatst actief" (groen stipje + scherm als hij nu in de app zit, oranje = achtergrond), laatste
+  back-up (rood als ouder dan 3 dagen), appversie en toestel, knop "Details".
+- Filters: Alle · Nu in de app · Kantoor · Problemen (geen recente back-up, oude app, fouten) · Geblokkeerd, met aantallen.
+  Kantoor-collega's zonder werkbon-app staan er ook in ("alleen kantoor-app").
+- Eén gele balk "Aandacht" bovenaan (back-ups, oude appversies, fouten) met "Toon" (= filter Problemen) en "Fouten".
+- Details per gebruiker met tabjes: Overzicht (nu, laatst actief, back-up, app/toestel, fouten, account sinds, synchronisatie),
+  Ondersteuning (Meekijken, Herstellink), Gegevens (archief en dagelijkse back-ups), Toegang (klantenbestand intrekken,
+  blokkeren). Blokkeren e.d. staan niet meer los in de lijst; blokkeren vraagt nog steeds "Zeker weten?".
+- De losse kaarten "Online in de werkbon-app/kantoor-app" staan ingeklapt onder "Online-overzicht en wie er eerder was".
+- Instellingen: elke balk toont de huidige stand (bijv. Planning: Aan, Synchroniseren: Uit, na 5 uur, 3 collega's) en een
+  pictogram; zoekvak bovenaan. Systeem: aantallen op de balken (App Check x van y klaar, fouten, mislukte mails, beveiliging).
+- Telefoon: de tabbladen passen op het scherm (geen weggevallen Systeem/Info meer); lijst in twee regels per gebruiker.
+- Geen nieuwe app-versie nodig. De kantoor-app is niet veranderd.
+
 BEHEER: HERSTELLINK LANGER GELDIG (1 UUR / 24 UUR / 3 DAGEN) (beheer + server + hosting, 07-12-2026)
 - Een herstellink van Firebase is altijd maar 1 uur geldig. Daarom maakt "Herstellink maken" nu een eigen link
   (https://mit-werkbon.web.app/herstel.html?t=...) die 1 uur, 24 uur (standaard) of 3 dagen geldig is (keuzelijst naast de knop).

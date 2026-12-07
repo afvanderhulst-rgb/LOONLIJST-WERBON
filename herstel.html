@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Nieuw wachtwoord · MIT Werkbon</title>
+<link rel="icon" href="icon-192.png">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#eef0f7;color:#14172e;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.k{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(20,23,46,.12);padding:26px 22px;max-width:420px;width:calc(100% - 32px);text-align:center}
+.k img{width:64px;height:64px;border-radius:14px}
+h1{font-size:20px;color:#1a147f;margin:12px 0 8px}
+p{font-size:16px;line-height:1.45;margin:8px 0;color:#3c4058}
+.f{color:#b42318}
+.sp{width:28px;height:28px;border:3px solid #d6d8ea;border-top-color:#1a147f;border-radius:50%;margin:14px auto;animation:d 1s linear infinite}
+@keyframes d{to{transform:rotate(360deg)}}
+a.b{display:inline-block;margin-top:12px;background:#1a147f;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px}
+</style>
+</head>
+<body>
+<div class="k">
+  <img src="icon-192.png" alt="">
+  <h1>Nieuw wachtwoord kiezen</h1>
+  <div id="m"><div class="sp"></div><p>Even geduld, je wordt doorgestuurd…</p></div>
+</div>
+<script src="firebase-config.js"></script>
+<script>
+/* v256: eigen herstellink van de beheerder (herstel.html?t=...). De server controleert of hij nog geldig is en geeft een verse
+   link van Firebase terug; daar kies je het nieuwe wachtwoord. De sleutel gaat meteen uit de adresbalk. */
+(function(){
+  var m=document.getElementById('m');
+  function zeg(h){m.innerHTML=h}
+  var t=new URLSearchParams(location.search).get('t')||'';
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(!t){zeg('<p class="f">Deze link is niet compleet. Vraag de beheerder om een nieuwe link.</p>');return}
+  var C=window.MIT_FIREBASE||{},pid=C.projectId||'backup-loonlijst-werkbon-mit';
+  fetch('https://europe-west1-'+pid+'.cloudfunctions.net/herstelOpen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t})})
+    .then(function(r){return r.json().catch(function(){return {ok:false,fout:'Onverwacht antwoord van de server ('+r.status+').'}})})
+    .then(function(j){
+      if(j&&j.ok&&/^https:\/\//.test(j.link||'')){zeg('<div class="sp"></div><p>Je gaat nu naar de pagina om een nieuw wachtwoord te kiezen voor <b>'+String(j.email||'').replace(/[<>&]/g,'')+'</b>.</p><p>Daarna log je in de app in met je nieuwe wachtwoord.</p><a class="b" href="'+j.link.replace(/"/g,'&quot;')+'">Verder</a>');setTimeout(function(){location.replace(j.link)},1200)}
+      else zeg('<p class="f">'+String((j&&j.fout)||'Dit lukte niet.').replace(/[<>&]/g,'')+'</p><a class="b" href="./">Naar de app</a>');
+    })
+    .catch(function(){zeg('<p class="f">Geen verbinding. Controleer je internet en open de link nog een keer.</p>')});
+})();
+</script>
+</body>
+</html>

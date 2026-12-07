@@ -1,3 +1,15 @@
+BEHEER: HERSTELLINK LANGER GELDIG (1 UUR / 24 UUR / 3 DAGEN) (beheer + server + hosting, 07-12-2026)
+- Een herstellink van Firebase is altijd maar 1 uur geldig. Daarom maakt "Herstellink maken" nu een eigen link
+  (https://mit-werkbon.web.app/herstel.html?t=...) die 1 uur, 24 uur (standaard) of 3 dagen geldig is (keuzelijst naast de knop).
+- Opent de monteur de link, dan controleert de server (functie herstelOpen) of hij nog geldig is en stuurt hem door naar een
+  verse link van Firebase om zijn wachtwoord te kiezen. Daarna inloggen in de app.
+- Veiligheid: onraadbare sleutel; in Firestore staat alleen de hash (collectie herstel, alleen de server kan erbij, met test).
+  Werkt één keer (na de eerste keer openen nog 1 uur, bijv. als hij per ongeluk wegklikte). Een nieuwe link voor dezelfde
+  monteur maakt de vorige ongeldig; "Link intrekken" in beheer ook. De sleutel gaat meteen uit de adresbalk en wordt niet als
+  referrer doorgegeven. Geblokkeerd of uit dienst gemeld na het maken: de link werkt niet meer.
+- Logboek beheer: gemaakt (met duur), geopend, ingetrokken. Nieuw bestand herstel.html (in build.mjs; firebase.json no-store).
+- Geen nieuwe app-versie nodig.
+
 BEHEER: HERSTELLINK VOOR WACHTWOORD VERGETEN (beheer + server, 07-12-2026)
 - Beheer > Gebruikers > gebruiker openklappen > "Wachtwoord vergeten" > knop "Herstellink maken". Voor als de mail
   "Wachtwoord vergeten" niet aankomt. De server (functie herstelLink) maakt een geldige herstellink; in beheer staat meteen een

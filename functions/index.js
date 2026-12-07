@@ -1111,34 +1111,94 @@ exports.inboxSetup = onRequest({cors: true, invoker: 'public', timeoutSeconds: 6
 
 // ---- v255: herstellink voor een gebruiker die zijn wachtwoord vergeten is (knop in beheer, alleen beheerder) ----
 // Komt de mail "wachtwoord vergeten" niet aan, dan maakt de beheerder hier een herstellink en stuurt die zelf (bijv. WhatsApp).
-// De gebruiker kiest daarmee zelf een nieuw wachtwoord; de beheerder ziet nooit een wachtwoord. De link is 1 uur geldig.
+// De gebruiker kiest daarmee zelf een nieuw wachtwoord; de beheerder ziet nooit een wachtwoord.
+// v256: een link van Firebase is altijd maar 1 uur geldig. Daarom een eigen link (herstel.html?t=<sleutel>) die 1 uur, 24 uur of
+// 3 dagen geldig is. Pas bij het openen vraagt herstelOpen een verse link bij Firebase aan. In Firestore staat alleen de hash van de
+// sleutel (collectie herstel, alleen de server kan erbij). Een nieuwe link maakt de vorige van die gebruiker ongeldig.
+const HERSTEL_DUUR = {'1u': 3600e3, '24u': 24 * 3600e3, '3d': 3 * 24 * 3600e3};
+const herstelHash = (t) => crypto.createHash('sha256').update(String(t || '')).digest('hex');
+const herstelSite = () => 'https://mit-werkbon.web.app/herstel.html';
+async function fbHerstelLink(email) {
+  let link = await getAuth().generatePasswordResetLink(email);
+  try { const L = new URL(link); L.searchParams.set('lang', 'nl'); link = L.toString(); } catch (e) { /* zoals hij is */ }
+  return link;
+}
+async function herstelMag(uid) {
+  let u; try { u = await getAuth().getUser(uid); } catch (e) { return {fout: [404, 'Dit account bestaat niet (meer).']}; }
+  const em = String(u.email || '').toLowerCase();
+  if (!em) return {fout: [400, 'Dit account heeft geen e-mailadres.']};
+  if (BEHEERDERS.includes(em)) return {fout: [403, 'Niet voor een beheerder-account (gebruik daar "Wachtwoord vergeten").']};
+  if (u.disabled) return {fout: [400, 'Dit account is uitgeschakeld in Firebase.']};
+  const gb = await db.doc('geblokkeerd/' + em).get().catch(() => null);
+  if (gb && gb.exists && gb.get('volledig') === true) return {fout: [400, 'Deze gebruiker is geblokkeerd of uit dienst.']};
+  return {u, em};
+}
+const blog = (door, actie, wat) => db.collection('beheerlog').doc(Date.now() + '_' + crypto.randomBytes(2).toString('hex')).set({t: Date.now(), door, actie, wat: tekst(wat, 500)}).catch(() => {});
 exports.herstelLink = onRequest({cors: true, invoker: 'public', timeoutSeconds: 30}, async (req, res) => {
   const fout = (c, m) => res.status(c).json({ok: false, fout: m});
   if (req.method !== 'POST') return fout(405, 'Alleen POST.');
   const m = /^Bearer (.+)$/.exec(req.get('Authorization') || '');
   let tok; try { tok = await getAuth().verifyIdToken(m ? m[1] : '', true); } catch (e) { return fout(401, 'Niet ingelogd.'); }
   if (!tok.email_verified || !BEHEERDERS.includes(String(tok.email || '').toLowerCase())) return fout(403, 'Alleen de beheerder.');
-  const uid = String((req.body && req.body.uid) || '');
+  const door = String(tok.email || '').toLowerCase(), b = req.body || {};
+  // link intrekken
+  if (b.mode === 'intrek') {
+    const id = String(b.id || '');
+    if (!/^[0-9a-f]{64}$/.test(id)) return fout(400, 'Onbekende link.');
+    const ref = db.doc('herstel/' + id), d = await ref.get();
+    if (!d.exists) return fout(404, 'Onbekende link.');
+    await ref.set({ingetrokken: Date.now(), intrekDoor: door}, {merge: true});
+    await blog(door, 'herstellink ingetrokken', d.get('email') || '');
+    return res.json({ok: true});
+  }
+  const uid = String(b.uid || '');
   if (!uid || uid.length > 128 || uid.startsWith('pre_')) return fout(400, 'Onbekende gebruiker (nog geen account?).');
-  let u; try { u = await getAuth().getUser(uid); } catch (e) { return fout(404, 'Dit account bestaat niet (meer).'); }
-  const em = String(u.email || '').toLowerCase();
-  if (!em) return fout(400, 'Dit account heeft geen e-mailadres.');
-  if (BEHEERDERS.includes(em)) return fout(403, 'Niet voor een beheerder-account (gebruik daar "Wachtwoord vergeten").');
-  if (u.disabled) return fout(400, 'Dit account is uitgeschakeld in Firebase.');
-  const gb = await db.doc('geblokkeerd/' + em).get().catch(() => null);
-  if (gb && gb.exists && gb.get('volledig') === true) return fout(400, 'Deze gebruiker is geblokkeerd of uit dienst.');
+  const duur = HERSTEL_DUUR[b.duur] ? b.duur : '24u';
+  const g = await herstelMag(uid);
+  if (g.fout) return fout(g.fout[0], g.fout[1]);
   // niet te vaak: max. 5 per gebruiker per uur
   const tel = db.doc('systeem/herstel_' + uid), nu = Date.now();
   const t0 = await tel.get().catch(() => null), lijst = ((t0 && t0.exists && t0.get('t')) || []).filter((x) => nu - x < 3600e3);
   if (lijst.length >= 5) return fout(429, 'Al 5 herstellinks in het afgelopen uur voor deze gebruiker. Probeer het later.');
-  let link;
-  try { link = await getAuth().generatePasswordResetLink(u.email); } catch (e) { logger.warn('herstelLink', {uid, e: String(e && e.message || e)}); return fout(500, 'Link maken mislukt: ' + String(e && e.message || e).slice(0, 160)); }
-  try { const L = new URL(link); L.searchParams.set('lang', 'nl'); link = L.toString(); } catch (e) {}
+  // vorige, nog geldige links van deze gebruiker ongeldig maken
+  try {
+    const oud = await db.collection('herstel').where('uid', '==', uid).get();
+    for (const d of oud.docs) if (!d.get('ingetrokken') && (d.get('tot') || 0) > nu) await d.ref.set({ingetrokken: nu, intrekDoor: 'nieuwe link'}, {merge: true});
+  } catch (e) { logger.warn('herstel oud', e && e.message); }
+  const sleutel = crypto.randomBytes(32).toString('base64url'), id = herstelHash(sleutel), tot = nu + HERSTEL_DUUR[duur];
+  await db.doc('herstel/' + id).set({uid, email: g.em, naam: tekst(g.u.displayName || '', 80), door, t: nu, tot, duur});
   await tel.set({t: lijst.concat([nu])}).catch(() => {});
-  await db.collection('beheerlog').doc(nu + '_' + crypto.randomBytes(2).toString('hex')).set({t: nu, door: String(tok.email || '').toLowerCase(),
-    actie: 'herstellink wachtwoord gemaakt', wat: tekst(em + (u.displayName ? ' (' + u.displayName + ')' : '') + ' · 1 uur geldig', 500)});
-  logger.info('herstelLink', {uid, door: tok.email});
-  return res.json({ok: true, link, email: u.email, geldig: '1 uur'});
+  await blog(door, 'herstellink wachtwoord gemaakt', g.em + (g.u.displayName ? ' (' + g.u.displayName + ')' : '') + ' · geldig ' + ({'1u': '1 uur', '24u': '24 uur', '3d': '3 dagen'})[duur]);
+  logger.info('herstelLink', {uid, door, duur});
+  return res.json({ok: true, link: herstelSite() + '?t=' + sleutel, id, email: g.u.email, tot});
+});
+// herstel.html (de monteur, niet ingelogd) opent de eigen link: geldig? dan een verse link van Firebase (1 uur) en doorsturen.
+// Binnen 1 uur na de eerste keer openen mag hij de link nog eens openen (bijv. per ongeluk weggeklikt); daarna niet meer.
+exports.herstelOpen = onRequest({cors: true, invoker: 'public', timeoutSeconds: 30}, async (req, res) => {
+  const fout = (c, m) => res.status(c).json({ok: false, fout: m});
+  if (req.method !== 'POST') return fout(405, 'Alleen POST.');
+  const sleutel = String((req.body && req.body.t) || '');
+  if (!/^[A-Za-z0-9_-]{40,60}$/.test(sleutel)) return fout(400, 'Deze link klopt niet. Vraag de beheerder om een nieuwe link.');
+  const ref = db.doc('herstel/' + herstelHash(sleutel)), nu = Date.now();
+  let d;
+  try {
+    d = await db.runTransaction(async (tx) => {
+      const s = await tx.get(ref);
+      if (!s.exists) return {fout: 'Deze link bestaat niet (meer). Vraag de beheerder om een nieuwe link.'};
+      const x = s.data() || {};
+      if (x.ingetrokken) return {fout: 'Deze link is niet meer geldig (ingetrokken of vervangen door een nieuwe). Vraag de beheerder om een nieuwe link.'};
+      if (nu > (x.tot || 0)) return {fout: 'Deze link is verlopen. Vraag de beheerder om een nieuwe link.'};
+      if (x.geopend && nu - x.geopend > 3600e3) return {fout: 'Deze link is al gebruikt. Vraag de beheerder om een nieuwe link.'};
+      tx.set(ref, {geopend: x.geopend || nu, keer: (x.keer || 0) + 1}, {merge: true});
+      return Object.assign({eerste: !x.geopend}, x);
+    });
+  } catch (e) { logger.warn('herstelOpen', e && e.message); return fout(503, 'Even geen verbinding met de server. Probeer het zo nog eens.'); }
+  if (d.fout) return fout(410, d.fout);
+  const g = await herstelMag(d.uid);
+  if (g.fout) return fout(g.fout[0] === 404 ? 410 : 403, g.fout[1]);
+  let link; try { link = await fbHerstelLink(g.u.email); } catch (e) { logger.warn('herstelOpen link', e && e.message); return fout(500, 'De link kon niet worden gemaakt. Probeer het zo nog eens.'); }
+  if (d.eerste) await blog('server', 'herstellink geopend', g.em);
+  return res.json({ok: true, link, email: g.u.email});
 });
 
 // ---- v236: monteur vooraf aangemeld door de beheerder (monteurs/pre_<adres>, vooraf: true) ----

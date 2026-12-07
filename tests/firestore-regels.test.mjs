@@ -276,3 +276,10 @@ test('onbevestigd e-mailadres (v252): niet als monteur bij kantoor, geen klaarge
   await assertSucceeds(setDoc(doc(db(NEP), 'monteurs/uN'), {email: NEP.email, naam: 'Nep Monteur'}));
   await assertSucceeds(getDoc(doc(db(NEP), 'inbox/iN')));
 });
+test('herstellinks (v256): alleen de server kan erbij', async () => {
+  await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'herstel/abc'), {uid: JAN.uid, email: JAN.email, tot: 9e12}); });
+  await assertFails(getDoc(doc(db(ADMIN), 'herstel/abc')));
+  await assertFails(getDoc(doc(db(JAN), 'herstel/abc')));
+  await assertFails(setDoc(doc(db(ADMIN), 'herstel/x'), {uid: JAN.uid}));
+  await assertFails(getDoc(doc(anon(), 'herstel/abc')));
+});

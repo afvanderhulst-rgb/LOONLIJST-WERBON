@@ -1,3 +1,19 @@
+v260 (08-12-2026) – KNOP SUPPORT IN DE APP (app + server + beheer)
+- Startscherm: knop "🛟 Support – Probleem met de app? Meld het bij de beheerder" (onder Tools/Storingsdienst), en ook onder
+  tandwieltje > Info: "Support vragen".
+- Venster: "Wat gaat er mis?" (verplicht, max. 2000 tekens), tot 3 schermafbeeldingen (uit de foto's van de telefoon; de app
+  verkleint ze tot max. 1800 px JPG), en het vinkje "Technische gegevens meesturen" (standaard aan).
+- Technische gegevens: appversie, toestel en browser, geïnstalleerd of niet, scherm, internet, account en of het e-mailadres
+  bevestigd is, waar de monteur in de app is (scherm, open bon: nummer, tabblad, status), aantal bonnen op het toestel, laatste
+  online back-up, synchroniseren (laatste keer, laatste fout), meldingen (toestemming), opslag, de wachtrij met foutmeldingen en
+  de laatste 10 fouten op dit toestel. Geen klantgegevens of inhoud van bonnen. (Nieuw: de app bewaart de laatste 15 fouten ook
+  op het toestel, mit-errhist.)
+- Mail naar arjan@mit-installatietechniek.com, onderwerp "Support aanvraag (<naam monteur>)"; beantwoorden gaat naar de monteur.
+  Via de server (mailKantoor, soort support: adres en onderwerp bepaalt de server, max. 3 afbeeldingen van max. 4 MB, alleen
+  JPG/PNG, max. 10 supportvragen per monteur per dag). Zonder internet: wachtrij ("Supportvraag"), gaat vanzelf later.
+  Niet ingelogd of e-mail niet bevestigd: de mail-app opent met de tekst en gegevens (afbeeldingen zelf toevoegen).
+- Beheer > Systeem > Verzonden mails: staat erbij als "Supportvraag".
+
 v259 (08-12-2026) – DIVERSEN TELT NIET MEER ALS UREN + MELDINGEN ZICHTBAAR IN BEHEER (app + beheer + server + regels)
 - Weeklijst: "diversen" is een vrij tekstvak en telt nergens meer mee als uren: niet in het dagtotaal, niet in de totaalbalk,
   niet in de controle 40 uur (alleen gewone uren; tekst aangepast), niet onder de kolom diversen op de PDF en niet in

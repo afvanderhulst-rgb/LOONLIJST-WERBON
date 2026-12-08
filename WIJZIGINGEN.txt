@@ -1,3 +1,8 @@
+v256 (08-12-2026) – FOUTMELDING "Cannot set properties of null (setting 'innerHTML')" OPGELOST (app)
+- Kwam uit het welkomstscherm, stap "E-mailadres bevestigen": de app controleert daar eerst online of het adres al bevestigd
+  is. Tikte de monteur intussen al op "Later" of "Terug", dan was het scherm weg als het antwoord terugkwam en werd dat als
+  vastloper gemeld. Er ging niets mis voor de monteur; de melding komt nu niet meer.
+
 v255 (08-12-2026) – PDF BEKIJKEN BIJ DE WEEKLIJST (app) + RECENTE WERKBONNEN PER PERIODE (kantoor)
 - App, Weeklijst: boven "Verstuur naar leidinggevende" staat nu "📄 PDF bekijken (zo wordt hij verstuurd)". Die toont de PDF
   precies zoals hij verstuurd wordt, ook al vóór het tekenen. Er wordt niets verstuurd. Werkt ook voor de storingsdienst.

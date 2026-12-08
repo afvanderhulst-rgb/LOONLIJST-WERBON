@@ -2007,7 +2007,7 @@ async function load(){show('');$('tabs').hidden=false;showTab();if(TAB==='r')loa
  if(KP&&ROLE==='kantoor'){uitChk();var _e=uitTijd();if(_e)$('who').textContent='Kantoor · '+auth.currentUser.email+' · automatisch uitloggen om '+p2(new Date(_e).getHours())+':'+p2(new Date(_e).getMinutes())}
  if(ROLE==='kantoor'){$('blogc').hidden=true;await loadUitd();setTimeout(function(){try{ensureData()}catch(e){}},TAB==='d'?50:1500);try{await auth.currentUser.getIdToken(true);var qk=await db.collection('monteurs').get();USERS=qk.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o})}catch(e){show('<b>Kon de monteurs niet laden.</b><p class="mu">'+ee(err(e))+' (zijn de nieuwste Firestore-regels gepubliceerd?)</p>')}renderNew();loadSent();if(TAB==='w')try{wlDraw()}catch(e){}return}
  try{await auth.currentUser.getIdToken(true);var q=await db.collection('users').get();
-  USERS=q.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o}).sort(function(a,b){return (b.last||0)-(a.last||0)});await loadBlock();await loadToe();await loadErr();render();drawAc();loadMail();loadKeep();loadKantoor();loadVa();renderNew();syncMon();setTimeout(function(){instBadges().catch(function(){})},1500);setTimeout(sysBadges,2500);setTimeout(sysBadges,6000);$('blogc').hidden=false;try{window.mitSecDraw()}catch(x){}}
+  USERS=q.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o}).sort(function(a,b){return (b.last||0)-(a.last||0)});await loadBlock();await loadToe();await loadErr();render();drawAc();loadMail();loadKeep();loadKantoor();loadVa();renderNew();syncMon();setTimeout(function(){loadPush().catch(function(){})},800);setTimeout(function(){instBadges().catch(function(){})},1500);setTimeout(sysBadges,2500);setTimeout(sysBadges,6000);$('blogc').hidden=false;try{window.mitSecDraw()}catch(x){}}
  catch(e){$('users').innerHTML='<div class="card er">'+ee(err(e))+'</div>'}
  if(TAB==='b')loadSent();
  if(TAB==='k')loadK()}
@@ -2043,6 +2043,34 @@ function uOn(uid,em){var nu=Date.now(),a=APD.filter(function(x){return x.id===ui
 function uProb(u){var em=String(u.email||'').toLowerCase();if(isAdm(em))return 0;return (!u.lastBackup||Date.now()-u.lastBackup>3*864e5)||(!!u.v&&vOud(u))||!!ERRN[u.uid]}
 function uBlk(u){var em=String(u.email||'').toLowerCase();return !!(BLOCK[em]&&BLOCK[em].volledig)}
 function uDev(d){d=String(d||'');var m=d.match(/^(Android-telefoon|iPhone|iPad|Android-tablet|Laptop\/pc|Mac)[^·]*/);return m?m[1].replace('Android-telefoon','Android').replace('Laptop/pc','Laptop'):d.split('·')[0].trim()}
+/* ---------- v259: pushmeldingen per gebruiker (users/{uid}/push/{toestel}; de app meldt perm/live/pc vanaf v259) ---------- */
+var PUSH={};
+async function loadPush(){var L=USERS.filter(function(u){return u.uid});await Promise.all(L.map(async function(u){try{var q=await db.collection('users').doc(u.uid).collection('push').get();PUSH[u.uid]=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o})}catch(e){}}));try{render()}catch(e){}}
+function puDev(x){var ua=String(x.ua||'');return /iPad/.test(ua)?'iPad':(x.ios||/iPhone/.test(ua))?'iPhone':/Android/.test(ua)?'Android':/Windows|Macintosh|Linux|CrOS/.test(ua)?'Computer':'Toestel'}
+function puBr(x){var ua=String(x.ua||'');return /EdgA?\//.test(ua)?'Edge':/SamsungBrowser/.test(ua)?'Samsung Internet':/CriOS|Chrome\//.test(ua)?'Chrome':/Firefox|FxiOS/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':''}
+function puSt(uid){var L=PUSH[uid];if(!L)return null;var D=L.filter(function(x){return x.sub&&x.sub.endpoint}),ok=D.filter(function(x){return x.perm!=='denied'&&x.live!==false}),bl=D.filter(function(x){return x.perm==='denied'});
+ return {n:ok.length,k:ok.length?'aan':bl.length?'blok':'uit',D:D}}
+function puIc(uid,kort){var p=puSt(uid);if(!p)return '';
+ if(p.k==='aan')return '<span class="uok">&#128276; '+(kort?'aan':'meldingen aan')+(p.n>1?' ('+p.n+')':'')+'</span>';
+ return '<span class="uer">&#128277; '+(p.k==='blok'?(kort?'geblokkeerd':'geblokkeerd in telefoon'):(kort?'uit':'meldingen uit'))+'</span>'}
+function puRegel(x){var st=x.perm==='denied'?'<span class="uer">&#10007; geblokkeerd in de instellingen van de telefoon</span>':x.live===false?'<span class="uer">&#10007; uitgezet of verlopen op dit toestel</span>':x.perm==='granted'&&x.live?'<span class="uok">&#10003; staat aan</span>':'<span class="umu">aangezet; nog niet gecontroleerd (app ouder dan v259 of sindsdien niet geopend)</span>';
+ return '<div class="br" data-pu="'+ee(x.id)+'"><span><b>'+ee(puDev(x))+'</b>'+(puBr(x)?' · '+ee(puBr(x)):'')+'<br><span class="mu" style="font-size:12px">aangezet '+(x.t?fd(x.t):'?')+(x.pc?' · gecontroleerd '+fd(x.pc)+(x.v?' (app v'+ee(x.v)+')':''):'')+'</span></span><span style="text-align:right">'+st+'<br><span class="mu" style="font-size:12px" data-pur></span></span></div>'}
+async function puHtml(uid){var L=[];try{var q=await db.collection('users').doc(uid).collection('push').get();L=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});PUSH[uid]=L}catch(e){return '<h4>Meldingen</h4><p class="mu">Kon de meldingen niet lezen: '+ee(err(e))+'</p>'}
+ var D=L.filter(function(x){return x.sub&&x.sub.endpoint});
+ return '<h4>Meldingen</h4>'+(D.length?D.sort(function(a,b){return (b.t||0)-(a.t||0)}).map(puRegel).join(''):'<p class="mu" style="margin:4px 0">Op geen enkel toestel staan meldingen aan. De monteur zet ze aan in de app: tandwieltje &gt; Meldingen &gt; Aanzetten (iPhone: eerst de app op het beginscherm zetten).</p>')+
+  '<div class="br"><span class="mu">Stuur een testmelding naar '+(D.length===1?'dit toestel':'alle toestellen hierboven')+'. De monteur krijgt "Testmelding van de beheerder" en hoeft niets te doen.</span><button class="btn" type="button" data-putest'+(D.length?'':' disabled')+'>&#128276; Testmelding sturen</button></div><div data-puuit class="mu" style="font-size:13px"></div>'}
+async function puTest(uid,b,bl){var uit=bl.querySelector('[data-puuit]'),id='b'+Date.now()+Math.random().toString(36).slice(2,6),ref=db.collection('users').doc(uid).collection('pushq').doc(id),u=USERS.filter(function(x){return x.uid===uid})[0]||{};
+ b.disabled=true;b.textContent='Versturen…';uit.textContent='';
+ try{await ref.set({soort:'test',door:'beheer',t:Date.now(),van:String(auth.currentUser.email||'')});alog('testmelding gestuurd',u.email||uid);
+  var o=null;for(var i=0;i<15&&!o;i++){await new Promise(function(r){setTimeout(r,2000)});try{var d=await ref.get(),x=d.data()||{};if(x.klaar)o=x}catch(e){}}
+  if(!o){uit.innerHTML='<span class="uwa">Nog geen antwoord van de server. Kijk zo nog eens, of vraag de monteur of de melding binnenkwam.</span>';return}
+  (o.res||[]).forEach(function(r){var row=bl.querySelector('[data-pu="'+r.id+'"] [data-pur]');if(row)row.innerHTML=r.ok?'<span class="uok">testmelding afgeleverd &#10003;</span>':r.weg?'<span class="uer">aanmelding verlopen, verwijderd</span>':'<span class="uer">mislukt'+(r.code?' (code '+r.code+')':'')+'</span>'});
+  uit.innerHTML=o.n?'<span class="uok">Testmelding afgeleverd op '+o.n+(o.n===1?' toestel':' toestellen')+'.</span> Afgeleverd = de meldingsdienst van Google/Apple heeft hem aangenomen. Ziet de monteur hem niet, dan staan meldingen in de telefoon uit (of Niet storen).':'<span class="uer">Niet afgeleverd.</span> '+((o.res||[]).length?'De aanmelding werkt niet meer; laat de monteur in de app meldingen opnieuw aanzetten (tandwieltje &gt; Meldingen).':'Geen toestel met meldingen aan.');
+  try{await ref.delete()}catch(e){}
+  // bijwerken zonder de lijst opnieuw te tekenen (anders klapt dit venster dicht)
+  try{var q2=await db.collection('users').doc(uid).collection('push').get();PUSH[uid]=q2.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});var ic=document.querySelector('#users .u[data-u="'+uid+'"] [data-puic]');if(ic)ic.innerHTML=puIc(uid)}catch(e){}}
+ catch(e){uit.innerHTML='<span class="uer">Lukt niet: '+ee(err(e))+'</span>'}
+ finally{b.disabled=false;b.innerHTML='&#128276; Testmelding sturen'}}
 function updOnline(){document.querySelectorAll('#users [data-os]').forEach(function(c){var r=c.closest('.u'),u=USERS.filter(function(x){return x.uid===r.dataset.u})[0]||{},em=String(u.email||r.dataset.em||'').toLowerCase(),o=uOn(r.dataset.u,em);
   c.innerHTML=o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span>':(u.last?ago(u.last):'<span class="umu">onbekend</span>');var c2=r.querySelector('[data-os2]');if(c2)c2.innerHTML=o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span><br>':'';var dot=r.querySelector('.uav i');if(dot){dot.style.background=o?o.c:'transparent';dot.style.display=o?'':'none'}})
  var n=document.querySelector('#uChips [data-uf="on"] i');if(n){var c=USERS.filter(function(u){return uOn(u.uid,String(u.email||'').toLowerCase())}).length+Object.keys(KANT).filter(function(k){return !USERS.some(function(u){return String(u.email||'').toLowerCase()===k})&&uOn('',k)}).length;n.textContent=c}}
@@ -2050,8 +2078,8 @@ function render(){var f=$('q').value.trim().toLowerCase(),now=Date.now(),dg=func
  drawTiles();
  var kOnly=Object.keys(KANT).filter(function(k){return !USERS.some(function(u){return String(u.email||'').toLowerCase()===k})}).map(function(k){return {uid:'',email:k,naam:'',kOnly:1}});
  var ALL=USERS.concat(kOnly),isK=function(u){return !!KANT[String(u.email||'').toLowerCase()]};
- var tel={alle:ALL.length,on:ALL.filter(function(u){return uOn(u.uid,String(u.email||'').toLowerCase())}).length,k:ALL.filter(isK).length,p:USERS.filter(uProb).length,b:USERS.filter(uBlk).length};
- $('uChips').innerHTML=[['alle','Alle'],['on','&#128994; Nu in de app'],['k','Kantoor'],['p','Problemen'],['b','Geblokkeerd']].map(function(c){return '<button type="button" class="uchip'+(c[0]==='p'?' r':'')+(UF===c[0]?' on':'')+'" data-uf="'+c[0]+'">'+c[1]+' <i>'+tel[c[0]]+'</i></button>'}).join('');
+ var tel={alle:ALL.length,on:ALL.filter(function(u){return uOn(u.uid,String(u.email||'').toLowerCase())}).length,k:ALL.filter(isK).length,p:USERS.filter(uProb).length,b:USERS.filter(uBlk).length,m:USERS.filter(function(u){var p=puSt(u.uid);return p&&p.k!=='aan'}).length};
+ $('uChips').innerHTML=[['alle','Alle'],['on','&#128994; Nu in de app'],['k','Kantoor'],['p','Problemen'],['m','&#128277; Meldingen uit'],['b','Geblokkeerd']].map(function(c){return '<button type="button" class="uchip'+(c[0]==='p'?' r':'')+(UF===c[0]?' on':'')+'" data-uf="'+c[0]+'">'+c[1]+' <i>'+tel[c[0]]+'</i></button>'}).join('');
  $('uChips').querySelectorAll('[data-uf]').forEach(function(b){b.onclick=function(){UF=b.dataset.uf;render()}});
  // aandacht
  var lag=USERS.filter(function(u){return !isAdm(u.email)&&(!u.lastBackup||now-u.lastBackup>3*864e5)}),oud=USERS.filter(function(u){return u.email&&u.v&&vOud(u)}),fo=0;for(var k in ERRN)fo+=ERRN[k];
@@ -2061,16 +2089,16 @@ function render(){var f=$('q').value.trim().toLowerCase(),now=Date.now(),dg=func
  if($('uAttB'))$('uAttB').onclick=function(){UF='p';render()};
  if($('uAttE'))$('uAttE').onclick=function(){TAB='s';showTab();try{window.mitKaartOpen('errL');$('errL').closest('.card').scrollIntoView({block:'start'})}catch(e){window.scrollTo(0,0)}};
  var a=ALL.filter(function(u){return !f||(String(u.email||'')+' '+String(u.naam||'')).toLowerCase().indexOf(f)>=0}).filter(function(u){var em=String(u.email||'').toLowerCase();
-  return UF==='alle'||(UF==='on'&&uOn(u.uid,em))||(UF==='k'&&isK(u))||(UF==='p'&&!u.kOnly&&uProb(u))||(UF==='b'&&!u.kOnly&&uBlk(u))});
+  return UF==='alle'||(UF==='on'&&uOn(u.uid,em))||(UF==='k'&&isK(u))||(UF==='p'&&!u.kOnly&&uProb(u))||(UF==='b'&&!u.kOnly&&uBlk(u))||(UF==='m'&&!u.kOnly&&(function(p){return p&&p.k!=='aan'})(puSt(u.uid)))});
  $('cnt').textContent=ALL.length+' gebruiker'+(ALL.length===1?'':'s')+(f||UF!=='alle'?' · '+a.length+' getoond':'')+' · nieuwste activiteit bovenaan · groen stipje = nu in de app';
  if(!a.length){$('users').innerHTML='<p class="mu">'+(USERS.length?'Niemand gevonden met deze keuze.':'Nog geen gebruikers. Gebruikers verschijnen hier zodra ze de app hebben geopend en zijn ingelogd.')+'</p>';return}
  $('users').innerHTML='<div class="utbl"><div class="uhd"><span></span><span>Gebruiker</span><span>Nu / laatst actief</span><span>Back-up</span><span>App</span><span></span></div>'+a.map(function(u){var em=String(u.email||'').toLowerCase(),nm=u.naam||String(u.email||'?').split('@')[0],adm=isAdm(em),blk=uBlk(u);
   var tags=(adm?'<span class="tag">beheerder</span>':'')+(isK(u)?'<span class="tag">kantoor</span>':'')+(blk?'<span class="tag" style="background:#b3402f;color:#fff">geblokkeerd</span>':'')+(!u.kOnly&&!isDom(em)&&TOE[em]?'<span class="tag">extern</span>':'')+(ERRN[u.uid]?'<span class="tag" style="background:#fde8e8;color:#b42318">'+ERRN[u.uid]+(ERRN[u.uid]===1?' fout':' fouten')+'</span>':'');
   var bk=u.kOnly?'<span class="umu">—</span>':adm&&!u.lastBackup?'<span class="umu">nog geen</span>':!u.lastBackup?'<span class="uer">nog nooit</span>':(now-u.lastBackup>3*864e5?'<span class="uer">'+dg(u.lastBackup)+' dagen geleden</span>':'<span class="uok">'+ee(ago(u.lastBackup))+'</span>');
-  var app=u.kOnly?'<span class="umu">alleen kantoor-app</span>':(u.v?'<span class="'+(vOud(u)?'uer':'')+'">v'+ee(u.v)+(vOud(u)?' · oud':'')+'</span>':'<span class="umu">?</span>')+(u.dev?'<small>'+ee(uDev(u.dev))+'</small>':'');
+  var app=u.kOnly?'<span class="umu">alleen kantoor-app</span>':(u.v?'<span class="'+(vOud(u)?'uer':'')+'">v'+ee(u.v)+(vOud(u)?' · oud':'')+'</span>':'<span class="umu">?</span>')+(u.dev?'<small>'+ee(uDev(u.dev))+'</small>':'')+(u.kOnly?'':'<small data-puic>'+puIc(u.uid)+'</small>');
   return '<div class="u" data-u="'+ee(u.uid)+'" data-em="'+ee(em)+'"'+(u.kOnly?' data-ko="1"':'')+'><div class="urow"><div class="uav">'+ee(uIni(nm))+'<i style="display:none"></i></div><div class="unm"><b>'+ee(nm)+'</b><span class="e">'+(tags?tags+' ':'')+ee(u.email||'(onbekend e-mailadres)')+'</span></div>'+
    '<div class="ucel" data-os></div><div class="ucel">'+bk+'</div><div class="ucel">'+app+'</div><button type="button" class="udb" data-det>Details ›</button>'+
-   '<div class="umeta"><span data-os2></span>'+(u.kOnly?'alleen kantoor-app':'Back-up: '+bk.replace(/<[^>]+>/g,'')+' · '+(u.v?'v'+ee(u.v):'app ?')+(u.dev?' · '+ee(uDev(u.dev)):''))+'</div></div><div class="bl" hidden></div></div>'}).join('')+'</div>';
+   '<div class="umeta"><span data-os2></span>'+(u.kOnly?'alleen kantoor-app':'Back-up: '+bk.replace(/<[^>]+>/g,'')+' · '+(u.v?'v'+ee(u.v):'app ?')+(u.dev?' · '+ee(uDev(u.dev)):'')+(puSt(u.uid)?' · '+puIc(u.uid,1):''))+'</div></div><div class="bl" hidden></div></div>'}).join('')+'</div>';
  updOnline();
  $('users').querySelectorAll('.u').forEach(function(el){el.querySelector('.urow').onclick=function(e){toggle(el)}})}
 /* ---------- App Check: wie heeft nog een oude app? (v186) ---------- */
@@ -2147,12 +2175,13 @@ async function toggle(el){var bl=el.querySelector('.bl'),uid=el.dataset.u,db0=el
   var ar=null;try{ar=await db.collection('users').doc(uid).collection('archief').get()}catch(e){}
   var nb=0,nl=0;if(ar)ar.docs.forEach(function(d){var k=(d.data()||{}).k||'';if(k.indexOf('mit-wr:')===0)nb++;else if(k)nl++});
   var syh='';try{syh=await syHtml(uid,ar)}catch(e){}
+  var puh='';try{puh=await puHtml(uid)}catch(e){}
   var o=uOn(uid,em),now=Date.now(),adm=isAdm(em);
   // Overzicht
   var ov='<div class="usum"><div><small>Nu</small>'+(o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span>':'niet in de app')+'</div><div><small>Laatst actief</small>'+(u.last?ee(ago(u.last))+'<br><span class="mu" style="font-size:12px">'+fd(u.last)+'</span>':'onbekend')+'</div>'+
    '<div><small>Laatste back-up</small>'+(u.lastBackup?'<span class="'+(now-u.lastBackup>3*864e5&&!adm?'uer':'uok')+'">'+ee(ago(u.lastBackup))+'</span>'+(u.size?' · '+kb(u.size):''):'<span class="'+(adm?'umu':'uer')+'">nog geen</span>')+'</div>'+
    '<div><small>App en toestel</small>'+(u.v?'<span class="'+(vOud(u)?'uer':'')+'">v'+ee(u.v)+(vOud(u)?' (oud)':'')+'</span>':'?')+(u.dev?'<br><span class="mu" style="font-size:12px">'+ee(u.dev)+'</span>':'')+'</div>'+
-   '<div><small>Fouten (7 dagen)</small>'+(ERRN[uid]?'<span class="uer">'+ERRN[uid]+'</span> · <a href="#" data-goerr>bekijken</a>':'<span class="uok">geen</span>')+'</div><div><small>Account sinds</small>'+(u.since?fd(u.since).split(' ')[0]:'?')+'</div></div>'+syh;
+   '<div><small>Fouten (7 dagen)</small>'+(ERRN[uid]?'<span class="uer">'+ERRN[uid]+'</span> · <a href="#" data-goerr>bekijken</a>':'<span class="uok">geen</span>')+'</div><div><small>Account sinds</small>'+(u.since?fd(u.since).split(' ')[0]:'?')+'</div></div>'+syh+puh;
   // Ondersteuning
   var sup=KP?'':'<h4>Meekijken</h4><div class="br"><span class="mu">Ondersteuning op afstand: met toestemming van de monteur live meekijken met de werkbon die hij open heeft (alleen kijken).</span><button class="btn" type="button" data-mk="'+ee(uid)+'">&#128065; Meekijken</button></div>'+
    (adm?'<h4>Wachtwoord vergeten</h4><p class="mu">Voor een beheerder-account: gebruik "Wachtwoord vergeten" op het inlogscherm.</p>':'<h4>Wachtwoord vergeten</h4><div class="br"><span class="mu">Komt de mail "Wachtwoord vergeten" niet aan? Maak een herstellink en stuur die zelf (bijv. via WhatsApp). De monteur kiest daarmee zelf een nieuw wachtwoord; jij ziet het niet. Kies hoe lang de link geldig is.</span><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select class="hlDuur" title="Hoe lang de link geldig is"><option value="1u">1 uur geldig</option><option value="24u" selected>24 uur geldig</option><option value="3d">3 dagen geldig</option></select><button class="btn" type="button" data-hl="'+ee(uid)+'">&#128273; Herstellink maken</button></span></div><div class="hlBox" hidden></div>');
@@ -2173,6 +2202,7 @@ async function toggle(el){var bl=el.querySelector('.bl'),uid=el.dataset.u,db0=el
   var ge=bl.querySelector('[data-goerr]');if(ge)ge.onclick=function(e){e.preventDefault();TAB='s';showTab();try{window.mitKaartOpen('errL');$('errL').closest('.card').scrollIntoView({block:'start'})}catch(x){}};
   bl.querySelectorAll('[data-dl]').forEach(function(b){b.onclick=function(){dl(uid,b.dataset.dl,b,el)}});
   var ab=bl.querySelector('[data-ar]');if(ab)ab.onclick=function(){dlAr(uid,ab,el,ar)};
+  var pt=bl.querySelector('[data-putest]');if(pt)pt.onclick=function(e){e.stopPropagation();puTest(uid,pt,bl)};
   bl.querySelectorAll('[data-toe]').forEach(function(b){b.onclick=function(e){e.stopPropagation();setToe(b.dataset.toe,b.dataset.on==='1')}});
   bl.querySelectorAll('[data-full]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var on=b.dataset.on==='1';
    if(on&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker weten? Tik nogmaals';setTimeout(function(){if(b.isConnected){b.dataset.sure='';b.textContent='Blokkeren'}},5000);return}

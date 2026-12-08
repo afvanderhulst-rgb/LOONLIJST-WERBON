@@ -43,21 +43,27 @@ function init() {
 
 // stuur een melding naar alle aangemelde telefoons van een gebruiker; verlopen aanmeldingen opruimen
 async function sendTo(uid, msg) {
+  return (await sendToD(uid, msg)).filter((r) => r.ok).length;
+}
+// v259: zelfde, maar met de uitslag per toestel (voor de testmelding vanuit beheer)
+async function sendToD(uid, msg) {
   init();
   const subs = await db.collection('users').doc(uid).collection('push').get();
-  let ok = 0;
+  const res = [];
   await Promise.all(subs.docs.map(async (d) => {
-    const s = (d.data() || {}).sub;
+    const o = d.data() || {}, s = o.sub;
     if (!s || !s.endpoint) return;
     try {
       await webpush.sendNotification(s, JSON.stringify(msg), {TTL: 6 * 3600, urgency: 'high'});
-      ok++;
+      res.push({id: d.id, ok: true});
     } catch (e) {
-      if (e && (e.statusCode === 404 || e.statusCode === 410)) await d.ref.delete().catch(() => {});
-      else logger.warn('push mislukt', {uid, code: e && e.statusCode, msg: e && e.body});
+      const code = (e && e.statusCode) || 0;
+      if (code === 404 || code === 410) await d.ref.delete().catch(() => {});
+      else logger.warn('push mislukt', {uid, code, msg: e && e.body});
+      res.push({id: d.id, ok: false, code, weg: code === 404 || code === 410});
     }
   }));
-  return ok;
+  return res;
 }
 
 // planning (v170): dag en tijd als tekst, bijv. "di 24-11 10:30"
@@ -214,6 +220,14 @@ exports.pushPlanning = onDocumentUpdated({document: 'inbox/{id}', secrets: [VAPI
 });
 
 exports.pushTest = onDocumentCreated({document: 'users/{uid}/pushq/{id}', secrets: [VAPID_PRIVATE_KEY]}, async (ev) => {
+  const q = ev.data.data() || {};
+  if (q.door === 'beheer') {
+    // v259: testmelding vanuit beheer; de uitslag per toestel komt terug in hetzelfde document (beheer leest en ruimt op)
+    const res = await sendToD(ev.params.uid, {title: 'Testmelding van de beheerder', body: 'Meldingen werken op deze telefoon. Je hoeft niets te doen.', url: './?go=home', tag: 'test'});
+    logger.info('testmelding beheer', {uid: ev.params.uid, res});
+    await ev.data.ref.set({klaar: Date.now(), n: res.filter((r) => r.ok).length, res}, {merge: true}).catch(() => {});
+    return;
+  }
   const n = await sendTo(ev.params.uid, {title: 'Testmelding MIT Werkbon', body: 'Meldingen werken op deze telefoon.', url: './?go=home', tag: 'test'});
   logger.info('testmelding', {uid: ev.params.uid, telefoons: n});
   await ev.data.ref.delete().catch(() => {});

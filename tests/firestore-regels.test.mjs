@@ -283,3 +283,13 @@ test('herstellinks (v256): alleen de server kan erbij', async () => {
   await assertFails(setDoc(doc(db(ADMIN), 'herstel/x'), {uid: JAN.uid}));
   await assertFails(getDoc(doc(anon(), 'herstel/abc')));
 });
+test('testmelding vanuit beheer (v259): alleen de beheerder, alleen soort test', async () => {
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'users/' + JAN.uid + '/pushq/b1'), {soort: 'test', door: 'beheer', t: 1, van: ADMIN.email}));
+  await assertSucceeds(getDoc(doc(db(ADMIN), 'users/' + JAN.uid + '/pushq/b1')));
+  await assertSucceeds(deleteDoc(doc(db(ADMIN), 'users/' + JAN.uid + '/pushq/b1')));
+  await assertFails(setDoc(doc(db(ADMIN), 'users/' + JAN.uid + '/pushq/b2'), {soort: 'iets', door: 'beheer', t: 1}));
+  await assertFails(setDoc(doc(db(ADMIN), 'users/' + JAN.uid + '/pushq/b3'), {soort: 'test', door: 'beheer', t: 1, title: 'nep'}));
+  await assertFails(setDoc(doc(db(ADMIN), 'users/' + JAN.uid + '/push/x'), {sub: {endpoint: 'https://x'}}));
+  await assertFails(setDoc(doc(db(PIET), 'users/' + JAN.uid + '/pushq/b4'), {soort: 'test', door: 'beheer', t: 1}));
+  await assertSucceeds(setDoc(doc(db(JAN), 'users/' + JAN.uid + '/pushq/b5'), {soort: 'test', t: 1}));
+});

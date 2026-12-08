@@ -1,3 +1,19 @@
+v259 (08-12-2026) – DIVERSEN TELT NIET MEER ALS UREN + MELDINGEN ZICHTBAAR IN BEHEER (app + beheer + server + regels)
+- Weeklijst: "diversen" is een vrij tekstvak en telt nergens meer mee als uren: niet in het dagtotaal, niet in de totaalbalk,
+  niet in de controle 40 uur (alleen gewone uren; tekst aangepast), niet onder de kolom diversen op de PDF en niet in
+  Mijn bonnen > Weeklijsten. "+ Verlof / + Ziek / + ADV" vult aan tot 8 gewone uren. Het overzicht Verlof, ADV en ziek telt
+  diversen alleen nog bij regels zonder gewone uren (oude lijsten van voor v174, toen verlof nog bij diversen stond).
+- Meldingen per gebruiker in beheer > Gebruikers:
+  * in de lijst "🔔 meldingen aan (n)" of "🔕 meldingen uit / geblokkeerd in telefoon", en een filter "🔕 Meldingen uit";
+  * Details > Overzicht > Meldingen: per toestel (Android/iPhone/computer + browser) sinds wanneer, wanneer gecontroleerd
+    (met appversie) en of het werkt: staat aan / geblokkeerd in de instellingen van de telefoon / uitgezet of verlopen;
+  * knop "Testmelding sturen": de monteur krijgt "Testmelding van de beheerder"; beheer toont per toestel "afgeleverd ✓" of
+    waarom niet (verlopen aanmeldingen worden meteen opgeruimd). Komt in het logboek beheer.
+- App: elk toestel met meldingen aan geeft bij openen (hooguit elke 12 uur, of meteen bij een verandering) door of de
+  telefoon de meldingen nog toestaat en of de aanmelding nog bestaat (users/{uid}/push/{toestel}: perm, live, pc, v).
+- Server: pushTest geeft bij een testmelding van beheer de uitslag per toestel terug (sendToD). Firestore-regels: de
+  beheerder mag users/{uid}/pushq aanmaken (alleen soort test) en opruimen (met test).
+
 v258 (08-12-2026) – WEEKLIJST: DIVERSEN MAG OOK LETTERS BEVATTEN (app)
 - Het vak "diversen" op de weeklijst (en storingsdienstlijst) heeft nu een gewoon toetsenbord, max. 14 tekens. Bijv. "V 8",
   "ADV 4", "ziek 8" of gewoon "8". Op de PDF staat het precies zoals ingevuld; alleen een getal blijft opgemaakt als voorheen.

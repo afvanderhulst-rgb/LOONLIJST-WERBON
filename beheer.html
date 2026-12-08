@@ -851,7 +851,7 @@ function drawMail(){try{setTimeout(sysBadges,0)}catch(e){}var el=$('mlL'),alleen
  var wie=function(o){var u=(USERS||[]).filter(function(x){return x.uid===o.uid})[0]||{};return o.naam||u.naam||o.van||u.email||o.uid};
  el.innerHTML=L.map(function(o){var ok=o.status==='ok';
   return '<div style="border-top:1px solid var(--bd);padding:8px 0"><span class="tag" style="margin:0 6px 0 0;background:'+(ok?'#e3f5e8':'#fdeaea')+';color:'+(ok?'#1e7d34':'#c62828')+'">'+(ok?'Verstuurd':'Mislukt')+'</span>'+
-   '<b>'+ee(o.soort==='weeklijst'?'Weeklijst':o.soort==='klant'?'Werkbon naar klant':'Werkbon')+'</b> '+ee(o.bestand||o.onderwerp||'')+
+   '<b>'+ee(o.soort==='support'?'Supportvraag':o.soort==='weeklijst'?'Weeklijst':o.soort==='klant'?'Werkbon naar klant':'Werkbon')+'</b> '+ee(o.bestand||o.onderwerp||'')+
    '<div class="mu" style="margin-top:2px">'+ee(fd(o.t))+' · van '+ee(wie(o))+' · aan '+ee(o.aan||'?')+(o.pogingen>1?' · '+o.pogingen+' pogingen':'')+(o.kb?' · '+o.kb+' kB':'')+
    (o.eerst&&o.t&&o.t-o.eerst>60000?' · eerste poging '+ee(fd(o.eerst)):'')+'</div>'+
    (!ok&&o.fout?'<div style="color:#c62828;font-size:13px;margin-top:2px">'+ee(o.fout)+'</div>':'')+'</div>'}).join('')}
@@ -1377,7 +1377,7 @@ function aItems(dg){dg=dg||30;var vd=isoD(new Date()),g30=isoD(new Date(Date.now
  var gz={};[].concat(BL,ZB||[]).forEach(function(e){if(gz[e.id]||(e.verstuurd||0)<Date.now()-dg*864e5)return;gz[e.id]=1;var pd=e.tot||e.van,tx=(e.wb||e.pr||'')+(e.klant?((e.wb||e.pr)?' · ':'')+e.klant:'');
   if((e.gereed==='nee'||e.repm)&&!later(e))R.push({g:'nietg',niet:e.gereed==='nee',rep:!!e.repm,key:'n_'+e.id+'_'+(e.verstuurd||0),pd:pd,mon:nm(e.voor),txt:tx+' — '+[e.gereed==='nee'?'NIET GEREED':'',e.repm?'REPARATIEMELDING':''].filter(Boolean).join(' + '),open:{src:'e',id:e.id}});
   if((e.mis||[]).length&&!later(e))R.push({g:'mis',key:'m_'+e.id+'_'+(e.verstuurd||0),pd:pd,mon:nm(e.voor),txt:tx+' — ontbreekt: '+e.mis.join(', '),open:{src:'e',id:e.id}})});
- MLF.forEach(function(m){R.push({g:'mail',key:'f_'+m.id+'_'+(m.t||0),pd:isoD(new Date(m.t||Date.now())),mon:m.naam||m.van||'',txt:(m.soort==='weeklijst'?'Weeklijst':m.soort==='klant'?'Werkbon naar klant':'Werkbon')+' '+(m.bestand||'')+' — '+(m.fout||'mislukt'),open:null})});
+ MLF.forEach(function(m){R.push({g:'mail',key:'f_'+m.id+'_'+(m.t||0),pd:isoD(new Date(m.t||Date.now())),mon:m.naam||m.van||'',txt:(m.soort==='support'?'Supportvraag':m.soort==='weeklijst'?'Weeklijst':m.soort==='klant'?'Werkbon naar klant':'Werkbon')+' '+(m.bestand||'')+' — '+(m.fout||'mislukt'),open:null})});
  return R}
 var AGRP=[['corr','Correctie gevraagd, nog niet opnieuw verstuurd'],['open','Gepland, maar nog geen werkbon ontvangen'],['klaar','Klaargezet, al meer dan 2 dagen niet opgehaald'],['nietg','Niet gereed of reparatiemelding: opvolgen'],['mis','Verstuurd met ontbrekende gegevens'],['mail','Mislukte mails (synchronisatiefout, alleen beheerder)']];
 function aDot(){var n=aItems().filter(function(x){return !AFG[x.key]}).length,d=$('adot');if(d)d.hidden=!n;return n}

@@ -3,6 +3,7 @@
    - pushTest:    testmelding als de monteur in de app op "Testmelding" tikt (users/{uid}/pushq/{id})
    - pushPlan:    elke 15 minuten de geplande herinneringen versturen (users/{uid}/pushplan/plan)
    - mailKantoor: werkbon (PDF) direct naar kantoor mailen via Brevo, met kopie naar de monteur;
+                  (v260) ook de supportvraag uit de app (soort 'support') naar de beheerder, met schermafbeeldingen;
                   ook de weeklijst (weeklijst-PDF + verzamel-PDF) naar de leidinggevende (soort: 'weeklijst')
    - mailInbox:   werkbon klaarzetten doordat kantoor hem mailt naar <monteur>@mit-werkbon.com
                   (Cloudflare Email Routing + Worker; afzender wordt gecontroleerd met DMARC/DKIM/ARC)
@@ -287,6 +288,8 @@ const MAX_CC = 3;                  // extra CC-adressen die de monteur mag invul
 const MAX_PDF = 10 * 1024 * 1024;  // 10 MB
 const MAX_WL = 13 * 1024 * 1024;   // weeklijst: alle PDF's samen (Brevo: max. 20 MB per mail, na omzetting groter)
 const MAX_WL_BIJL = 3;             // weeklijst: aantal PDF's (weeklijst + verzamel-PDF)
+const SUPPORT_ADRES = 'arjan@mit-installatietechniek.com'; // v260: support-knop in de app gaat altijd naar de beheerder
+const MAX_SUPPORT_PER_DAG = 10, MAX_SUPPORT_FOTO = 3, MAX_SUPPORT_FOTO_B = 4 * 1024 * 1024;
 
 const MAIL_RE = /^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/;
 const magNaar = (a) => MAIL_RE.test(a) && (TOEGESTANE_DOMEINEN.some((d) => a.toLowerCase().endsWith('@' + d))
@@ -318,7 +321,7 @@ exports.mailKantoor = onRequest({
   // 2. wat moet er verstuurd worden?
   const b = req.body || {};
   const id = tekst(b.id, 80), naam = tekst(b.naam, 80).trim();
-  const soort = b.soort === 'weeklijst' ? 'weeklijst' : b.soort === 'klant' ? 'klant' : 'werkbon';
+  const soort = b.soort === 'weeklijst' ? 'weeklijst' : b.soort === 'klant' ? 'klant' : b.soort === 'support' ? 'support' : 'werkbon';
   let aan = tekst(b.to, 400).trim();
   // vast kantooradres van de beheerder gaat altijd voor (alleen bij werkbonnen; de weeklijst gaat naar de leidinggevende)
   let vast = '', ccMag = true;
@@ -350,11 +353,19 @@ exports.mailKantoor = onRequest({
     const inst = await db.doc('instellingen/app').get(), L = inst.exists && Array.isArray(inst.get('testAcc')) ? inst.get('testAcc') : [];
     testAcc = L.map((x) => String(x || '').toLowerCase()).includes(em.toLowerCase());
   } catch (e) { logger.warn('instellingen lezen', e); }
-  if (testAcc) { aan = em; vast = em; ccMag = false; kantoorAdres = em; }
+  if (testAcc && soort !== 'support') { aan = em; vast = em; ccMag = false; kantoorAdres = em; }
+  // v260: supportvraag uit de app: altijd naar de beheerder, geen CC; onderwerp en opbouw maakt de server
+  if (soort === 'support') { aan = SUPPORT_ADRES; vast = SUPPORT_ADRES; ccMag = false; }
   const wbNr = tekst(b.wb, 12).replace(/[^0-9A-Za-z-]/g, '');
-  const onderwerp = (testAcc ? '[TEST] ' : '') + (soort === 'klant' ? 'Werkbon ' + (wbNr ? wbNr + ' ' : '') + '- MIT Installatietechniek'
+  const onderwerp = (testAcc ? '[TEST] ' : '') + (soort === 'support' ? 'Support aanvraag (' + tekst(naam || em, 80) + ')' : soort === 'klant' ? 'Werkbon ' + (wbNr ? wbNr + ' ' : '') + '- MIT Installatietechniek'
     : (tekst(b.subject, 200).trim() || (soort === 'weeklijst' ? 'Weeklijst' : 'Werkbon')));
-  const bericht = soort === 'klant'
+  const diag = soort === 'support' && Array.isArray(b.diag) ? b.diag.slice(0, 80).map((x) => tekst(x, 400)) : [];
+  const bericht = soort === 'support'
+    ? 'Supportvraag uit de MIT Werkbon-app van ' + (naam || em) + ' <' + em + '>.\n' +
+      'Beantwoorden = mail naar de monteur.\n\n' +
+      '--- Wat gaat er mis? ---\n' + tekst(b.text, 3000).trim() + '\n\n' +
+      (diag.length ? '--- Technische gegevens ---\n' + diag.join('\n') + '\n' : '(De monteur heeft geen technische gegevens meegestuurd.)\n')
+    : soort === 'klant'
     ? 'Geachte heer/mevrouw,\n\n' +
       'In de bijlage vindt u de werkbon' + (wbNr ? ' ' + wbNr : '') + ' van de werkzaamheden die ' + (naam || 'onze monteur') + ' van MIT Installatietechniek bij u heeft uitgevoerd.\n\n' +
       'Heeft u vragen over deze werkbon? Beantwoord dan deze e-mail; uw antwoord komt bij ons kantoor terecht.\n\n' +
@@ -396,7 +407,19 @@ exports.mailKantoor = onRequest({
   if (soort !== 'klant' && !vast && !magNaar(aan)) return mislukt(400, 'Naar dit adres kan de app niet mailen. Alleen adressen op @' + TOEGESTANE_DOMEINEN.join(' of @') + '.');
   // de PDF('s): werkbon = 1 PDF (b.pdf), weeklijst = lijst b.bijlagen [{name, pdf}]
   const bijlagen = [];
-  if (soort === 'weeklijst') {
+  if (soort === 'support') {
+    if (!tekst(b.text, 3000).trim()) return mislukt(400, 'Beschrijf eerst wat er misgaat.');
+    const l = Array.isArray(b.fotos) ? b.fotos : [];
+    if (l.length > MAX_SUPPORT_FOTO) return mislukt(400, 'Maximaal ' + MAX_SUPPORT_FOTO + ' schermafbeeldingen.');
+    for (let i = 0; i < l.length; i++) {
+      const c = l[i] && typeof l[i].data === 'string' ? l[i].data : '';
+      if (!c || !/^[A-Za-z0-9+/]+={0,2}$/.test(c)) return mislukt(400, 'Schermafbeelding ' + (i + 1) + ' ontbreekt.');
+      const hex = Buffer.from(c.slice(0, 8), 'base64').toString('hex'), ext = hex.startsWith('ffd8ff') ? 'jpg' : hex.startsWith('89504e47') ? 'png' : '';
+      if (!ext) return mislukt(400, 'Schermafbeelding ' + (i + 1) + ' is geen JPG of PNG.');
+      if (c.length * 3 / 4 > MAX_SUPPORT_FOTO_B) return mislukt(413, 'Schermafbeelding ' + (i + 1) + ' is te groot.');
+      bijlagen.push({name: 'schermafbeelding-' + (i + 1) + '.' + ext, content: c});
+    }
+  } else if (soort === 'weeklijst') {
     const l = Array.isArray(b.bijlagen) ? b.bijlagen : [];
     if (!l.length) return mislukt(400, 'De PDF ontbreekt.');
     if (l.length > MAX_WL_BIJL) return mislukt(400, 'Te veel bijlagen.');
@@ -438,15 +461,15 @@ exports.mailKantoor = onRequest({
 
   // 4. niet te veel per dag
   const dag = new Date().toISOString().slice(0, 10);
-  const teller = db.doc(`mailteller/${tok.uid}_${dag}` + (soort === 'klant' ? '_klant' : ''));
-  const maxDag = soort === 'klant' ? MAX_KLANT_PER_DAG : MAX_PER_DAG;
+  const teller = db.doc(`mailteller/${tok.uid}_${dag}` + (soort === 'klant' ? '_klant' : soort === 'support' ? '_support' : ''));
+  const maxDag = soort === 'klant' ? MAX_KLANT_PER_DAG : soort === 'support' ? MAX_SUPPORT_PER_DAG : MAX_PER_DAG;
   try {
     const n = await db.runTransaction(async (t) => {
       const s = await t.get(teller), v = ((s.exists && s.get('n')) || 0) + 1;
       if (v <= maxDag) t.set(teller, {n: v, t: Date.now()});
       return v;
     });
-    if (n > maxDag) return mislukt(429, 'Je hebt vandaag al ' + maxDag + ' mails verstuurd. Verstuur deze via je mail-app.');
+    if (n > maxDag) return mislukt(429, soort === 'support' ? 'Je hebt vandaag al ' + maxDag + ' supportvragen gestuurd. Bel of mail de beheerder.' : 'Je hebt vandaag al ' + maxDag + ' mails verstuurd. Verstuur deze via je mail-app.');
   } catch (e) { logger.warn('teller', e); }
 
   // 5. versturen via Brevo

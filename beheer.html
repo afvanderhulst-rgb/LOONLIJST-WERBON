@@ -2095,23 +2095,46 @@ function acc(u){var em=String(u.email||'').toLowerCase();if(!em||isAdm(em))retur
 
 /* ---------- v246: synchronisatie per gebruiker (de app schrijft users/{uid}/sync/{apparaat}) ---------- */
 function syAgo(t){if(!t)return 'nooit';var m=Math.round((Date.now()-t)/6e4);return fd(t)+' ('+(m<2?'net':m<60?m+' min geleden':ago(t))+')'}
-async function syHtml(uid){var u=USERS.filter(function(x){return x.uid===uid})[0]||{},em=String(u.email||'').toLowerCase(),q,st={};
+async function syHtml(uid,AR){var u=USERS.filter(function(x){return x.uid===uid})[0]||{},em=String(u.email||'').toLowerCase(),q,st={};
  try{q=await db.collection('users').doc(uid).collection('sync').get()}catch(e){return '<h4>Synchronisatie tussen apparaten</h4><p class="er">Kon niet gelezen worden: '+ee(err(e))+'</p>'}
  try{var sd=await db.collection('instellingen').doc('app').get();st=sd.exists?(sd.data()||{}):{}}catch(e){}
  var tst=(Array.isArray(st.testAcc)?st.testAcc:[]).map(function(x){return String(x).toLowerCase()}),aan=isAdm(em)||st.syncAan===true||tst.indexOf(em)>=0;
  var L=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}).sort(function(a,b){return (b.t||0)-(a.t||0)}),nu=Date.now(),oud=L.filter(function(o){return nu-(o.t||0)>30*864e5}),rec=L.filter(function(o){return nu-(o.t||0)<=30*864e5});
+ // v255: elk apparaat vergelijken met het account (archief), niet met het andere apparaat. Wat volgens de bewaartermijn niet op
+ // een apparaat hoort (oude verstuurde bonnen) telt niet mee. Is het account na de laatste synchronisatie van een apparaat nog
+ // gewijzigd, dan loopt dat apparaat gewoon achter (was dicht) en is er niets mis.
+ var EX=null,AD=[];if(AR&&AR.docs){var keep=+st.bewaar||0,lim=nu-keep*864e5;EX={b:0,w:0,s:0};
+  AR.docs.forEach(function(d){var o=d.data()||{},k=String(o.k||''),sm=o.st&&o.st.toMillis?o.st.toMillis():(+o.t||0),c=k.indexOf('mit-wr:')===0?'b':/^wl:\d/.test(k)?'w':/^sd:\d/.test(k)?'s':'';
+   if(c==='b'&&keep&&o.d){try{var b=JSON.parse(o.d);if(b&&b.sentAt&&Math.max(+b.sentAt||0,+b.upd||0,+b.restoredAt||0)<lim)c=''}catch(e){}}
+   var x={c:o.weg?'':c,sm:sm,dev:String(o.dev||'')};AD.push(x);if(x.c)EX[x.c]++})}
+ var VS={};var vgl=function(o){if(!aan||!o.init||!EX)return null;var ok=Math.max(o.pt||0,o.ut||0),later=false,lb={b:0,w:0,s:0};
+  AD.forEach(function(x){if(x.sm>ok+60000&&x.dev!==o.id)later=true;if(x.c&&(x.sm<=ok+60000||x.dev===o.id))lb[x.c]++});
+  var w=['werkbon','weeklijst','storingsdienstlijst'],K=['b','w','s'],hv=[o.bon||0,o.wl||0,o.sd||0],mv=[],nv=[],mvx=[];
+  K.forEach(function(k,i){var m=lb[k]-hv[i];if(m>0)mv.push(m+' '+w[i]+(m===1?'':(i===0?'nen':'en')))});
+  if(mv.length)return {k:'mist',t:mv.join(', ')}; // ontbreekt iets dat er al was toen dit apparaat synchroniseerde
+  if(later)return {k:'achter'};
+  K.forEach(function(k,i){var x=hv[i]-EX[k];if(x<0)mvx.push(-x+' '+w[i]+(-x===1?'':(i===0?'nen':'en')));if(x>0)nv.push(x+' '+w[i]+(x===1?'':(i===0?'nen':'en')))});
+  return mvx.length?{k:'mist',t:mvx.join(', ')}:nv.length?{k:'nieuw',t:nv.join(', ')}:{k:'gelijk'}};
  var h='<h4>Synchronisatie tussen apparaten</h4><div class="mu" style="margin-bottom:6px">'+(aan?'Staat <b>aan</b> voor deze gebruiker.':'Staat <b>uit</b> voor deze gebruiker (Beheer &gt; Instellingen &gt; Synchroniseren tussen apparaten). Hieronder staat wat er gebeurde toen het nog aan stond.')+'</div>';
  var rij=function(o){var ok=Math.max(o.pt||0,o.ut||0),fout=o.ft&&o.ft>ok,stil=nu-(o.t||0)>3*864e5,kl=!o.init?['nog niet gestart','#9a5a00','#fff1dc']:fout?['laatste poging mislukt','#b3261e','#fdeaea']:stil?['niet recent','#5b6170','#eceef3']:['gelukt','#16693e','#dff3e6'];
   return '<div style="padding:9px 0;border-top:1px solid var(--bd)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b>'+ee(o.naam||'Apparaat')+'</b><span style="font-size:12px;font-weight:700;padding:2px 9px;border-radius:10px;background:'+kl[2]+';color:'+kl[1]+'">'+(kl[0]==='gelukt'?'✓ ':'')+kl[0]+'</span></div>'+
    '<div style="font-size:14px">'+(o.init?'Laatst gesynchroniseerd: <b>'+ee(syAgo(ok))+'</b>':'Synchroniseren is op dit apparaat nog niet begonnen (eerst internet en een online back-up nodig).')+'</div>'+
    '<div class="mu" style="font-size:13px">'+o.bon+' werkbon'+(o.bon===1?'':'nen')+' · '+o.wl+' weeklijst'+(o.wl===1?'':'en')+(o.sd?' · '+o.sd+' storingsdienst':'')+' · app v'+ee(o.v||'?')+' · laatst gezien '+ee(ago(o.t)||'net')+'</div>'+
+   (function(){var c=vgl(o);VS[o.id]=c;if(!c)return '';var ok=Math.max(o.pt||0,o.ut||0);
+    if(c.k==='gelijk')return '<div style="font-size:13px;color:#16693e">✓ Gelijk met het account: '+EX.b+' werkbon'+(EX.b===1?'':'nen')+', '+EX.w+' weeklijst'+(EX.w===1?'':'en')+(EX.s?', '+EX.s+' storingsdienst':'')+'.</div>';
+    if(c.k==='achter')return '<div style="font-size:13px;color:var(--mu)">Loopt achter: in het account is na '+ee(syAgo(ok))+' nog iets gewijzigd. Wordt vanzelf bijgewerkt zodra de app op dit apparaat open is. Niets aan de hand.</div>';
+    if(c.k==='nieuw')return '<div style="font-size:13px;color:var(--mu)">'+ee(c.t)+' nieuw op dit apparaat, nog niet in het account (gaat mee bij de volgende synchronisatie).</div>';
+    return '<div style="font-size:13px;color:#9a5a00"><b>Mist '+ee(c.t)+'</b> die wel in het account staan, terwijl dit apparaat net heeft gesynchroniseerd. Laat de gebruiker op dit apparaat bij Account en online back-up op <b>Nu</b> tikken.</div>'})()+
    (o.wacht?'<div style="font-size:13px;color:#9a5a00">'+o.wacht+(o.wacht===1?' bon wacht':' bonnen wachten')+' tot hij op dit apparaat gesloten is.</div>':'')+
    (o.cf?'<div style="font-size:13px;color:#9a5a00">'+o.cf+(o.cf===1?' keer':' keer')+' dezelfde bon op twee apparaten gewijzigd (laatst '+ee(fd(o.cft))+'). De nieuwste is gehouden; de andere versie staat in de Prullenbak.</div>':'')+
    (o.ft?'<div style="font-size:13px;color:'+(fout?'#b3261e':'var(--mu)')+'">'+(fout?'Fout ':'Eerdere fout ')+ee(fd(o.ft))+': '+ee(o.fm||'onbekend')+(fout?'':' (daarna weer gelukt)')+'</div>':'')+'</div>'};
  if(!L.length)h+='<p class="mu">Nog geen gegevens. Dit verschijnt zodra de app (v246 of nieuwer) op een apparaat van deze gebruiker heeft gesynchroniseerd.</p>';
  h+=rec.map(rij).join('');
- if(rec.length>1){var a=rec.filter(function(o){return o.init}),gelijk=a.length>1&&a.every(function(o){return o.bon===a[0].bon&&o.wl===a[0].wl});
-  if(a.length>1)h+='<div style="font-size:13px;margin-top:6px;padding:7px 10px;border-radius:9px;background:'+(gelijk?'#dff3e6;color:#16693e':'#fff1dc;color:#7a4a00')+'">'+(gelijk?'✓ De apparaten hebben evenveel werkbonnen en weeklijsten.':'De aantallen verschillen. Dat kan kloppen: een apparaat dat de laatste tijd niet open is geweest, is nog niet bijgewerkt, en oude verstuurde bonnen worden per apparaat na de bewaartermijn weggehaald. Laat de gebruiker de app op beide apparaten openen en bij Account en online back-up op <b>Nu</b> tikken; kijk daarna opnieuw.')+'</div>'}
+ var vv=rec.map(function(o){return VS[o.id]}).filter(Boolean);
+ if(vv.length){var mist=vv.some(function(c){return c.k==='mist'}),acht=vv.some(function(c){return c.k==='achter'}),gel=vv.every(function(c){return c.k==='gelijk'});
+  if(mist)h+='<div style="font-size:13px;margin-top:6px;padding:7px 10px;border-radius:9px;background:#fff1dc;color:#7a4a00">Op een apparaat ontbreekt iets dat wel in het account staat (zie hierboven). Er gaat niets verloren: het account heeft alles.</div>';
+  else if(gel&&vv.length>1)h+='<div style="font-size:13px;margin-top:6px;padding:7px 10px;border-radius:9px;background:#dff3e6;color:#16693e">✓ Alle apparaten zijn gelijk met het account.</div>';
+  else if(acht)h+='<div class="mu" style="font-size:13px;margin-top:6px">Een apparaat dat de laatste tijd niet open was, loopt achter. Dat is normaal: het wordt bijgewerkt zodra de app daar weer open is.</div>'}
  if(oud.length)h+='<details style="margin-top:6px"><summary class="mu" style="cursor:pointer">Apparaten die al meer dan 30 dagen niet gezien zijn ('+oud.length+')</summary>'+oud.map(rij).join('')+'</details>';
  return h}
 async function toggle(el){var bl=el.querySelector('.bl'),uid=el.dataset.u,db0=el.querySelector('[data-det]');
@@ -2122,7 +2145,7 @@ async function toggle(el){var bl=el.querySelector('.bl'),uid=el.dataset.u,db0=el
  try{var u=USERS.filter(function(x){return x.uid===uid})[0]||{},q=await db.collection('users').doc(uid).collection('backups').orderBy('t','desc').get();
   var ar=null;try{ar=await db.collection('users').doc(uid).collection('archief').get()}catch(e){}
   var nb=0,nl=0;if(ar)ar.docs.forEach(function(d){var k=(d.data()||{}).k||'';if(k.indexOf('mit-wr:')===0)nb++;else if(k)nl++});
-  var syh='';try{syh=await syHtml(uid)}catch(e){}
+  var syh='';try{syh=await syHtml(uid,ar)}catch(e){}
   var o=uOn(uid,em),now=Date.now(),adm=isAdm(em);
   // Overzicht
   var ov='<div class="usum"><div><small>Nu</small>'+(o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span>':'niet in de app')+'</div><div><small>Laatst actief</small>'+(u.last?ee(ago(u.last))+'<br><span class="mu" style="font-size:12px">'+fd(u.last)+'</span>':'onbekend')+'</div>'+

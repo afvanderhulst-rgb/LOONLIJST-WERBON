@@ -1,3 +1,14 @@
+v257 (08-12-2026) – STORINGSDIENSTLIJST GAAT MEE MET DE WEEKLIJST (app)
+- Weeklijst > Verstuur naar leidinggevende > Verzenden: staat er op de storingsdienstlijst van dezelfde week iets ingevuld
+  (aangevinkte dienstdag, uren, onkosten of een regel) en is die nog niet verstuurd, dan vraagt de app eerst:
+  "Storingsdienstlijst gaat ook mee" met de week, periode (vr t/m do), aantal dagen dienst, uren en onkosten, en naar welk adres.
+  OK = beide worden verstuurd: de weeklijst naar de leidinggevende, de storingsdienstlijst (met verzamel-PDF) naar het vaste
+  kantooradres (storingen@), als twee aparte mails. "Alleen weeklijst" = zoals voorheen.
+- In het controle-overzicht staat vooraf ook "+ Storingsdienstlijst week ... gaat ook mee, naar ...".
+- Geen vraag als de storingsdienstlijst leeg is, al verstuurd is of al in de wachtrij staat, of als je vanaf het tabblad
+  Storingsdienst verstuurt. Geldt voor direct versturen (via de server); bij "Via mijn mail-app" staat in het overzicht dat de
+  storingsdienstlijst apart verstuurd moet worden.
+
 v256 (08-12-2026) – FOUTMELDING "Cannot set properties of null (setting 'innerHTML')" OPGELOST (app)
 - Kwam uit het welkomstscherm, stap "E-mailadres bevestigen": de app controleert daar eerst online of het adres al bevestigd
   is. Tikte de monteur intussen al op "Later" of "Terug", dan was het scherm weg als het antwoord terugkwam en werd dat als

@@ -1,7 +1,7 @@
 BEHEER ALS EIGEN APP: https://mit-beheer.web.app (beheer + hosting, 08-12-2026, "v262")
 - Beheer staat nu ook op een eigen adres, net als de kantoor-app (v190). Daardoor is het los te installeren: Chrome > ⋮ > App
   installeren (telefoon) of "Installeren als programma" (pc). Opent in een eigen venster, meteen in beheer.
-- Eigen icoon: donker met "MIT" en een rood blokje "BEHEER" (beheer-192.png, beheer-512.png, beheer-maskable-512.png).
+- Eigen icoon: rood met "MIT" en een blauw blokje "BEHEER" (beheer-192.png, beheer-512.png, beheer-maskable-512.png).
 - Techniek: build.mjs maakt dist-beheer (beheer.html als index.html, manifest beheer.webmanifest, kleine service worker
   sw-beheer.js -> sw.js: altijd live, zonder internet de laatst geladen pagina). firebase.json: derde site mit-beheer (zelfde
   beveiligingskoppen als de kantoor-app). De workflow "App naar Firebase Hosting" maakt de site de eerste keer zelf aan.

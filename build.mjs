@@ -97,7 +97,7 @@ const OUTB = 'dist-beheer';
 try {
   fs.rmSync(OUTB, { recursive: true, force: true }); fs.mkdirSync(OUTB, { recursive: true });
   const b = fs.readFileSync(path.join(OUT, 'beheer.html'), 'utf8').replace('<title>MIT Werkbon beheer</title>',
-    '<title>MIT Werkbon beheer</title>\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="beheer-192.png">\n<link rel="apple-touch-icon" href="beheer-192.png">\n<meta name="theme-color" content="#262c3a">\n<script>window.MIT_BP_SITE=1</script>');
+    '<title>MIT Werkbon beheer</title>\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="beheer-192.png">\n<link rel="apple-touch-icon" href="beheer-192.png">\n<meta name="theme-color" content="#c62828">\n<script>window.MIT_BP_SITE=1</script>');
   if (b.indexOf('MIT_BP_SITE=1') < 0) throw new Error('titel van beheer.html niet gevonden');
   fs.writeFileSync(path.join(OUTB, 'index.html'), b);
   fs.copyFileSync('beheer.webmanifest', path.join(OUTB, 'manifest.webmanifest'));

@@ -1,3 +1,9 @@
+v261 (08-12-2026) – SUPPORT: HERSTEL (app + server)
+- Supportvraag zonder schermafbeelding werd door Brevo geweigerd ("attachment is missing"): de server stuurde een lege lijst
+  bijlagen mee. Nu alleen bijlagen als die er zijn.
+- De knop Support op het startscherm stond op de telefoon onder elkaar (icoon, tekst, pijltje) doordat de algemene stijl van de
+  startschermknoppen voorging. Nu één nette regel zoals de kaart Tools.
+
 v260 (08-12-2026) – KNOP SUPPORT IN DE APP (app + server + beheer)
 - Startscherm: knop "🛟 Support – Probleem met de app? Meld het bij de beheerder" (onder Tools/Storingsdienst), en ook onder
   tandwieltje > Info: "Support vragen".

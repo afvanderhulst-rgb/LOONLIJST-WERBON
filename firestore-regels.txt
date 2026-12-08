@@ -71,6 +71,12 @@ service cloud.firestore {
       allow read, write: if request.auth != null && request.auth.uid == uid && magAccount() && !geblokkeerd();
       allow read: if isBeheerder();
     }
+    // v259: beheerder stuurt een testmelding naar een gebruiker (de server zet de uitslag erbij; beheer ruimt op)
+    match /users/{uid}/pushq/{id} {
+      allow create: if isBeheerder() && request.resource.data.keys().hasOnly(['soort', 'door', 't', 'van'])
+                    && request.resource.data.soort == 'test' && request.resource.data.door == 'beheer';
+      allow delete: if isBeheerder();
+    }
     match /monteurs/{uid} {
       allow read: if isKantoor() || isBeheerder();
       allow create, update: if isBeheerder()

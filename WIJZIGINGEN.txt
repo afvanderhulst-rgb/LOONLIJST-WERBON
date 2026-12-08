@@ -1,3 +1,10 @@
+v258 (08-12-2026) – WEEKLIJST: DIVERSEN MAG OOK LETTERS BEVATTEN (app)
+- Het vak "diversen" op de weeklijst (en storingsdienstlijst) heeft nu een gewoon toetsenbord, max. 14 tekens. Bijv. "V 8",
+  "ADV 4", "ziek 8" of gewoon "8". Op de PDF staat het precies zoals ingevuld; alleen een getal blijft opgemaakt als voorheen.
+- Meetellen (dagtotaal, weektotaal, controle 40 uur, Mijn bonnen > Weeklijsten, Verlof/ADV/ziek-overzicht): het getal in het
+  vak telt ("ADV 4" = 4 uur). Zonder getal ("ADV") telt het als 0.
+- De andere urenvakken houden het cijfertoetsenbord.
+
 v257 (08-12-2026) – STORINGSDIENSTLIJST GAAT MEE MET DE WEEKLIJST (app)
 - Weeklijst > Verstuur naar leidinggevende > Verzenden: staat er op de storingsdienstlijst van dezelfde week iets ingevuld
   (aangevinkte dienstdag, uren, onkosten of een regel) en is die nog niet verstuurd, dan vraagt de app eerst:

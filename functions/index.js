@@ -479,7 +479,7 @@ exports.mailKantoor = onRequest({
     replyTo: soort === 'klant' ? {email: kantoorAdres, name: 'MIT Installatietechniek'} : {email: em, name: naam || em},
     subject: onderwerp,
     textContent: bericht || onderwerp, // de status staat al in de tekst (tussen de tekst en de groet)
-    attachment: bijlagen,
+    ...(bijlagen.length ? {attachment: bijlagen} : {}), // v261: Brevo weigert een lege lijst (supportvraag zonder schermafbeelding)
     tags: [soort],
   };
   if (status.length) {

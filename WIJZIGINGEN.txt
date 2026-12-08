@@ -1,3 +1,17 @@
+BEHEER: SYNCHRONISATIE VERGELIJKT MET HET ACCOUNT (beheer, 08-12-2026)
+- Bij een gebruiker > Overzicht > "Synchronisatie tussen apparaten" stond vaak "De aantallen verschillen", ook als er niets mis
+  was (een apparaat dat een tijd dicht was, loopt gewoon achter; een web-app kan op de achtergrond niet bijwerken).
+- Nu wordt elk apparaat vergeleken met het account (archief) in plaats van met het andere apparaat:
+  * "✓ Gelijk met het account: x werkbonnen, y weeklijsten" (groen);
+  * "Loopt achter: in het account is na <tijd> nog iets gewijzigd ... Niets aan de hand." (grijs) als een ander apparaat na
+    de laatste synchronisatie van dit apparaat nog iets wijzigde;
+  * "x nieuw op dit apparaat, nog niet in het account" (grijs);
+  * "Mist x werkbonnen" (oranje) alleen als het apparaat iets mist dat al in het account stond toen het synchroniseerde:
+    dan is er echt iets aan de hand (laat de gebruiker op dat apparaat op Nu tikken).
+- Oude verstuurde bonnen buiten de bewaartermijn tellen niet mee (die horen niet op een apparaat), weggegooide bonnen ook niet.
+  Een eigen back-up van het apparaat telt niet als "achterlopen".
+- Staat synchroniseren uit voor de gebruiker, dan wordt niet vergeleken. Geen nieuwe app-versie nodig.
+
 BEHEER OVERZICHTELIJKER (beheer, 07-12-2026)
 - Gebruikers: één overzicht in plaats van grote kaarten. Per regel: naam en e-mail (met labels beheerder/kantoor/extern/
   geblokkeerd/fouten), "Nu / laatst actief" (groen stipje + scherm als hij nu in de app zit, oranje = achtergrond), laatste

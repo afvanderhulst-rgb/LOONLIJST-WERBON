@@ -4,7 +4,7 @@ Kort en actueel. Wat er per versie veranderde (en oude uitleg) staat in WIJZIGIN
 1. ADRESSEN
 - App voor monteurs:      https://mit-werkbon.web.app
 - Kantoor-app:            https://mit-kantoor.web.app   (planning, agenda, rooster, bonnen klaarzetten, zoeken, aandacht)
-- Beheer:                 https://mit-werkbon.web.app/beheer.html  (toegang, instellingen, systeem, info)
+- Beheer:                 https://mit-beheer.web.app  (eigen app, te installeren; ook nog op mit-werkbon.web.app/beheer.html)
 - Code:                   GitHub, repository loonlijst-werbon (map met index.html bovenin)
 - Firebase-project:       backup-loonlijst-werkbon-mit (Firestore europe-west4, servercode europe-west1)
 - Overzicht van alle sites met knop Kopiëren: beheer > Info > Websites.
@@ -50,6 +50,8 @@ Groen vinkje = online. Rood = klik erop en lees de laatste regels; de vorige ver
 6. EENMALIG NOG TE DOEN (beheerder)
 - KLAAR (24-11-2026): Firebase > Authentication > Authorized domains bevat mit-werkbon.web.app en mit-kantoor.web.app.
 - KLAAR (24-11-2026): reCAPTCHA-sleutel van MIT Werkbon heeft mit-werkbon.web.app en mit-kantoor.web.app.
+- Beheer-app (v262, 08-12-2026): mit-beheer.web.app toevoegen bij Firebase > Authentication > Settings > Authorized domains
+  én bij de reCAPTCHA-sleutel van MIT Werkbon (Domains; de bestaande sleutel bewerken, geen nieuwe maken).
 - App Check: na 1-2 weken met bijna alles "verified" bij APIs op Enforce zetten (Firebase console > App Check).
   Wie nog niet klaar is: beheer > Systeem.
 - KLAAR (24-11-2026): serviceaccount github-deploy heeft geen rol Eigenaar meer, alleen de rollen om te publiceren

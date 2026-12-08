@@ -33,5 +33,8 @@ jobs:
       - name: Site voor de kantoor-app (eenmalig aanmaken)
         run: |
           npx --yes firebase-tools@latest hosting:sites:create mit-kantoor --project backup-loonlijst-werkbon-mit --non-interactive || echo "Site bestaat al of de naam is bezet (zie hierboven)"
+      - name: Site voor de beheer-app (eenmalig aanmaken)
+        run: |
+          npx --yes firebase-tools@latest hosting:sites:create mit-beheer --project backup-loonlijst-werkbon-mit --non-interactive || echo "Site bestaat al of de naam is bezet (zie hierboven)"
       - name: Publiceren
         run: npx --yes firebase-tools@latest deploy --only hosting --project backup-loonlijst-werkbon-mit --non-interactive

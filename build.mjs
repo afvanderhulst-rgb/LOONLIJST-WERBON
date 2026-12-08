@@ -91,6 +91,22 @@ try {
   console.log('Kantoor-app klaar in ' + OUTK + '/.');
 } catch (e) { console.warn('LET OP: dist-kantoor kon niet worden gemaakt:', e && e.message); }
 
+// v262: beheer ook op een EIGEN adres (Firebase-site mit-beheer, map dist-beheer), zodat beheer als eigen app te installeren is
+// (op mit-werkbon.web.app/beheer.html zegt de browser dat de werkbon-app al geinstalleerd is).
+const OUTB = 'dist-beheer';
+try {
+  fs.rmSync(OUTB, { recursive: true, force: true }); fs.mkdirSync(OUTB, { recursive: true });
+  const b = fs.readFileSync(path.join(OUT, 'beheer.html'), 'utf8').replace('<title>MIT Werkbon beheer</title>',
+    '<title>MIT Werkbon beheer</title>\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="beheer-192.png">\n<link rel="apple-touch-icon" href="beheer-192.png">\n<meta name="theme-color" content="#262c3a">\n<script>window.MIT_BP_SITE=1</script>');
+  if (b.indexOf('MIT_BP_SITE=1') < 0) throw new Error('titel van beheer.html niet gevonden');
+  fs.writeFileSync(path.join(OUTB, 'index.html'), b);
+  fs.copyFileSync('beheer.webmanifest', path.join(OUTB, 'manifest.webmanifest'));
+  for (const f of ['fb.js', 'libs.js', 'rooster.js', 'agenda-parse.js', 'firebase-config.js', 'beheer-192.png', 'beheer-512.png', 'beheer-maskable-512.png', 'icon-192.png']) fs.copyFileSync(f, path.join(OUTB, f));
+  fs.copyFileSync('sw-beheer.js', path.join(OUTB, 'sw.js'));
+  fs.cpSync(LIB, path.join(OUTB, 'lib'), { recursive: true });
+  console.log('Beheer-app klaar in ' + OUTB + '/.');
+} catch (e) { console.warn('LET OP: dist-beheer kon niet worden gemaakt:', e && e.message); }
+
 fs.writeFileSync(`${LIB}/manifest.json`, JSON.stringify({ gebouwd: new Date().toISOString(), bestanden: log.filter(f => f.startsWith('lib/')), ontbreekt: miss }, null, 1));
 console.log(`Klaar: ${log.length} bestanden in ${OUT}/.`);
 if (miss.length) console.warn('Niet gevonden (app gebruikt hiervoor de externe terugval):', miss.join(', '));

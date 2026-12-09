@@ -764,6 +764,93 @@ if(KP){(function(){try{var tch=('ontouchstart' in window)||navigator.maxTouchPoi
  if(!(tch&&sw<=900&&iw>sw*1.25&&!/iPad|iPhone|Macintosh/.test(navigator.userAgent)))return;var el=document.createElement('div');el.className='card';el.style.cssText='border:2px solid #b3402f;background:#b3402f12;font-size:16px';
  el.innerHTML='<b style="font-size:18px">De kantoor-app staat op "desktopsite"</b><br>Daardoor is de pagina breder dan je scherm. Zo zet je het uit:<ol style="margin:8px 0 6px 20px;padding:0"><li>Open <b>Chrome</b>.</li><li>Tik rechtsboven op <b>⋮</b> &gt; <b>Instellingen</b> &gt; <b>Site-instellingen</b> &gt; <b>Desktopsite</b>.</li><li>Zet het <b>uit</b> (of haal mit-kantoor.web.app uit de uitzonderingen).</li><li>Sluit de kantoor-app helemaal af en open hem opnieuw.</li></ol>Staat er in Chrome bij ⋮ een vinkje bij <b>Desktopsite</b>? Haal dat ook weg.';
  var m=document.querySelector('main');m.insertBefore(el,m.firstChild)}catch(e){}})()}
+/* v269: Support-knop in de kantoor-app (zijbalk > Support, en bovenaan Instellingen kantoor). Beschrijving, tot 3 schermafbeeldingen en
+   (standaard aan) technische gegevens; via de server (mailKantoor, soort support, bron kantoor) naar de beheerder,
+   onderwerp "Support aanvraag kantoor (<naam>)"; beantwoorden gaat naar de kantoor-collega. */
+var KSUP_ADRES='arjan@mit-installatietechniek.com';
+if(KP){(function(){var FOTO=[],MAXF=3,HK='mit-k-errhist';
+ // laatste fouten in de kantoor-app op deze computer bewaren (gaan mee met een supportvraag)
+ var zet=function(soort,m,src){try{var L=JSON.parse(localStorage.getItem(HK)||'[]'),k=String(m||'').slice(0,240),x=L.filter(function(y){return y.msg===k})[0];
+  if(x){x.n=(x.n||1)+1;x.t2=Date.now()}else L.push({t:Date.now(),soort:soort,msg:k,src:String(src||'').slice(0,120)});localStorage.setItem(HK,JSON.stringify(L.slice(-15)))}catch(e){}};
+ window.addEventListener('error',function(e){if(e&&e.message)zet('vastloper',e.message,(e.filename||'').split('/').pop()+(e.lineno?':'+e.lineno:''))});
+ window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;zet('fout',(r&&(r.message||r.code))||String(r||''),'')});
+ var st=document.createElement('style');st.textContent='#kSupOv{position:fixed;inset:0;background:#0008;z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}#kSupOv[hidden]{display:none}'+
+  '#kSupOv .card{width:100%;max-width:540px;max-height:94vh;overflow:auto;margin:0}#kSupOv textarea{width:100%;min-height:110px;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}'+
+  '.ksupf{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.ksupth{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1px solid var(--bd)}.ksupth img{width:100%;height:100%;object-fit:cover}'+
+  '.ksupth button{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:16px;line-height:1;cursor:pointer}'+
+  '.ksupadd{width:84px;height:84px;border:2px dashed var(--bd);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--mu);cursor:pointer}'+
+  '.ksupn{background:var(--ac2);border-radius:10px;padding:9px 11px;margin:10px 0;font-size:14px;line-height:1.45}.ksupe{color:var(--er);font-weight:600;margin:6px 0}'+
+  '.ksupk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:15px}.ksupk input{width:20px;height:20px;margin-top:2px;flex:none}'+
+  '.ksupb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--ac2);border:1px solid var(--bd);border-radius:12px;padding:11px 13px;margin:12px 0 4px;font:inherit;color:var(--tx);cursor:pointer}.ksupb b{display:block}.ksupb small{color:var(--mu)}';
+ document.head.appendChild(st);
+ var J=function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+ var fd=function(t){if(!t)return '';var d=new Date(+t),p=function(n){return ('0'+n).slice(-2)};return d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())};
+ var me=function(){try{return auth.currentUser||null}catch(e){return null}};
+ var naam=function(){var u=me();if(!u)return '';var n='';try{if(typeof USERS!=='undefined')USERS.forEach(function(x){if(!n&&x&&x.uid===u.uid&&x.naam)n=x.naam})}catch(e){}return String(n||u.displayName||u.email||'').trim()};
+ var devNaam=function(){var u=navigator.userAgent||'',ios=/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),
+  os=/Android/i.test(u)?(/Mobile/i.test(u)?'Android-telefoon':'Android-tablet'):ios?(/iPhone|iPod/i.test(u)?'iPhone':'iPad'):/Windows/i.test(u)?'Laptop/pc (Windows)':/Mac OS X|Macintosh/i.test(u)?'Mac':'Apparaat',
+  br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari/.test(u)?'Safari':'browser',sa=false;
+  try{sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}
+  return os+' · '+br+(sa?' (als app geïnstalleerd)':' (in de browser)')};
+ var TABN={d:'Dashboard',b:'Bonnen klaarzetten',p:'Planning',z:'Zoeken',a:'Aandacht',r:'Rooster',w:'Weeklijsten'};
+ async function diag(){var L=[],p=function(k,v){if(v!==''&&v!=null)L.push(k+': '+v)},u=me();
+  p('App','kantoor-app · '+location.host+location.pathname+(document.lastModified?' · pagina van '+document.lastModified:''));p('Toestel',devNaam());p('Browser',String(navigator.userAgent||'').slice(0,220));
+  p('Scherm',innerWidth+'×'+innerHeight+' (x'+(window.devicePixelRatio||1)+')');p('Internet',navigator.onLine?'ja':'NEE');
+  p('Account',u?(u.email+' · e-mail '+(u.emailVerified?'bevestigd':'NIET bevestigd')):'niet ingelogd');
+  try{p('Rol',typeof ROLE!=='undefined'?ROLE:'')}catch(e){}
+  try{p('Tabblad',TABN[TAB]||TAB)}catch(e){}
+  try{var a=$('kstT'),b=$('kstS');p('Status',((a&&a.textContent)||'')+((b&&b.textContent)?' · '+b.textContent:''))}catch(e){}
+  try{p('Meldingen op deze computer',window.Notification?({granted:'toegestaan',denied:'GEBLOKKEERD',default:'nog niet gevraagd'}[Notification.permission]||Notification.permission):'niet ondersteund')}catch(e){}
+  var F=J(HK,[]).slice(-10).reverse();p('Laatste fouten op deze computer',F.length?F.length:'geen');
+  F.forEach(function(x){L.push('  - '+fd(x.t2||x.t)+' · '+x.soort+' · '+x.msg+(x.src?' ('+x.src+')':'')+((x.n||1)>1?' ×'+x.n:''))});
+  p('Tijd op deze computer',fd(Date.now())+' ('+(Intl.DateTimeFormat().resolvedOptions().timeZone||'')+')');
+  return L.map(function(x){return String(x).slice(0,380)}).slice(0,70)}
+ function laadImg(file){return new Promise(function(ok,no){var u=URL.createObjectURL(file),im=new Image();im.onload=function(){ok({im:im,u:u})};im.onerror=function(){URL.revokeObjectURL(u);no(new Error('geen afbeelding'))};im.src=u})}
+ function blobVan(c,q){return new Promise(function(r){c.toBlob(r,'image/jpeg',q)})}
+ async function klein(file){var x=await laadImg(file),w=x.im.naturalWidth,h=x.im.naturalHeight,m=Math.max(w,h),f=m>1800?1800/m:1,c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*f));c.height=Math.max(1,Math.round(h*f));var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(x.im,0,0,c.width,c.height);URL.revokeObjectURL(x.u);
+  var q=.85,b=await blobVan(c,q);while(b&&b.size>2.5*1048576&&q>.45){q-=.15;b=await blobVan(c,q)}if(!b)throw new Error('omzetten mislukt');return b}
+ function b64(blob){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(',')[1]||'')};r.onerror=function(){no(r.error)};r.readAsDataURL(blob)})}
+ async function plak(files){var er=$('kSupE');for(var i=0;i<files.length&&FOTO.length<MAXF;i++){try{var b=await klein(files[i]);FOTO.push({blob:b,url:URL.createObjectURL(b),name:'schermafbeelding-'+(FOTO.length+1)+'.jpg'})}catch(e){if(er)er.textContent='Dit bestand is geen afbeelding: '+(files[i].name||'')}}
+  if(files.length>MAXF&&er)er.textContent='Maximaal '+MAXF+' schermafbeeldingen.';fotos()}
+ function fotos(){var el=$('kSupF');if(!el)return;el.innerHTML=FOTO.map(function(f,i){return '<div class="ksupth"><img src="'+f.url+'" alt="Schermafbeelding '+(i+1)+'"><button type="button" data-ksx="'+i+'" aria-label="Weghalen">×</button></div>'}).join('')+
+  (FOTO.length<MAXF?'<label class="ksupadd"><input type="file" accept="image/*" multiple id="kSupIn" hidden>＋<br>Toevoegen</label>':'');
+  el.querySelectorAll('[data-ksx]').forEach(function(b){b.onclick=function(){var i=+b.dataset.ksx;try{URL.revokeObjectURL(FOTO[i].url)}catch(e){}FOTO.splice(i,1);fotos()}});
+  var inp=$('kSupIn');if(inp)inp.onchange=function(){var L=[].slice.call(inp.files||[]);inp.value='';plak(L)}}
+ function sluit(){var o=$('kSupOv');if(o)o.hidden=true;FOTO.forEach(function(f){try{URL.revokeObjectURL(f.url)}catch(e){}});FOTO=[]}
+ function open(){try{$('ksDlg').hidden=true}catch(e){}var o=$('kSupOv');if(!o){o=document.createElement('div');o.id='kSupOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Support vragen');document.body.appendChild(o)}
+  FOTO=[];var nm=naam(),u=me(),em=(u&&u.email)||'';
+  o.innerHTML='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">🛟 Support vragen</b><button class="btn sm" type="button" id="kSupX">Sluiten</button></div>'+
+   '<p class="mu" style="margin:6px 0 10px">Gaat er iets mis in de kantoor-app? Beschrijf het kort. De beheerder krijgt je bericht per mail.</p>'+
+   '<label for="kSupT"><b>Wat gaat er mis? *</b></label><textarea id="kSupT" maxlength="2000" placeholder="Bijv. bij het inlezen van de agenda van week 50 krijg ik een foutmelding."></textarea>'+
+   '<b style="display:block;margin-top:10px">Schermafbeeldingen (max. '+MAXF+')</b><div id="kSupF" class="ksupf"></div>'+
+   '<p class="mu" style="font-size:13px;margin:0">Tip op de computer: maak een schermafbeelding met <b>Windows-toets + Shift + S</b> en plak hem hier met <b>Ctrl + V</b>. Op de telefoon: kies hem uit je foto\'s.</p>'+
+   '<label class="ksupk"><input type="checkbox" id="kSupD" checked><span><b>Technische gegevens meesturen</b><br><span class="mu" style="font-size:13.5px">Computer en browser, tabblad, verbinding en de laatste fouten in de kantoor-app. Geen klantgegevens.</span></span></label>'+
+   '<div class="ksupn">Naar: <b>'+ee(KSUP_ADRES)+'</b><br>Onderwerp: <b>Support aanvraag kantoor ('+ee(nm||em||'kantoor')+')</b><br><span class="mu">Antwoord komt in jouw mailbox'+(em?' ('+ee(em)+')':'')+'.</span></div>'+
+   '<div id="kSupE" class="ksupe"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" type="button" id="kSupC">Annuleer</button><button class="btn pr" type="button" id="kSupS">Versturen</button></div></div>';
+  o.hidden=false;fotos();try{$('kSupT').focus()}catch(e){}$('kSupT').oninput=function(){var er=$('kSupE');if(er&&/Beschrijf/.test(er.textContent))er.textContent=''};
+  o.onclick=function(e){if(e.target===o)sluit()};$('kSupX').onclick=sluit;$('kSupC').onclick=sluit;
+  o.onpaste=function(e){var it=[].slice.call((e.clipboardData&&e.clipboardData.items)||[]).filter(function(x){return x.kind==='file'&&/^image\//.test(x.type)}).map(function(x){return x.getAsFile()}).filter(Boolean);if(it.length){e.preventDefault();plak(it)}};
+  $('kSupS').onclick=async function(){var b=this,t=$('kSupT').value.trim(),er=$('kSupE');er.textContent='';
+   if(t.length<5){er.textContent='Beschrijf eerst wat er misgaat.';$('kSupT').focus();return}
+   var tot=0;FOTO.forEach(function(f){tot+=f.blob.size||0});if(tot>9*1048576){er.textContent='De schermafbeeldingen zijn samen te groot. Haal er een weg.';return}
+   var u=me();if(!u){er.textContent='Je bent niet ingelogd.';return}
+   b.disabled=true;b.textContent='Versturen…';
+   try{var D=$('kSupD').checked?await diag():[],fo=[];for(var i=0;i<FOTO.length;i++)fo.push({name:FOTO[i].name,data:await b64(FOTO[i].blob)});
+    var tok=await u.getIdToken(),C=window.MIT_FIREBASE||{},r=await fetch(C.mailUrl||('https://europe-west1-'+C.projectId+'.cloudfunctions.net/mailKantoor'),{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
+     body:JSON.stringify({soort:'support',bron:'kantoor',id:'ksup-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),to:'beheerder',subject:'Support aanvraag kantoor',naam:nm||em,text:t,diag:D,fotos:fo})}),j={};
+    try{j=await r.json()}catch(x){}
+    if(!r.ok||!j.ok)throw new Error(j.fout||('server '+r.status));
+    FOTO.forEach(function(f){try{URL.revokeObjectURL(f.url)}catch(x){}});FOTO=[];
+    o.querySelector('.card').innerHTML='<div style="text-align:center;padding:10px 4px"><div style="font-size:42px">✅</div><b style="font-size:18px">Je supportvraag is verstuurd</b><p class="mu">De beheerder ('+ee(KSUP_ADRES)+') krijgt hem per mail. Het antwoord komt in jouw mailbox.</p><button class="btn pr" type="button" id="kSupOk">OK</button></div>';$('kSupOk').onclick=sluit}
+   catch(e){var m=(e&&e.message)||String(e);er.innerHTML=ee('Versturen lukte niet: '+(/Failed to fetch|NetworkError|Load failed/i.test(m)?(navigator.onLine?'de server gaf geen antwoord':'geen internet'):String(m).replace(/\.$/,''))+'.')+' <a href="mailto:'+KSUP_ADRES+'?subject='+encodeURIComponent('Support aanvraag kantoor ('+(nm||em)+')')+'&body='+encodeURIComponent(t.slice(0,1500))+'">Via je mail-app</a>'}
+   finally{if(b.isConnected){b.disabled=false;b.textContent='Versturen'}}}}
+ window.kSupport={open:open,diag:diag};
+ // zijbalk (computer): Support boven Instellingen
+ try{var f=document.querySelector('#kside .ksf');if(f&&!$('ksfS')){var bt=document.createElement('button');bt.type='button';bt.id='ksfS';bt.innerHTML='<span style="width:20px;text-align:center;font-size:17px">🛟</span>Support';bt.onclick=open;f.insertBefore(bt,f.firstChild)}}catch(e){}
+ // Instellingen kantoor (ook op de telefoon): knop bovenaan
+ try{var dl=$('ksDlg'),c=dl&&dl.querySelector('.card'),h=c&&c.firstElementChild;if(h&&!$('ksSup')){var kb=document.createElement('button');kb.type='button';kb.id='ksSup';kb.className='ksupb';kb.innerHTML='<span style="font-size:22px">🛟</span><span><b>Support vragen</b><small>Probleem met de kantoor-app? Meld het bij de beheerder</small></span>';kb.onclick=open;h.parentNode.insertBefore(kb,h.nextSibling)}}catch(e){}
+})()}
 // v244 (kantoor): dashboard: aantallen per soort onder de tegel Aandachtspunten, en een tegel Weeklijsten
 function dAChips(){var L=aItems().filter(function(x){return !AFG[x.key]}),K=[['corr','correctie','#fdeaea','#b3261e'],['open','geen werkbon','#fff1dc','#9a5a00'],['klaar','niet opgehaald','#fff1dc','#9a5a00'],['nietg','niet gereed/REP','#fdeaea','#b3261e'],['mis','gegevens ontbreken','#e8eefc','#1f4fbf'],['mail','mail mislukt','#fdeaea','#b3261e']];
  var h=K.map(function(k){var n=L.filter(function(x){return x.g===k[0]}).length;return n?'<span style="background:'+k[2]+';color:'+k[3]+'">'+n+' '+k[1]+'</span>':''}).join('');return h?'<div class="dchips">'+h+'</div>':''}

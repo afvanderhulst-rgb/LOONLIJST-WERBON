@@ -1,3 +1,10 @@
+v263 (09-12-2026) – AFRONDEN: GROEN BOLLETJE ALS VERSTUURD + WERK GEREED, MELDING HANDTEKENING KLANT (app)
+- Het bolletje bij het tabblad Afronden (en het laatste stuk van de voortgangsbalk) is nu groen als de bon naar kantoor is
+  verstuurd én Werk gereed op Ja staat. Een reparatiemelding maakt niet uit. Niet verstuurd, of Werk gereed Nee/leeg: niet groen.
+  (Was: groen als beide handtekeningen gezet waren, los van versturen.)
+- Onder "Handtekening klant" staat een oranje melding "⚠ Handtekening klant ontbreekt. Laat de klant tekenen voor akkoord van de
+  uren." zolang de klant niet getekend heeft; weg zodra er getekend is. Versturen kan nog steeds zonder (zoals voorheen).
+
 KANTOOR-APP EN BEHEER: PDF OPENEN OP DE TELEFOON (kantoor + beheer, 09-12-2026)
 - Melding: op de telefoon opende "Verstuurde werkbon (PDF)" soms niet, zonder foutmelding (bij meerdere bonnen).
   Oorzaak: de PDF werd in een nieuw venster geopend met een tijdelijke (blob-)link. Op Android, zeker in de geïnstalleerde

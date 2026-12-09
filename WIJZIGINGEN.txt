@@ -1,3 +1,12 @@
+v267 (09-12-2026) – ALLEEN GELDIGE TIJDEN (app) + BEHEER: "EERDER" BLIJFT OPEN (beheer)
+- Werkbon > Uren: een tijd moet bestaan: uren 00 t/m 23, minuten 00 t/m 59. Typ je bijv. 60.00, 25:30 of 12.75, dan wordt het
+  vak bij het verlaten leeggemaakt en rood, met de melding '"60:00" is geen geldige tijd. Uren 00 t/m 23, minuten 00 t/m 59
+  (bijv. 07:30)'. Geldt voor begin/einde reistijd en begin/eindtijd. (Eerder bleef zo'n tijd gewoon staan.)
+- Afronden: staat er in een oudere bon nog een ongeldige tijd, dan staat er in het rood "Ongeldige tijd bij <dag>: eindtijd
+  "60:00" (uren 00-23, minuten 00-59)"; eerst aanpassen.
+- Beheer > Gebruikers > Online-overzicht: "Eerder (laatste 7 dagen)" klapte na een paar seconden weer dicht doordat de kaart
+  live opnieuw getekend wordt. Nu blijft hij open (of dicht) zoals je hem zette.
+
 v266 (09-12-2026) – ROUTE: KIES GOOGLE MAPS OF WAZE (app)
 - Tik op "Route" (kaart Vandaag, Mijn planning, klaargezette bonnen): onderin verschijnt "Route naar <adres>" met de keuze
   Google Maps of Waze (op de iPhone ook Apple Kaarten), en Annuleer. De gekozen app opent met de route naar het adres.

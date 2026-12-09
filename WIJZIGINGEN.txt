@@ -1,3 +1,11 @@
+v264 (09-12-2026) – IPHONE: PDF BLEEF NIET WIT BIJ INZOOMEN (app + kantoor/beheer)
+- Melding: op de iPhone werd het PDF-voorbeeld wit als je inzoomde (vergrootte); op Android niet.
+  Oorzaak: de pagina's stonden als tekenvlak (canvas) in beeld. Safari op de iPhone heeft maar beperkt geheugen voor
+  tekenvlakken en gooit ze bij inzoomen weg: wit.
+- Nu wordt elke pagina na het tekenen een gewone afbeelding (het tekenvlak wordt meteen vrijgegeven), in hogere resolutie
+  (3x de schermbreedte, max. 2400 px), zodat inzoomen ook scherp blijft. Geldt voor: voorbeeld van de werkbon bij Afronden,
+  "PDF bekijken" bij de weeklijst, en de PDF-viewer op de telefoon in de kantoor-app en beheer.
+
 v263 (09-12-2026) – AFRONDEN: GROEN BOLLETJE ALS VERSTUURD + WERK GEREED, MELDING HANDTEKENING KLANT (app)
 - Het bolletje bij het tabblad Afronden (en het laatste stuk van de voortgangsbalk) is nu groen als de bon naar kantoor is
   verstuurd én Werk gereed op Ja staat. Een reparatiemelding maakt niet uit. Niet verstuurd, of Werk gereed Nee/leeg: niet groen.

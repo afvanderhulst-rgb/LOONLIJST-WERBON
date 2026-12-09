@@ -1,3 +1,8 @@
+v266 (09-12-2026) – ROUTE: KIES GOOGLE MAPS OF WAZE (app)
+- Tik op "Route" (kaart Vandaag, Mijn planning, klaargezette bonnen): onderin verschijnt "Route naar <adres>" met de keuze
+  Google Maps of Waze (op de iPhone ook Apple Kaarten), en Annuleer. De gekozen app opent met de route naar het adres.
+- Het tabblad Opdracht in de werkbon had al twee losse knoppen (Route (Google Maps) en Waze); die blijven direct werken.
+
 v265 (09-12-2026) – AFGESLOTEN WERKBON VERGRENDELD (app)
 - Is een werkbon naar kantoor verstuurd én staat Werk gereed op Ja, dan is hij afgesloten: alle vakjes en knoppen in de bon
   staan uit (ook Ja/Nee, uren, materialen, foto's, handtekeningen en "Afronden: PDF maken en versturen"). Bovenaan staat een

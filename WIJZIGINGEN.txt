@@ -1,3 +1,18 @@
+v268 (09-12-2026) – REISTIJD NAAR DE VOLGENDE KLUS NIET MEER DUBBEL (app + kantoor)
+- Regel: reistijd hoort bij de bon waar je naartoe rijdt. Einde reistijd alleen bij de laatste bon van de dag (rit naar huis).
+- Werkbon > Uren: onder "Einde reistijd" staat die uitleg. Een oranje melding als:
+  * deze bon een einde reistijd heeft en dezelfde rit ook als aanvang reistijd op een latere bon staat ("Dubbel: de rit
+    11:00–11:30 staat ook als aanvang reistijd op bon ... Haal de einde reistijd hier weg.");
+  * deze bon een einde reistijd heeft terwijl er die dag nog een bon na komt ("De rit daarheen hoort daar als aanvang
+    reistijd");
+  * op de volgende bon: de vorige bon heeft dezelfde rit al als einde reistijd ("Dat is dezelfde rit; de aanvang reistijd hier
+    is juist"). Handig als de eerste bon al verstuurd/afgesloten is.
+  Het is een waarschuwing; afronden en versturen blijft mogelijk.
+- Weeklijst: per dag telt elke minuut reistijd maar één keer. Staat een rit op twee bonnen, dan telt hij bij de bon waar je
+  heen reed (aanvang reistijd); reistijd die over de werktijd van een andere bon valt telt ook niet. Ook voor oudere bonnen
+  (de app zoekt de tijden op in de bon) zodra een bon van die dag opnieuw wordt opgeslagen.
+- Kantoor-app: Planning (gewerkte uren per monteur) en Zoeken > Overzicht naar Excel rekenen op dezelfde manier.
+
 v267 (09-12-2026) – ALLEEN GELDIGE TIJDEN (app) + BEHEER: "EERDER" BLIJFT OPEN (beheer)
 - Werkbon > Uren: een tijd moet bestaan: uren 00 t/m 23, minuten 00 t/m 59. Typ je bijv. 60.00, 25:30 of 12.75, dan wordt het
   vak bij het verlaten leeggemaakt en rood, met de melding '"60:00" is geen geldige tijd. Uren 00 t/m 23, minuten 00 t/m 59

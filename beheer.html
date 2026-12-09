@@ -1137,6 +1137,11 @@ function urTxt(m){return String(Math.round(m/15)/4).replace('.',',')+' u'}
 function dagUren(L){var R=L.map(function(d){var a=hmM(d.ws),z=hmM(d.we),rs=hmM(d.rs),re=hmM(d.re);if(a==null||z==null||z<=a)return null;
   return {d:d,a:a,z:z,st:rs!=null&&rs<=a?rs:a,wu:Math.max(0,z-a-(+d.pz||0)),rh:rs!=null&&a>rs?a-rs:0,rr:re!=null&&re>z?re-z:0,werk:0,ru:0}}).filter(Boolean);
  if(!R.length)return R;R.sort(function(x,y){return x.st-y.st||x.a-y.a});
+ // v268: dezelfde rit op twee bonnen (einde reistijd van bon 1 en aanvang reistijd van bon 2) telt maar één keer; de aanvang
+ // reistijd van de bon waar hij heen rijdt gaat voor. Reistijd die over werktijd van een andere bon valt telt ook niet.
+ var cov=R.map(function(r){return [r.a,r.z]}),free=function(a,b){var sg=[[a,b]];cov.forEach(function(c){var n=[];sg.forEach(function(x){if(c[1]<=x[0]||c[0]>=x[1]){n.push(x);return}if(c[0]>x[0])n.push([x[0],c[0]]);if(c[1]<x[1])n.push([c[1],x[1]])});sg=n});return sg.reduce(function(t,x){return t+x[1]-x[0]},0)},q=[];
+ R.forEach(function(r){if(r.rh)q.push({r:r,h:1,a:r.a-r.rh,b:r.a});if(r.rr)q.push({r:r,h:0,a:r.z,b:r.z+r.rr})});
+ q.sort(function(p,o){return (o.h-p.h)||(p.a-o.a)});q.forEach(function(x){x.r[x.h?'rh':'rr']=free(x.a,x.b);cov.push([x.a,x.b])});
  var fr=R.filter(function(r){return r.rh>0})[0]||R[0],ls=R.filter(function(r){return r.rr>0}).sort(function(x,y){return y.z-x.z})[0]||R.slice().sort(function(x,y){return y.z-x.z})[0];
  R.forEach(function(r){r.werk=r.wu+(r!==fr?r.rh:0)+(r!==ls?r.rr:0)});ls.ru=Math.max(0,fr.rh+ls.rr-60);return R}
 function urenWeek(uid,ds){var gw={},pl={},gz={},dg={};ds.forEach(function(x){gw[x]=0;pl[x]=0;dg[x]=[]});

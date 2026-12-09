@@ -253,6 +253,12 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
 
 .cbh .cbv.r{background:#fde8e8;color:#b42318}
 @media (max-width:640px){body:not(.kp) .tabs{flex-wrap:wrap;overflow:visible}body:not(.kp) .tabs button{padding:7px 11px;font-size:14px}}
+#pdfV{position:fixed;inset:0;z-index:99990;background:#525659;display:flex;flex-direction:column}#pdfV[hidden]{display:none}
+#pdfV .pvh{display:flex;gap:6px;align-items:center;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#1a147f;color:#fff}
+#pdfV .pvh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#pdfV .pvh button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:8px 11px;font:inherit;font-size:14px;cursor:pointer;min-width:38px}
+#pdfV .pvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}#pdfV canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#pdfV .pvm{color:#fff;text-align:center;padding:30px 16px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -1061,8 +1067,8 @@ function drawSent(){var el=$('bsent');if(!el)return;if(el.contains(document.acti
    return '<div style="padding:10px 0;border-top:1px solid var(--bd)"><b>'+ee(gTitle(o.g,o.bestand))+'</b> '+tag(o)+
     '<div class="mu">Voor <b>'+ee(wie)+'</b> · '+ee(fd(o.t))+' door '+ee(o.door||'?')+(o.via==='mail'?' · per mail':'')+((o.bijl&&o.bijl.length)?' · 📎 '+o.bijl.length+(o.bijl.length===1?' bijlage':' bijlagen'):'')+'</div>'+(o.opm?'<div>Opmerking: '+ee(o.opm)+'</div>':'')+
     '<div class="tools" style="margin:6px 0 0;flex-wrap:wrap">'+acties(o,i)+'</div></div>'}).join('');
- el.querySelectorAll('[data-sp]').forEach(function(b){b.onclick=async function(){var o=SENT[+b.dataset.sp],w=window.open('','_blank');b.disabled=true;
-  try{var bl=await pdfOf(o.ref,o.parts),url=URL.createObjectURL(bl);if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}});
+ el.querySelectorAll('[data-sp]').forEach(function(b){b.onclick=async function(){var o=SENT[+b.dataset.sp],w=pdfVenster();b.disabled=true;
+  try{var bl=await pdfOf(o.ref,o.parts);await pdfTonen(w,bl,o.bestand||'Werkbon')}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}});
  el.querySelectorAll('[data-sm]').forEach(function(s){s.onchange=async function(){var o=SENT[+s.dataset.sm],u=USERS.filter(function(x){return x.uid===s.value})[0];s.blur();if(!u)return;
   try{await o.ref.set({voor:u.uid,voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||''},{merge:true});blog('verplaatst',o,u.naam||u.email);kToast('Verplaatst naar '+(u.naam||u.email)+'.',4000);loadSent()}catch(e){alert0(err(e))}}});
  el.querySelectorAll('[data-sc]').forEach(function(b){b.onclick=function(){kopDlg(SENT[+b.dataset.sc])}});
@@ -1173,7 +1179,7 @@ function plDlg(id){var o=plO(id),dl=$('plDlg');if(!o)return;var g=o.g||{},a=Stri
   b.disabled=true;if(await plZet(id,{voor:m,pd:dd,pt:$('pdT').value,opm:$('pdO').value.trim()}))dl.hidden=true;else b.disabled=false};
  if($('pdU'))$('pdU').onclick=async function(){this.disabled=true;if(await plZet(id,{pd:'',pt:''}))dl.hidden=true};
  $('pdK').onclick=function(){dl.hidden=true;kopDlg(o)};if($('pdW'))$('pdW').onclick=function(){plWijzig(id)};
- if($('pdP'))$('pdP').onclick=async function(){var b=this,w=window.open('','_blank');b.disabled=true;try{var url=URL.createObjectURL(await pdfOf(o.ref,o.parts));if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}}
+ if($('pdP'))$('pdP').onclick=async function(){var b=this,w=pdfVenster();b.disabled=true;try{await pdfTonen(w,await pdfOf(o.ref,o.parts),o.bestand||'Werkbon')}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}}
 /* ---------- v234: bijlagen bij een klaargezette bon of een agenda-afspraak (zelfde opslag als klaarzetten per mail: parts b<nr>_<deel>) ---------- */
 var BIJ_NEE=/\.(exe|bat|cmd|com|scr|pif|js|jse|vbs|vbe|wsf|ps1|msi|msp|jar|lnk|hta|htm|html|svg|iso|img|dll|reg|cpl|apk|sh|app|dmg)$/i;
 async function bijlSchrijf(ref,files,bestaand){var uit=[],tot=(bestaand||[]).reduce(function(s,x){return s+(x.weg?0:(x.size||0))},0),j0=(bestaand||[]).length;
@@ -1193,8 +1199,8 @@ function bijlBox(el,o,uitleg){if(!el)return;var L=(o.bijl||[]);
  el.querySelector('[data-bja]').onchange=async function(){var fs=[].slice.call(this.files||[]);this.value='';if(!fs.length)return;st.textContent='Uploaden…';
   try{var nb=await bijlSchrijf(o.ref,fs,o.bijl||[]);await o.ref.set({bijl:nb},{merge:true});o.bijl=nb;alog('bijlage toegevoegd',fs.map(function(f){return f.name}).join(', '));bijlBox(el,o,uitleg);kToast(fs.length+(fs.length===1?' bijlage toegevoegd.':' bijlagen toegevoegd.'),4000)}
   catch(e){st.innerHTML='<span class="er">'+ee((e&&e.message)||err(e))+'</span>'}};
- el.querySelectorAll('[data-bjo]').forEach(function(bt){bt.onclick=async function(){var j=+bt.dataset.bjo,x=L[j],w=window.open('','_blank');bt.disabled=true;
-  try{var url=URL.createObjectURL(await bijlLees(o.ref,x,j));if(/^image\/|pdf/i.test(x.type||'')){if(w)w.location.href=url;else location.href=url}else{if(w)w.close();var a=document.createElement('a');a.href=url;a.download=x.naam;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},3000)}}catch(e){if(w)w.close();alert0('Openen mislukt: '+err(e))}bt.disabled=false}});
+ el.querySelectorAll('[data-bjo]').forEach(function(bt){bt.onclick=async function(){var j=+bt.dataset.bjo,x=L[j],toon=/^image\/|pdf/i.test(x.type||''),w=toon?pdfVenster():null;bt.disabled=true;
+  try{var bl=await bijlLees(o.ref,x,j),url;if(toon){await pdfTonen(w,bl.type?bl:new Blob([bl],{type:x.type}),x.naam)}else{url=URL.createObjectURL(bl);var a=document.createElement('a');a.href=url;a.download=x.naam;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},3000)}}catch(e){if(w)w.close();alert0('Openen mislukt: '+err(e))}bt.disabled=false}});
  el.querySelectorAll('[data-bjw]').forEach(function(bt){bt.onclick=async function(){if(bt.dataset.sure!=='1'){bt.dataset.sure='1';bt.textContent='Zeker?';return}var j=+bt.dataset.bjw,x=L[j];bt.disabled=true;
   try{var nb=L.slice();nb[j]=Object.assign({},x,{weg:1});await o.ref.set({bijl:nb},{merge:true});for(var k=0;k<(x.n||1);k++)o.ref.collection('parts').doc('b'+j+'_'+k).delete().catch(function(){});o.bijl=nb;bijlBox(el,o,uitleg)}catch(e){bt.disabled=false;alert0(err(e))}}})}
 // PDF's direct in de planning: klaarzetten zonder monteur (komt bij "Nog in te plannen")
@@ -1467,13 +1473,39 @@ document.addEventListener('click',async function(e){var b=e.target.closest&&e.ta
  if(b.dataset.cq){corrDlg({uid:b.dataset.cu,wb:b.dataset.cw,bon:b.dataset.cb,ib:b.dataset.ci,klant:b.dataset.ck});return}
  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker? Tik nogmaals';return}b.disabled=true;
  try{await db.collection('correctie').doc(b.dataset.cx).delete();alog('correctie ingetrokken',b.dataset.cx);CORR=CORR.filter(function(c){return c.id!==b.dataset.cx});kToast('Correctie ingetrokken.',3000);$('plDlg').hidden=true;drawPlan()}catch(x){b.disabled=false;alert0(err(x))}});
+/* ---------- v263: PDF (of foto) tonen ----------
+   Laptop/pc: in een nieuw tabblad (de PDF-viewer van de browser). Telefoon/tablet: in een viewer in de app (pdf.js).
+   Op Android kan een nieuw venster de tijdelijke blob-link niet openen (zeker niet in de geïnstalleerde kantoor-app):
+   je kreeg dan geen scherm en geen melding. */
+function pdfMobiel(){var u=navigator.userAgent||'';return /Android|iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
+function pdfVenster(){if(pdfMobiel())return null;try{return window.open('','_blank')}catch(e){return null}}
+async function pdfTonen(w,blob,naam){if(w){try{w.location.href=URL.createObjectURL(blob);return}catch(e){try{w.close()}catch(x){}}}return pdfViewer(blob,naam)}
+async function pdfViewer(blob,naam){var ov=$('pdfV');if(!ov){ov=document.createElement('div');ov.id='pdfV';ov.setAttribute('role','dialog');document.body.appendChild(ov)}
+ var img=/^image\//.test(blob.type||''),url=URL.createObjectURL(blob),Z=1,doc=null,tok=0,fn=String(naam||'document').replace(/[\\/:*?"<>|]+/g,'-');if(!img&&!/\.pdf$/i.test(fn))fn+='.pdf';
+ ov.innerHTML='<div class="pvh"><b>'+ee(naam||'PDF')+'</b>'+(img?'':'<button type="button" data-pz="-1" aria-label="Kleiner">−</button><button type="button" data-pz="1" aria-label="Groter">+</button>')+
+  '<button type="button" id="pvDl">'+(navigator.share?'Delen':'Opslaan')+'</button><button type="button" id="pvX">Sluiten</button></div><div class="pvb" id="pvB"><div class="pvm">Laden…</div></div>';
+ ov.hidden=false;var oudOv=document.body.style.overflow;document.body.style.overflow='hidden';
+ function sluit(){tok++;ov.hidden=true;ov.innerHTML='';document.body.style.overflow=oudOv;document.removeEventListener('keydown',esc);try{doc&&doc.destroy()}catch(e){}setTimeout(function(){URL.revokeObjectURL(url)},1000)}
+ function esc(e){if(e.key==='Escape')sluit()}document.addEventListener('keydown',esc);$('pvX').onclick=sluit;
+ $('pvDl').onclick=async function(){try{var f=new File([blob],fn,{type:blob.type||'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:naam||fn});return}}catch(e){if(e&&e.name==='AbortError')return}
+  var a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},2000)};
+ var B=$('pvB');
+ if(img){B.innerHTML='<img src="'+url+'" alt="" style="display:block;max-width:100%;margin:0 auto;background:#fff">';return}
+ async function teken(){var my=++tok,bw=Math.max(200,B.clientWidth-16),dpr=Math.min(window.devicePixelRatio||1,2.5);B.innerHTML='';
+  for(var i=1;i<=doc.numPages;i++){if(my!==tok)return;var pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),sc=bw*Z/v1.width,vp=pg.getViewport({scale:sc*dpr}),c=document.createElement('canvas');
+   c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.style.height=Math.floor(vp.height/dpr)+'px';B.appendChild(c);
+   try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(e){}}}
+ ov.querySelectorAll('[data-pz]').forEach(function(b){b.onclick=function(){Z=Math.max(1,Math.min(3,Z+(+b.dataset.pz)*0.5));if(doc)teken()}});
+ try{await loadPdfjs();doc=await pdfjsLib.getDocument({isEvalSupported:false,data:new Uint8Array(await blob.arrayBuffer())}).promise;await teken()}
+ catch(e){B.innerHTML='<div class="pvm">De PDF kon niet worden getoond ('+ee(err(e))+').<br><br>Tik op <b>'+(navigator.share?'Delen':'Opslaan')+'</b> om hem in een andere app te openen.</div>'}}
+window.__kPdf={tonen:pdfTonen}; // voor de tests
 /* ---------- verstuurde werkbon-PDF openen (v197) ---------- */
-async function bonPdf(uid,wb,bonId,btn){var w=window.open('','_blank'),t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Ophalen…'}
+async function bonPdf(uid,wb,bonId,btn){var w=pdfVenster(),t=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Ophalen…'}
  try{var d=await bonPdfDoc(uid,wb,bonId);
   if(!d){if(w)w.close();alert0('De PDF van deze werkbon is niet bewaard. Dat gebeurt pas bij werkbonnen die direct naar kantoor zijn gemaild met app-versie 197 of nieuwer (niet via de eigen mail-app), en ze blijven 7 jaar bewaard.');return}
   var o=d.data()||{},s='';for(var i=0;i<(o.parts||0);i++){var p=await d.ref.collection('parts').doc(String(i)).get();s+=(p.data()||{}).d||''}
-  var bin=atob(s),u=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);var url=URL.createObjectURL(new Blob([u],{type:'application/pdf'}));
-  if(w)w.location.href=url;else location.href=url}
+  var bin=atob(s),u=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
+  await pdfTonen(w,new Blob([u],{type:'application/pdf'}),o.bestand||('Werkbon '+(o.wb||wb||'')))}
  catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}
  if(btn){btn.disabled=false;btn.textContent=t}}
 function bonPdfKnop(uid,wb,bonId){return '<button class="btn" type="button" data-bpu="'+ee(uid||'')+'" data-bpw="'+ee(wb||'')+'" data-bpb="'+ee(bonId||'')+'">Verstuurde werkbon (PDF)</button><span class="bpx" data-xu="'+ee(uid||'')+'" data-xw="'+ee(wb||'')+'" data-xb="'+ee(bonId||'')+'"></span>'}
@@ -1747,9 +1779,9 @@ async function wlDraw(){var el=$('wlL');if(!el)return;if(WLW===null)WLW=wlStd();
    alog('herinnering weeklijst',(u.naam||u.email||uid)+' week '+k.w);wlDraw();
    for(var i=0;i<6;i++){await new Promise(function(r){setTimeout(r,i?3000:2500)});try{var d=await ref.get(),o=d.data()||{};if(o.pushReden){Object.assign(h,o);kToast((u.naam||'De monteur')+': '+(o.push?'herinnering verstuurd naar de telefoon.':'geen melding: '+o.pushReden),6000);break}}catch(e){}}
    if($('wlst')&&!$('wlst').hidden)wlDraw()}catch(e){b.disabled=false;b.textContent='Herinnering sturen';alert0(err(e)+' (zijn de nieuwste Firestore-regels gepubliceerd?)')}}});
- el.querySelectorAll('[data-wlp]').forEach(function(b){b.onclick=async function(){var o=L.filter(function(x){return x.id===b.dataset.wlp})[0],w=window.open('','_blank');b.disabled=true;
+ el.querySelectorAll('[data-wlp]').forEach(function(b){b.onclick=async function(){var o=L.filter(function(x){return x.id===b.dataset.wlp})[0],w=pdfVenster();b.disabled=true;
   try{var s='';for(var i=0;i<(o.parts||0);i++){var p=await o.ref.collection('parts').doc(String(i)).get();s+=(p.data()||{}).d||''}var bin=atob(s),u8=new Uint8Array(bin.length);for(var j=0;j<bin.length;j++)u8[j]=bin.charCodeAt(j);
-   var url=URL.createObjectURL(new Blob([u8],{type:'application/pdf'}));if(w)w.location.href=url;else location.href=url}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}})}
+   await pdfTonen(w,new Blob([u8],{type:'application/pdf'}),o.bestand||('Weeklijst week '+(o.w||'')))}catch(e){if(w)w.close();alert0('PDF openen mislukt: '+err(e))}b.disabled=false}})}
 $('wlPrev').onclick=function(){WLW=(WLW===null?wlStd():WLW)-1;wlDraw()};$('wlNext').onclick=function(){WLW=(WLW===null?wlStd():WLW)+1;wlDraw()};$('wlNow').onclick=function(){WLW=wlStd();WLC={};WLH={};wlDraw()};
 /* ---------- kantoor-instellingen: uitvouwbalken ---------- */
 // sluit je de instellingen, dan klapt alles weer in (volgende keer openen = alle balken dicht)

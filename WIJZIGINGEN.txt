@@ -1,3 +1,12 @@
+KANTOOR-APP EN BEHEER: PDF OPENEN OP DE TELEFOON (kantoor + beheer, 09-12-2026)
+- Melding: op de telefoon opende "Verstuurde werkbon (PDF)" soms niet, zonder foutmelding (bij meerdere bonnen).
+  Oorzaak: de PDF werd in een nieuw venster geopend met een tijdelijke (blob-)link. Op Android, zeker in de geïnstalleerde
+  kantoor-app, kan dat nieuwe venster die link niet openen: je zag niets.
+- Nu: op telefoon en tablet opent de PDF in een viewer in de app zelf (pdf.js), met − / + (vergroten), Delen (of Opslaan) en
+  Sluiten. Foto's van bijlagen ook. Op de laptop/pc blijft het een nieuw tabblad met de PDF-viewer van de browser.
+- Geldt voor alle plekken: verstuurde werkbon (planning, agenda, zoeken, aandacht), klaargezette bon (PDF), bijlagen bij een
+  bon of afspraak, weeklijsten (tabblad Weeklijsten) en beheer > Verzonden mails. Geen nieuwe app-versie nodig.
+
 v262 (09-12-2026) – APP INSTALLEREN MET ÉÉN TIK (app + beheer)
 - Startscherm: kaart "📲 Zet de app op je startscherm" zolang de app niet geïnstalleerd is:
   * in Chrome of Edge (Android en pc): knop "Installeren" = meteen het installatievenster van de browser;

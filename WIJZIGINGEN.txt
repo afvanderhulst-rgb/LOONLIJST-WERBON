@@ -1,3 +1,16 @@
+v265 (09-12-2026) – AFGESLOTEN WERKBON VERGRENDELD (app)
+- Is een werkbon naar kantoor verstuurd én staat Werk gereed op Ja, dan is hij afgesloten: alle vakjes en knoppen in de bon
+  staan uit (ook Ja/Nee, uren, materialen, foto's, handtekeningen en "Afronden: PDF maken en versturen"). Bovenaan staat een
+  groene balk "🔒 Deze bon is afgesloten · Verstuurd naar kantoor en Werk gereed = Ja. Je kunt hem alleen nog bekijken." met de
+  knop "Corrigeren".
+- Wel mogelijk: bekijken en tabbladen wisselen, Route/Waze/Bel, LMRA bekijken, foto's en bijlagen bekijken, geschiedenis,
+  "Verzenden naar klant", en in Mijn bonnen: PDF bekijken, kopiëren, verwijderen.
+- Weer open:
+  * vraagt kantoor een correctie, dan is de bon vanzelf open tot hij opnieuw verstuurd is;
+  * "Corrigeren" en dan "Ja, openen om te corrigeren" (twee keer tikken): de bon is open; in de geschiedenis staat "geopend om te
+    corrigeren (was afgesloten)". Na opnieuw versturen is hij weer afgesloten.
+- Werk gereed Nee (of leeg), of nog niet verstuurd: niet vergrendeld, zoals voorheen.
+
 v264 (09-12-2026) – IPHONE: PDF BLEEF NIET WIT BIJ INZOOMEN (app + kantoor/beheer)
 - Melding: op de iPhone werd het PDF-voorbeeld wit als je inzoomde (vergrootte); op Android niet.
   Oorzaak: de pagina's stonden als tekenvlak (canvas) in beeld. Safari op de iPhone heeft maar beperkt geheugen voor

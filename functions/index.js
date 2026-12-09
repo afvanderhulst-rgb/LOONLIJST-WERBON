@@ -357,14 +357,15 @@ exports.mailKantoor = onRequest({
   // v260: supportvraag uit de app: altijd naar de beheerder, geen CC; onderwerp en opbouw maakt de server
   if (soort === 'support') { aan = SUPPORT_ADRES; vast = SUPPORT_ADRES; ccMag = false; }
   const wbNr = tekst(b.wb, 12).replace(/[^0-9A-Za-z-]/g, '');
-  const onderwerp = (testAcc ? '[TEST] ' : '') + (soort === 'support' ? 'Support aanvraag (' + tekst(naam || em, 80) + ')' : soort === 'klant' ? 'Werkbon ' + (wbNr ? wbNr + ' ' : '') + '- MIT Installatietechniek'
+  const kSup = soort === 'support' && b.bron === 'kantoor'; // v269: supportvraag uit de kantoor-app
+  const onderwerp = (testAcc ? '[TEST] ' : '') + (soort === 'support' ? 'Support aanvraag ' + (kSup ? 'kantoor ' : '') + '(' + tekst(naam || em, 80) + ')' : soort === 'klant' ? 'Werkbon ' + (wbNr ? wbNr + ' ' : '') + '- MIT Installatietechniek'
     : (tekst(b.subject, 200).trim() || (soort === 'weeklijst' ? 'Weeklijst' : 'Werkbon')));
   const diag = soort === 'support' && Array.isArray(b.diag) ? b.diag.slice(0, 80).map((x) => tekst(x, 400)) : [];
   const bericht = soort === 'support'
-    ? 'Supportvraag uit de MIT Werkbon-app van ' + (naam || em) + ' <' + em + '>.\n' +
-      'Beantwoorden = mail naar de monteur.\n\n' +
+    ? 'Supportvraag uit de MIT ' + (kSup ? 'Kantoor-app' : 'Werkbon-app') + ' van ' + (naam || em) + ' <' + em + '>.\n' +
+      'Beantwoorden = mail naar ' + (kSup ? 'de kantoor-collega' : 'de monteur') + '.\n\n' +
       '--- Wat gaat er mis? ---\n' + tekst(b.text, 3000).trim() + '\n\n' +
-      (diag.length ? '--- Technische gegevens ---\n' + diag.join('\n') + '\n' : '(De monteur heeft geen technische gegevens meegestuurd.)\n')
+      (diag.length ? '--- Technische gegevens ---\n' + diag.join('\n') + '\n' : '(' + (kSup ? 'Er zijn' : 'De monteur heeft') + ' geen technische gegevens meegestuurd.)\n')
     : soort === 'klant'
     ? 'Geachte heer/mevrouw,\n\n' +
       'In de bijlage vindt u de werkbon' + (wbNr ? ' ' + wbNr : '') + ' van de werkzaamheden die ' + (naam || 'onze monteur') + ' van MIT Installatietechniek bij u heeft uitgevoerd.\n\n' +

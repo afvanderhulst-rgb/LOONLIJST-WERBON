@@ -1,3 +1,16 @@
+KANTOOR-APP: KNOP SUPPORT (kantoor + server, 09-12-2026)
+- Computer: in de zijbalk boven Instellingen "🛟 Support". Telefoon (en computer): tandwiel > Instellingen kantoor > bovenaan
+  "Support vragen".
+- Venster zoals in de werkbon-app: "Wat gaat er mis?" (verplicht), tot 3 schermafbeeldingen (kiezen, of op de computer plakken
+  met Ctrl+V na Windows-toets + Shift + S; verkleind tot max. 1800 px JPG) en "Technische gegevens meesturen" (standaard aan:
+  adres en datum van de pagina, computer/browser, scherm, internet, account, rol, tabblad, live-status, meldingen en de laatste
+  10 fouten in de kantoor-app op die computer (nieuw: mit-k-errhist). Geen klantgegevens.)
+- Mail naar arjan@mit-installatietechniek.com, onderwerp "Support aanvraag kantoor (<naam>)", tekst "Supportvraag uit de MIT
+  Kantoor-app"; beantwoorden gaat naar de kantoor-collega. Via de server (mailKantoor, soort support met bron kantoor; zelfde
+  grenzen als de app: max. 3 afbeeldingen, 10 per dag). Lukt het niet, dan staat de reden in het venster met een link
+  "Via je mail-app". Beheer > Systeem > Verzonden mails: "Supportvraag".
+- Geen nieuwe app-versie nodig.
+
 v268 (09-12-2026) – REISTIJD NAAR DE VOLGENDE KLUS NIET MEER DUBBEL (app + kantoor)
 - Regel: reistijd hoort bij de bon waar je naartoe rijdt. Einde reistijd alleen bij de laatste bon van de dag (rit naar huis).
 - Werkbon > Uren: onder "Einde reistijd" staat die uitleg. Een oranje melding als:

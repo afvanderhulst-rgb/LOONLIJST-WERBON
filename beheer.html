@@ -257,7 +257,7 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
 #pdfV .pvh{display:flex;gap:6px;align-items:center;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#1a147f;color:#fff}
 #pdfV .pvh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
 #pdfV .pvh button{border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:8px;padding:8px 11px;font:inherit;font-size:14px;cursor:pointer;min-width:38px}
-#pdfV .pvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}#pdfV canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#pdfV .pvb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}#pdfV canvas,#pdfV .pvb img{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);max-width:none}
 #pdfV .pvm{color:#fff;text-align:center;padding:30px 16px;line-height:1.5}
 </style>
 </head>
@@ -1485,16 +1485,21 @@ async function pdfViewer(blob,naam){var ov=$('pdfV');if(!ov){ov=document.createE
  ov.innerHTML='<div class="pvh"><b>'+ee(naam||'PDF')+'</b>'+(img?'':'<button type="button" data-pz="-1" aria-label="Kleiner">−</button><button type="button" data-pz="1" aria-label="Groter">+</button>')+
   '<button type="button" id="pvDl">'+(navigator.share?'Delen':'Opslaan')+'</button><button type="button" id="pvX">Sluiten</button></div><div class="pvb" id="pvB"><div class="pvm">Laden…</div></div>';
  ov.hidden=false;var oudOv=document.body.style.overflow;document.body.style.overflow='hidden';
- function sluit(){tok++;ov.hidden=true;ov.innerHTML='';document.body.style.overflow=oudOv;document.removeEventListener('keydown',esc);try{doc&&doc.destroy()}catch(e){}setTimeout(function(){URL.revokeObjectURL(url)},1000)}
+ function sluit(){tok++;(window.__pvU2||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});window.__pvU2=[];ov.hidden=true;ov.innerHTML='';document.body.style.overflow=oudOv;document.removeEventListener('keydown',esc);try{doc&&doc.destroy()}catch(e){}setTimeout(function(){URL.revokeObjectURL(url)},1000)}
  function esc(e){if(e.key==='Escape')sluit()}document.addEventListener('keydown',esc);$('pvX').onclick=sluit;
  $('pvDl').onclick=async function(){try{var f=new File([blob],fn,{type:blob.type||'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:naam||fn});return}}catch(e){if(e&&e.name==='AbortError')return}
   var a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},2000)};
  var B=$('pvB');
  if(img){B.innerHTML='<img src="'+url+'" alt="" style="display:block;max-width:100%;margin:0 auto;background:#fff">';return}
  async function teken(){var my=++tok,bw=Math.max(200,B.clientWidth-16),dpr=Math.min(window.devicePixelRatio||1,2.5);B.innerHTML='';
-  for(var i=1;i<=doc.numPages;i++){if(my!==tok)return;var pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),sc=bw*Z/v1.width,vp=pg.getViewport({scale:sc*dpr}),c=document.createElement('canvas');
-   c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=Math.floor(vp.width/dpr)+'px';c.style.height=Math.floor(vp.height/dpr)+'px';B.appendChild(c);
-   try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(e){}}}
+  // v264: pagina na het tekenen als afbeelding (iPhone: ingezoomd canvas werd wit), max. 2400 px breed
+  (window.__pvU2||[]).forEach(function(u){try{URL.revokeObjectURL(u)}catch(e){}});window.__pvU2=[];
+  for(var i=1;i<=doc.numPages;i++){if(my!==tok)return;var pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),cw=bw*Z,px=Math.min(2400,Math.round(cw*Math.max(dpr,2.5))),vp=pg.getViewport({scale:px/v1.width}),c=document.createElement('canvas');
+   c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);
+   try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}catch(e){}
+   if(my!==tok)return;var bl=await new Promise(function(r){try{c.toBlob(r,'image/png')}catch(e){r(null)}}),el;
+   if(bl){el=document.createElement('img');var u=URL.createObjectURL(bl);window.__pvU2.push(u);el.src=u;el.alt='Pagina '+i;c.width=c.height=0}else el=c;
+   el.style.width=Math.floor(cw)+'px';el.style.height='auto';el.style.display='block';B.appendChild(el);try{pg.cleanup()}catch(e){}}}
  ov.querySelectorAll('[data-pz]').forEach(function(b){b.onclick=function(){Z=Math.max(1,Math.min(3,Z+(+b.dataset.pz)*0.5));if(doc)teken()}});
  try{await loadPdfjs();doc=await pdfjsLib.getDocument({isEvalSupported:false,data:new Uint8Array(await blob.arrayBuffer())}).promise;await teken()}
  catch(e){B.innerHTML='<div class="pvm">De PDF kon niet worden getoond ('+ee(err(e))+').<br><br>Tik op <b>'+(navigator.share?'Delen':'Opslaan')+'</b> om hem in een andere app te openen.</div>'}}

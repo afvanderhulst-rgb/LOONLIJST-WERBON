@@ -464,7 +464,8 @@ if(KP&&!window.MIT_KP_SITE){try{var kBan=document.createElement('div');kBan.clas
  kBan.innerHTML='<b>Kantoor heeft nu een eigen app</b><p class="mu" style="margin:4px 0 8px">Open <a href="'+KURL+'">mit-kantoor.web.app</a> en installeer hem daar (knop "Installeren als programma" of het installeer-icoon in de adresbalk). Hier blijft alles ook gewoon werken.</p><a class="btn pr" href="'+KURL+'" style="text-decoration:none;display:inline-block">Naar de kantoor-app</a>';
  document.querySelector('main').insertBefore(kBan,document.querySelector('main').firstChild)}catch(e){}}
 /* installeren als programma (kantoor) */
-var INSTP=null;window.addEventListener('beforeinstallprompt',function(e){if(!KP)return;e.preventDefault();INSTP=e;$('inst').hidden=false});
+var INSTP=null;window.addEventListener('beforeinstallprompt',function(e){if(!KP&&!window.MIT_BP_SITE)return; // v262: ook de beheer-app (mit-beheer.web.app)
+ e.preventDefault();INSTP=e;$('inst').hidden=false});
 $('inst').onclick=async function(){if(!INSTP)return;INSTP.prompt();try{await INSTP.userChoice}catch(e){}INSTP=null;$('inst').hidden=true};
 window.addEventListener('appinstalled',function(){$('inst').hidden=true});
 function kToast(t,ms){var el=$('kToast');if(!el){el=document.createElement('div');el.id='kToast';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(function(){el.hidden=true},ms||6000)}

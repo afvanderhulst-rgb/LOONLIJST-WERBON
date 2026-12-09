@@ -1,3 +1,16 @@
+v262 (09-12-2026) – APP INSTALLEREN MET ÉÉN TIK (app + beheer)
+- Startscherm: kaart "📲 Zet de app op je startscherm" zolang de app niet geïnstalleerd is:
+  * in Chrome of Edge (Android en pc): knop "Installeren" = meteen het installatievenster van de browser;
+  * op Android in een andere browser (bijv. Samsung Internet, vaak de standaard bij een link uit WhatsApp of de mail): knop
+    "Openen in Chrome" = dezelfde pagina opent in Chrome (ook als Chrome niet de standaardbrowser is; staat Chrome er niet op,
+    dan de Play Store); daar verschijnt dan "Installeren". Na installeren opent de app altijd vanaf het icoon, welke browser
+    ook de standaard is;
+  * "Later" verbergt de kaart 14 dagen. Staat "Eerste keer" open, dan zit dit daar als stap (geen dubbele kaart).
+  * iPhone: geen knop mogelijk (Apple); de uitleg (Deel > Zet op beginscherm) blijft bij "Eerste keer".
+- Eerste keer: de stap "App op je startscherm" heeft nu de knop "Installeren" / "Openen in Chrome" (of "Hoe?" als dat niet kan);
+  ook in het laatste scherm ("Klaar!") een knop.
+- Beheer-app (mit-beheer.web.app): ook daar de knop "Installeren" (zoals in de kantoor-app).
+
 BEHEER ALS EIGEN APP: https://mit-beheer.web.app (beheer + hosting, 08-12-2026, "v262")
 - Beheer staat nu ook op een eigen adres, net als de kantoor-app (v190). Daardoor is het los te installeren: Chrome > ⋮ > App
   installeren (telefoon) of "Installeren als programma" (pc). Opent in een eigen venster, meteen in beheer.

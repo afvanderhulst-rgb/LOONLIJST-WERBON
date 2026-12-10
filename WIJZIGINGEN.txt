@@ -1,3 +1,12 @@
+KANTOOR-APP: AGENDA-AFSPRAAK KOPIËREN NAAR COLLEGA'S (kantoor, 10-12-2026)
+- Planning > klik op een agenda-afspraak > "Kopiëren naar collega's". Vink een of meer collega's aan; dag en tijd staan al op die
+  van de afspraak (aan te passen of leeg te maken), opmerking "Uit de agenda van <monteur> (08:00–12:00)." (aan te passen).
+- Ieder krijgt een klaargezette bon (zoals "+ Bon handmatig aanmaken", zonder PDF) met nummer (letters = projectnummer), klant,
+  adres, plaats, telefoon, omschrijving en de bijlagen van de afspraak; met dag in zijn planning. Melding op de telefoon zoals bij
+  klaarzetten; "Overnemen" maakt er een werkbon van. De afspraak bij de oorspronkelijke monteur blijft staan.
+- Bewust geen agenda-regel bij de collega: een nieuwe agenda-PDF voor die collega zou hem dan weer weghalen.
+- Logboek klaarzetten: "gekopieerd uit de agenda naar collega". Geen nieuwe app-versie of Firestore-regels nodig.
+
 v270 (10-12-2026) – TELEFOON VOL: DUIDELIJKE MELDING, ONLINE OPSLAG OOK OP DE TELEFOON (app)
 - Bewaren: lukt bewaren op de telefoon niet omdat de opslag vol is, dan zei de app toch "Bewaard" (als je ingelogd was).
   Nu staat er "Telefoon vol: wordt alleen in je account bewaard" met een oranje melding (hooguit eens per 5 minuten); zonder

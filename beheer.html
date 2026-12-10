@@ -1734,8 +1734,9 @@ function agInfo(id){var o=[].concat(AG,ZA||[]).filter(function(x){return x.id===
    '<label>Monteur</label><select id="avM">'+planMonteurs().map(function(u){return '<option value="'+ee(u.uid)+'"'+(u.uid===o.voor?' selected':'')+'>'+ee(uLabel(u))+'</option>'}).join('')+'</select>'+
    '<div style="display:flex;gap:8px"><div style="flex:1.3;min-width:0"><label>Dag</label><input type="date" id="avD" value="'+ee(o.pd||'')+'"></div><div style="flex:1;min-width:0"><label>Van</label><input type="time" id="avT" value="'+ee(o.pt||'')+'"></div><div style="flex:1;min-width:0"><label>Tot</label><input type="time" id="avE" value="'+ee(totVan(o.pt,+o.min||0))+'"></div></div>'+
    '<div class="tools" style="margin:10px 0 0"><button class="btn pr" type="button" id="avS">Verzetten</button><span class="mu" id="avR"></span></div></div><div id="bjA"></div>')+'<p class="mu">Uit de agenda-PDF '+ee(o.bestand||'')+' ('+ee(fd(o.t))+', '+ee(o.door||'')+').'+(o.verzet&&o.verzet.t?' Verzet op '+ee(fd(o.verzet.t))+' door '+ee(o.verzet.door||'')+' (was '+ee(pdTxt({pd:o.verzet.pd})+(o.verzet.pt?' '+o.verzet.pt:''))+').':'')+' Lees je de agenda opnieuw in, dan geldt weer wat op de agenda staat.</p>'+
-  (o.gewijzigd&&o.gewijzigd.t?'<p class="mu" style="font-size:13px">Gewijzigd op '+ee(fd(o.gewijzigd.t))+' door '+ee(o.gewijzigd.door||'')+(o.gewijzigd.wat?' ('+ee(o.gewijzigd.wat)+')':'')+'.</p>':'')+corrHtml(o.voor,o.wb)+'<div class="tools" style="margin:10px 0 0;flex-wrap:wrap">'+(o.verstuurd?bonPdfKnop(o.voor,o.wb,'')+corrKnop(o.voor,o.wb,'','',o.klant):'<button class="btn pr" type="button" id="agW">✏️ Wijzigen</button>')+'<button class="btn dg" type="button" id="agDel">Verwijderen</button><button class="btn" type="button" id="agC">Sluiten</button></div></div>';
+  (o.gewijzigd&&o.gewijzigd.t?'<p class="mu" style="font-size:13px">Gewijzigd op '+ee(fd(o.gewijzigd.t))+' door '+ee(o.gewijzigd.door||'')+(o.gewijzigd.wat?' ('+ee(o.gewijzigd.wat)+')':'')+'.</p>':'')+corrHtml(o.voor,o.wb)+'<div class="tools" style="margin:10px 0 0;flex-wrap:wrap">'+(o.verstuurd?bonPdfKnop(o.voor,o.wb,'')+corrKnop(o.voor,o.wb,'','',o.klant):'<button class="btn pr" type="button" id="agW">✏️ Wijzigen</button>')+'<button class="btn" type="button" id="agK">Kopiëren naar collega\'s</button><button class="btn dg" type="button" id="agDel">Verwijderen</button><button class="btn" type="button" id="agC">Sluiten</button></div></div>';
  dl.hidden=false;dl.onclick=function(e){if(e.target===dl)dl.hidden=true};$('agC').onclick=function(){dl.hidden=true};if($('agW'))$('agW').onclick=function(){agWijzig(o)};
+ $('agK').onclick=function(){dl.hidden=true;agKop(o)};
  if($('avS'))$('avS').onclick=async function(){var b=this,dd=$('avD').value,t=$('avT').value,e=$('avE').value;if(!dd){$('avR').innerHTML='<span class="er">Kies een dag.</span>';return}
   if(t&&e&&!minTot(t,e)){$('avR').innerHTML='<span class="er">De eindtijd moet na de begintijd liggen.</span>';return}
   b.disabled=true;if(await agZet(o.id,{voor:$('avM').value,pd:dd,pt:t,min:t&&e?minTot(t,e):(t===(o.pt||'')?+o.min||0:0)}))dl.hidden=true;else b.disabled=false};
@@ -1975,9 +1976,9 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
   catch(e){b.disabled=false;$('hbR').innerHTML='<span class="er">Niet gelukt: '+ee(err(e))+'</span>'}}}
 $('hbNew').onclick=function(){hbOpen(lastMon(),'')};$('hbNew2').onclick=function(){hbOpen('','')};
 /* ---------- v244 (kantoor): klaargezette bon kopiëren naar een of meer collega's (zelfde PDF, gegevens en bijlagen) ---------- */
-function kopDlg(o){if(!o)return;var dl=$('hbDlg');dl.classList.remove('dock','mini');var g=o.g||{},nr=g.wb?(g.isPr?'Project ':'Werkbon ')+g.wb:(o.bestand||'Bon'),M=planMonteurs().filter(function(u){return u.uid!==o.voor});
+function kopDlg(o,ag){if(!o)return;var dl=$('hbDlg');dl.classList.remove('dock','mini');var g=o.g||{},nr=g.wb?(g.isPr?'Project ':'Werkbon ')+g.wb:(o.bestand||'Bon'),M=planMonteurs().filter(function(u){return u.uid!==o.voor});
  dl.innerHTML='<div class="card" style="width:100%;max-width:520px;max-height:92vh;overflow:auto;margin:0"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Kopiëren: '+ee(nr)+'</b><button class="btn sm" type="button" id="kpX">Sluiten</button></div>'+
-  '<p class="mu">'+ee(String(g.wadres||'').split(NL).filter(Boolean).join(', '))+'</p><p class="mu">Dezelfde bon (met PDF, gegevens en bijlagen) komt ook bij de collega\'s die je aanvinkt, bij "Klaargezet door kantoor" en eventueel in hun planning. Ieder maakt er zijn eigen werkbon van.</p>'+
+  '<p class="mu">'+ee(String(g.wadres||'').split(NL).filter(Boolean).join(', '))+'</p><p class="mu">'+(ag?'De afspraak (nummer, klant, adres, telefoon, omschrijving en bijlagen) komt als bon bij de collega\'s die je aanvinkt: in hun planning op de dag hieronder, en bij "Klaargezet door kantoor". Ze krijgen een melding en maken er hun eigen werkbon van. De afspraak bij '+ee(o.voorNaam||'de monteur')+' blijft staan.':'Dezelfde bon (met PDF, gegevens en bijlagen) komt ook bij de collega\'s die je aanvinkt, bij "Klaargezet door kantoor" en eventueel in hun planning. Ieder maakt er zijn eigen werkbon van.')+'</p>'+
   '<label>Voor wie?</label><div id="kpM" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:4px 0 8px">'+(M.length?M.map(function(u){return '<label style="display:flex;align-items:center;gap:8px;font-weight:400;margin:0"><input type="checkbox" value="'+ee(u.uid)+'" style="width:auto">'+ee(uLabel(u))+'</label>'}).join(''):'<span class="mu">Geen andere monteurs.</span>')+'</div>'+
   '<div style="display:flex;gap:8px"><div style="flex:1"><label>Dag (mag leeg)</label><input type="date" id="kpD" value="'+ee(o.pd||'')+'"></div><div style="flex:1"><label>Tijd</label><input type="time" id="kpT" value="'+ee(o.pt||'')+'"></div></div>'+
   '<label>Opmerking voor de monteur</label><input id="kpO" maxlength="300" value="'+ee(o.opm||'')+'">'+
@@ -1992,10 +1993,21 @@ function kopDlg(o){if(!o)return;var dl=$('hbDlg');dl.classList.remove('dock','mi
     for(var k=0;k<P.length;k++)await ref.collection('parts').doc(P[k].id).set(P[k].data());
     var n={voor:u.uid,voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||'',door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now(),status:'klaar',bestand:o.bestand||'',size:o.size||0,parts:o.parts||0,g:o.g||{},opm:opm,kopieVan:o.id};
     if(o.handmatig)n.handmatig=true;if(o.bijl)n.bijl=o.bijl;if(o.via)n.via=o.via;if(d){n.pd=d;n.pt=t||'';n.pv=Date.now()}
-    await ref.set(n);blog('gekopieerd naar collega',{g:o.g,voorNaam:u.naam,voorMail:u.email});gelukt.push(u.naam||u.email)}
+    await ref.set(n);blog(ag?'gekopieerd uit de agenda naar collega':'gekopieerd naar collega',{g:o.g,voorNaam:u.naam,voorMail:u.email});gelukt.push(u.naam||u.email)}
    dl.hidden=true;kToast(nr+' gekopieerd naar '+gelukt.join(', ')+'.',5000);loadSent()}
   catch(e){b.disabled=false;$('kpR').innerHTML='<span class="er">'+(gelukt.length?'Gekopieerd naar '+ee(gelukt.join(', '))+'; daarna mislukt: ':'Niet gelukt: ')+ee(err(e))+'</span>';if(gelukt.length)loadSent()}}}
 window.mitKop=kopDlg;
+/* v271 (kantoor): agenda-afspraak kopiëren naar een of meer collega's. Ieder krijgt een klaargezette bon zonder PDF (zoals
+   "+ Bon handmatig aanmaken") met de gegevens en bijlagen van de afspraak, ingepland op dezelfde dag en tijd (aan te passen).
+   Bewust geen agenda-regel: een nieuwe agenda-PDF voor die collega zou die weer weghalen. */
+function agKop(o){if(!o)return;var mu=USERS.filter(function(x){return x.uid===o.voor})[0]||{},wie=o.voorNaam||mu.naam||o.voorMail||mu.email||'',wb=String(o.wb||'').toUpperCase().replace(/\s+/g,''),pl=String(o.plaats||'').trim(),
+  g={wb:/^[0-9A-Z][0-9A-Z-]{1,15}$/.test(wb)?wb:'',wadres:[o.klant||'',o.adres||'',pl,o.tel||''].join(NL).replace(/\n+$/,''),storing:String(o.oms||'').slice(0,800)||String(o.klant||'Afspraak')};
+ if(g.wb&&/[A-Z]/.test(g.wb))g.isPr=true;
+ if(o.pd){var p=o.pd.split('-');g.da=(+p[2])+'-'+(+p[1])+'-'+p[0];if(o.pt)g.tijd=o.pt}
+ var dr=o.pt&&+o.min?' ('+agTijd(o)+')':'';
+ kopDlg({id:o.id,ref:o.ref,voor:o.voor,voorNaam:wie,g:g,pd:o.pd||'',pt:o.pt||'',bestand:'',size:0,parts:0,handmatig:true,bijl:(o.bijl||[]).slice(),
+  opm:('Uit de agenda van '+(wie||'een collega')+dr+'.').slice(0,300)},true)}
+window.mitAgKop=agKop;
 /* ---------- kantoor: tandwiel > toegang tot kantoor.html (v185) ---------- */
 var KDOM='@mit-installatietechniek.com',KSL={};
 async function ksLoad(){var el=$('ksL');el.innerHTML='<p class="mu">Laden…</p>';

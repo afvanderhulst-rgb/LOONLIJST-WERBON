@@ -1,3 +1,9 @@
+KANTOOR-APP: WEEK EN DAGEN BLIJVEN STAAN BIJ SCROLLEN DOOR DE PLANNING (kantoor, 10-12-2026)
+- Planning: scrol je naar beneden door het rooster, dan verschijnt bovenin een vaste balk met de week ("Week 50 · 7-12 t/m
+  12-12-2026" met ‹ en › voor vorige/volgende week) en de dagen (Monteur, ma 7-12 … za), precies boven de kolommen. Scrol je het
+  rooster zijwaarts (telefoon), dan schuiven de dagen mee. Weer naar boven of een ander tabblad: de balk verdwijnt.
+- Telefoon en computer. Geen nieuwe app-versie nodig.
+
 v271 (10-12-2026) – KLANTENBESTAND VOOR KANTOOR (kantoor + beheer + app + server + regels)
 - Kantoor-app: nieuw tabblad "Klanten" (ook op de telefoon). Zoeken op naam, adres, plaats of telefoon; "+ Klant".
   Per klant alleen wat ook op een werkbon staat: naam, adres, postcode en plaats, contactpersoon/telefoon (telefoon = bel-link).

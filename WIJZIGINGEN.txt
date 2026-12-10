@@ -1,3 +1,14 @@
+v272 (10-12-2026) – ZIEN WANNEER DE WERKBON VERZONDEN IS (app)
+- Mijn bonnen: op elke kaart onder het adres "✓ Naar kantoor: gisteren om 14:32" (en "(2e keer)" na opnieuw versturen) en
+  "✉ Naar klant: …". Staat hij nog in de wachtrij: oranje "⏳ Naar kantoor: wacht op verzenden sinds … (gaat vanzelf)".
+  Via de eigen mail-app: "Naar kantoor via je mail-app: …"; handmatig: "Als verstuurd gemarkeerd: …"; met de weeklijst:
+  "Meegestuurd met de weeklijst: …".
+- In de bon: bovenaan een groene regel (bij een afgesloten bon in de groene balk), en bij Afronding een blok met dag, datum,
+  tijd en adres (kantoor en klant). Bij de mail-app: "Of de mail echt is verzonden, kan de app niet zien."
+- Hersteld: "Verzenden naar klant" via de eigen mail-app zette de bon op Verstuurd (naar kantoor). Nu telt dat als verzonden
+  naar de klant (klantAt), zoals bij versturen via de server al zo was.
+- Nieuw bij de bon: sentVia (server / app / hand / weeklijst) en klantVia. Oudere bonnen: afgeleid uit de geschiedenis.
+
 KANTOOR-APP: WEEK EN DAGEN BLIJVEN STAAN BIJ SCROLLEN DOOR DE PLANNING (kantoor, 10-12-2026)
 - Planning: scrol je naar beneden door het rooster, dan verschijnt bovenin een vaste balk met de week ("Week 50 · 7-12 t/m
   12-12-2026" met ‹ en › voor vorige/volgende week) en de dagen (Monteur, ma 7-12 … za), precies boven de kolommen. Scrol je het

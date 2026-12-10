@@ -20,7 +20,11 @@ window.mitFB=function(){if(P)return P;P=(async function(){
  if(C.appCheckKey){try{var Ac=await import(BASE+'firebase-app-check.js'),Pv=C.appCheckEnterprise?Ac.ReCaptchaEnterpriseProvider:Ac.ReCaptchaV3Provider;Ac.initializeAppCheck(app,{provider:new Pv(C.appCheckKey),isTokenAutoRefreshEnabled:true});window.mitAppCheck='aan'}catch(e){window.mitAppCheck='fout';try{console.warn('App Check:',e)}catch(x){}}}
  var a=Au.initializeAuth(app,{persistence:Au.browserLocalPersistence});
  a.languageCode='nl';
- var fs=Fs.getFirestore(app);
+ // v270: in de werkbon-app (MIT_FS_LOKAAL) bewaart Firestore een kopie op de telefoon (IndexedDB). Wat zonder bereik online
+ // bewaard wordt, blijft dan bewaard als de app sluit en gaat mee zodra er weer internet is. Kantoor en beheer: alleen geheugen.
+ var fs=null;window.mitFsCache='geheugen';
+ if(window.MIT_FS_LOKAAL&&Fs.initializeFirestore&&Fs.persistentLocalCache){try{fs=Fs.initializeFirestore(app,{localCache:Fs.persistentLocalCache({tabManager:Fs.persistentMultipleTabManager()})});window.mitFsCache='telefoon'}catch(e){fs=null;try{console.warn('Firestore-kopie op de telefoon:',e)}catch(x){}}}
+ if(!fs)fs=Fs.getFirestore(app);
  function snap(s){var ex=s.exists();return {id:s.id,exists:ex,data:function(){return s.data()},ref:doc(s.ref),metadata:{fromCache:!!(s.metadata&&s.metadata.fromCache)}}}
  function doc(r){return {id:r.id,
   set:function(o,opt){return Fs.setDoc(r,o,opt||{})},
@@ -37,7 +41,9 @@ window.mitFB=function(){if(P)return P;P=(async function(){
   onSnapshot:function(cb,err){return Fs.onSnapshot(cons.length?Fs.query.apply(null,[c].concat(cons)):c,function(q){var d=q.docs.map(snap);cb({docs:d,size:d.length})},err)}}}
  var db={collection:function(p){return col(Fs.collection(fs,p),[])},
   now:function(){return Fs.serverTimestamp()}, // servertijd (voor synchroniseren tussen apparaten)
-  ts:function(ms){return Fs.Timestamp.fromMillis(ms)}};
+  ts:function(ms){return Fs.Timestamp.fromMillis(ms)},
+  // v270: de Firestore-kopie op de telefoon wissen (bij "Alles wissen" en als een ander account op dit toestel inlogt)
+  wisCache:async function(){if(window.mitFsCache!=='telefoon')return;try{await Fs.terminate(fs)}catch(e){}try{await Fs.clearIndexedDbPersistence(fs)}catch(e){}}};
  var auth={
   get currentUser(){return a.currentUser},
   onAuthStateChanged:function(f){return Au.onAuthStateChanged(a,f)},

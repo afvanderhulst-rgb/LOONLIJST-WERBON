@@ -1,4 +1,22 @@
-KANTOOR-APP: KNOP SUPPORT (kantoor + server, 09-12-2026)
+v270 (10-12-2026) – TELEFOON VOL: DUIDELIJKE MELDING, ONLINE OPSLAG OOK OP DE TELEFOON (app)
+- Bewaren: lukt bewaren op de telefoon niet omdat de opslag vol is, dan zei de app toch "Bewaard" (als je ingelogd was).
+  Nu staat er "Telefoon vol: wordt alleen in je account bewaard" met een oranje melding (hooguit eens per 5 minuten); zonder
+  internet staat erbij dat je de app niet moet sluiten tot er weer bereik is. Mislukt ook online bewaren, dan "⚠ Bewaren is
+  niet gelukt". Niet ingelogd en telefoon vol: "⚠ Bewaren is niet gelukt: de telefoonopslag is vol".
+- Bewaartermijn op de telefoons: blijft standaard "Altijd bewaren" (besluit beheerder 10-12-2026; het voorstel voor 1 jaar is
+  niet doorgevoerd).
+- Online opslag (account) bewaart nu ook een kopie op de telefoon. Wat je zonder bereik bewaart, blijft bewaard als de app
+  sluit en gaat mee zodra er weer internet is. Alleen in de werkbon-app (kantoor en beheer: zoals voorheen).
+  "Alles van dit apparaat wissen" en inloggen met een ander account op hetzelfde toestel wissen die kopie ook.
+
+v269 (09-12-2026) – TIK OP EEN MELDING OPENT DE APP WEER (app) + KANTOOR: KNOP SUPPORT (kantoor + server)
+- Pushmeldingen (klaargezette bon, herinneringen, storingsrooster): tikte je op de melding, dan ging alleen de melding weg;
+  de app ging niet open en ging niet naar de juiste plek. Oorzaak: in sw.js stond de regel die het adres van de melding
+  bepaalt per ongeluk achter een commentaar (ontbrekend regeleinde, sinds v203), waardoor hij nooit werd uitgevoerd.
+  Nu opent de app (of komt hij naar voren) en gaat naar de plek uit de melding. De knop "OK" blijft alleen de melding weghalen.
+- Versienummer gelijkgetrokken: de support-knop voor kantoor (hieronder) heette in de code al v269.
+
+KANTOOR-APP: KNOP SUPPORT (kantoor + server, 09-12-2026, v269)
 - Computer: in de zijbalk boven Instellingen "🛟 Support". Telefoon (en computer): tandwiel > Instellingen kantoor > bovenaan
   "Support vragen".
 - Venster zoals in de werkbon-app: "Wat gaat er mis?" (verplicht), tot 3 schermafbeeldingen (kiezen, of op de computer plakken

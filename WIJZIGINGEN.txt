@@ -1,3 +1,11 @@
+v273 (10-12-2026) – WERKBONNUMMER EN PROJECTNUMMER APART (kantoor + app)
+- Kantoor-app > "+ Bon handmatig aanmaken" en "Gegevens wijzigen" van een klaargezette bon: twee vakken naast elkaar,
+  "Werkbonnummer" en "Projectnummer" (allebei mogen leeg). Het vinkje "Dit is een projectnummer" is weg.
+- Opslag (g in inbox): alleen projectnummer = g.wb + g.isPr (zoals voorheen, ook oudere apps begrijpen dat); allebei = g.wb
+  (werkbonnummer) + g.pr (projectnummer). In de vensters: "Werkbon 29215 · project 25065R04".
+- App v273: bij Overnemen komen beide in de werkbon (Werkorder nr. en Project nr.). Een app ouder dan v273 neemt bij allebei
+  alleen het werkbonnummer over.
+
 v272 (10-12-2026) – ZIEN WANNEER DE WERKBON VERZONDEN IS (app)
 - Mijn bonnen: op elke kaart onder het adres "✓ Naar kantoor: gisteren om 14:32" (en "(2e keer)" na opnieuw versturen) en
   "✉ Naar klant: …". Staat hij nog in de wachtrij: oranje "⏳ Naar kantoor: wacht op verzenden sinds … (gaat vanzelf)".

@@ -16,6 +16,7 @@ const KANTOOR = {uid: 'uK', email: 'kantoor@mit-installatietechniek.com'};
 const JAN = {uid: 'uA', email: 'jan@mit-installatietechniek.com'};
 const PIET = {uid: 'uB', email: 'piet@mit-installatietechniek.com'};
 const VREEMD = {uid: 'uX', email: 'iemand@gmail.com'};
+const EXTK = {uid: 'uE', email: 'planner@extern.nl'}; // v271: kantoor-collega zonder MIT-adres
 const GEBLOKT = {uid: 'uG', email: 'weg@mit-installatietechniek.com'};
 const db = (p) => env.authenticatedContext(p.uid, {email: p.email, email_verified: true}).firestore();
 const anon = () => env.unauthenticatedContext().firestore();
@@ -30,6 +31,7 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (c) => {
     const f = c.firestore();
     await setDoc(doc(f, 'kantoor/' + KANTOOR.email), {t: 1});
+    await setDoc(doc(f, 'kantoor/' + EXTK.email), {t: 1});
     await setDoc(doc(f, 'geblokkeerd/' + GEBLOKT.email), {volledig: true});
     await setDoc(doc(f, 'inbox/i1'), {voor: JAN.uid, status: 'klaar', t: 1, opm: ''});
     await setDoc(doc(f, 'inbox/i2'), {voor: PIET.uid, status: 'klaar', t: 1});
@@ -165,6 +167,21 @@ test('klantenbestand: collega mag een geldige klant opslaan, vreemde niet', asyn
   await assertSucceeds(setDoc(doc(db(JAN), 'klanten/k1'), k));
   await assertFails(setDoc(doc(db(JAN), 'klanten/k2'), Object.assign({}, k, {extra: 1})));
   await assertFails(setDoc(doc(db(VREEMD), 'klanten/k3'), Object.assign({}, k, {door: VREEMD.email})));
+});
+test('klantenbestand (v271): contactpersoon en particulier; kantoor mag bijwerken, alleen de beheerder verwijdert', async () => {
+  const k = {naam: 'Fam. Jansen', adres: 'Straat 1', plaats: '1234 AB Plaats', zoek: 'famjansen', cp: 'Mevr. Jansen 06 12345678', part: true, door: EXTK.email, t: 1};
+  await assertSucceeds(setDoc(doc(db(EXTK), 'klanten/k1'), k));
+  await assertSucceeds(getDoc(doc(db(EXTK), 'klanten/k1')));
+  await assertSucceeds(setDoc(doc(db(JAN), 'klanten/k1'), {naam: 'Fam. Jansen', adres: 'Straat 1', plaats: '1234 AB Plaats', zoek: 'x', door: JAN.email, t: 2}, {merge: true}));
+  await assertFails(setDoc(doc(db(EXTK), 'klanten/k2'), Object.assign({}, k, {part: 'ja'})));
+  await assertFails(setDoc(doc(db(EXTK), 'klanten/k3'), Object.assign({}, k, {cp: 'x'.repeat(121)})));
+  await assertFails(setDoc(doc(db(EXTK), 'klanten/k4'), Object.assign({}, k, {email: 'a@b.nl'})));
+  await assertFails(deleteDoc(doc(db(EXTK), 'klanten/k1')));
+  await assertFails(deleteDoc(doc(db(KANTOOR), 'klanten/k1')));
+  await assertSucceeds(deleteDoc(doc(db(ADMIN), 'klanten/k1')));
+  await assertSucceeds(setDoc(doc(db(EXTK), 'klantlog/l1'), {k: 'k1', soort: 'nieuw', naam: 'x', adres: '', plaats: '', cp: 'y', oud: null, door: EXTK.email, t: 1}));
+  await assertFails(getDoc(doc(db(EXTK), 'klantlog/l1')));
+  await assertFails(getDoc(doc(db(VREEMD), 'klanten/k1')));
 });
 test('monteurslijst: alleen je eigen naam', async () => {
   await assertSucceeds(setDoc(doc(db(JAN), 'monteurs/uA'), {email: JAN.email, naam: 'Jan', rooster: 'Jan Jansen'}));

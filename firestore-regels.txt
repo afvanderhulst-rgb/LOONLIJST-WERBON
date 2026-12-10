@@ -61,8 +61,11 @@ service cloud.firestore {
     }
     function klantOk() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['naam','adres','plaats','zoek','door','t'])
+      // v271: ook contactpersoon/telefoon (cp) zoals op de werkbon, en particulier (part: 2 jaar na de laatste werkbon weg)
+      return d.keys().hasOnly(['naam','adres','plaats','zoek','door','t','cp','part'])
         && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 200
+        && (!('cp' in d) || (d.cp is string && d.cp.size() <= 120))
+        && (!('part' in d) || d.part is bool)
         && d.adres is string && d.adres.size() <= 200
         && d.plaats is string && d.plaats.size() <= 200
         && d.door is string && d.door.lower() == em();
@@ -275,8 +278,9 @@ service cloud.firestore {
       allow delete: if isBeheerder();
     }
     match /klanten/{id} {
-      allow read: if isMit() || isBeheerder();
-      allow create, update: if (isMit() || isBeheerder()) && klantOk();
+      // v271: kantoor (ook een collega zonder MIT-adres) mag het klantenbestand zien en bijwerken; verwijderen alleen de beheerder
+      allow read: if isMit() || isBeheerder() || isKantoor();
+      allow create, update: if (isMit() || isBeheerder() || isKantoor()) && klantOk();
       allow delete: if isBeheerder();
     }
     match /rooster/{doc} {
@@ -284,9 +288,9 @@ service cloud.firestore {
       allow write: if isBeheerder() || isKantoor();
     }
     match /klantlog/{id} {
-      allow create: if (isMit() || isBeheerder())
+      allow create: if (isMit() || isBeheerder() || isKantoor())
         && request.resource.data.door is string && request.resource.data.door.lower() == em()
-        && request.resource.data.keys().hasOnly(['k','soort','naam','adres','plaats','oud','door','t']);
+        && request.resource.data.keys().hasOnly(['k','soort','naam','adres','plaats','cp','oud','door','t']);
       allow read, delete: if isBeheerder();
     }
     match /toegang/{email} {

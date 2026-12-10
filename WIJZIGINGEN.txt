@@ -1,3 +1,24 @@
+v271 (10-12-2026) – KLANTENBESTAND VOOR KANTOOR (kantoor + beheer + app + server + regels)
+- Kantoor-app: nieuw tabblad "Klanten" (ook op de telefoon). Zoeken op naam, adres, plaats of telefoon; "+ Klant".
+  Per klant alleen wat ook op een werkbon staat: naam, adres, postcode en plaats, contactpersoon/telefoon (telefoon = bel-link).
+  Geen mailadres, geen notities.
+- Klik op een klant: gegevens, "Bon aanmaken" (opent "Bon handmatig aanmaken" met de klant ingevuld), Route, Wijzigen, en de
+  werkbonnen en geplande afspraken met precies die klantnaam (uit de planning; met PDF-knop bij verstuurde bonnen). Daarvoor wordt
+  niets extra opgeslagen.
+- "+ Bon handmatig aanmaken": bij Klant / naam een keuzelijst uit het klantenbestand (kies = adres, plaats en contact ingevuld).
+  Een nieuwe klant uit een handmatige bon komt vanzelf in het klantenbestand.
+- Particulier (vinkje; gaat vanzelf aan bij een naam die begint met Dhr., Mevr., Fam. enz.): de server haalt een particuliere klant
+  2 jaar na de laatste werkbon weg (nachtelijke functie opruimen; laatste werkbon = laatst gebruikt in de app of de laatst
+  verstuurde werkbon met die naam). In het logboek beheer staat alleen het aantal. Zakelijke klanten blijven staan.
+- Verwijderen en "Samenvoegen met n dubbele" (zelfde naam; lege velden worden aangevuld): alleen de beheerder (beheer > Klanten,
+  of in de kantoor-app als beheerder). Elke wijziging, ook door kantoor, komt in "Wijzigingen in het klantenbestand" (alleen
+  beheerder) met Terugzetten; nu ook met contactpersoon.
+- App (v271): kies je bij Naam een klant uit het lijstje, dan wordt ook de contactpersoon ingevuld (als die nog leeg is). Bij
+  versturen komt de contactpersoon van de bon in het klantenbestand; opslaan met merge, zodat "particulier" van kantoor blijft
+  staan. Eens per 30 dagen wordt "laatst gebruikt" bijgewerkt (zonder regel in het logboek).
+- Firestore-regels: klanten mag nu ook cp (max. 120 tekens) en part (ja/nee); kantoor (ook zonder MIT-adres) mag lezen en
+  bijwerken, verwijderen blijft alleen de beheerder; klantlog mag cp. Met test.
+
 KANTOOR-APP: AGENDA-AFSPRAAK KOPIËREN NAAR COLLEGA'S (kantoor, 10-12-2026)
 - Planning > klik op een agenda-afspraak > "Kopiëren naar collega's". Vink een of meer collega's aan; dag en tijd staan al op die
   van de afspraak (aan te passen of leeg te maken), opmerking "Uit de agenda van <monteur> (08:00–12:00)." (aan te passen).

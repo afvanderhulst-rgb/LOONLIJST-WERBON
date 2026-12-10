@@ -44,6 +44,9 @@ header .btn{background:transparent;color:#fff;border-color:#fff8;font-weight:400
 .kl{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:8px}
 .kl .ka{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .kl input{margin-top:6px}
+.kl a.btn{text-decoration:none}.kl .klh{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.kl.open{border-color:var(--ac,#1a147f)}.kbad{font-size:12px;font-weight:600;background:#fff1dc;color:#7a4a00;border-radius:999px;padding:1px 8px;margin-left:4px}
+.kl .kt{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.kl .kt td{padding:5px 0;border-top:1px solid var(--bd);vertical-align:top}.kl .kt td.mu{width:42%;padding-right:8px}
+.kwr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--bd);font-size:14px}.kwr>span:first-child{flex:1 1 200px}.kst{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px}.kst.g{background:#e3f5e8;color:#1e7d34}.kst.r{background:#fdeaea;color:#b3261e}.kst.o{background:#fff1dc;color:#9a5a00}.kl .kr .er{margin:6px 0 0}
 table.rt{width:100%;border-collapse:collapse;font-size:14px;background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
 table.rt th,table.rt td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
 table.rt th{font-size:12px;color:var(--mu);font-weight:600}
@@ -410,10 +413,10 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
   <div class="card" id="blogc" hidden><b>Logboek klaarzetten</b><p class="mu">Wie heeft welke bon klaargezet, verplaatst of ingetrokken. Alleen zichtbaar voor de beheerder. Ouder dan een jaar wordt opgeruimd.</p><button class="btn" id="blog" type="button">Logboek tonen</button><div id="blogl" style="margin-top:10px"></div></div>
  </div>
  <div id="klist" hidden>
-  <div class="tools"><input id="kq" type="search" placeholder="Zoek op naam, adres of plaats…"><button class="btn" id="krf" type="button">Vernieuwen</button></div>
+  <div class="tools"><input id="kq" type="search" placeholder="Zoek op naam, adres, plaats of telefoon…"><button class="btn pr" id="knw" type="button">+ Klant</button><button class="btn" id="krf" type="button">Vernieuwen</button></div>
   <div class="mu" id="kcnt" style="margin:0 2px 10px"></div>
   <div id="klanten"></div>
-  <div class="card" style="margin-top:16px"><b>Wijzigingen in het klantenbestand</b><p class="mu">Wie heeft welke klant toegevoegd of gewijzigd. Bij een wijziging kun je de oude gegevens terugzetten. Wijzigingen ouder dan een jaar worden vanzelf opgeruimd.</p>
+  <div class="card" id="klogc" style="margin-top:16px"><b>Wijzigingen in het klantenbestand</b><p class="mu">Wie heeft welke klant toegevoegd of gewijzigd. Bij een wijziging kun je de oude gegevens terugzetten. Wijzigingen ouder dan een jaar worden vanzelf opgeruimd.</p>
    <button class="btn" id="klog" type="button">Wijzigingen tonen</button><div id="klogl" style="margin-top:10px"></div></div>
  </div>
 </main>
@@ -625,7 +628,7 @@ auth.onAuthStateChanged(async function(u){
  ROLE='admin';
  var isK=false;if(KP||(ADMIN&&!isAdm(u.email))){try{isK=(await db.collection('kantoor').doc(String(u.email).toLowerCase()).get()).exists}catch(x){}}
  if(KP){if(!isK&&!isAdm(u.email)){show('<b>Geen toegang.</b><p class="mu">Dit account ('+ee(u.email)+') staat niet in de lijst met kantoor-collega\'s. Vraag een kantoor-collega (kantoor-app &gt; tandwiel &gt; Toegang) of de beheerder ('+ee(ADMIN)+') om je toe te voegen. Daarna opnieuw inloggen.</p><p><button class="btn" type="button" onclick="document.getElementById(\'out\').click()">Uitloggen</button></p>');return}
-  ROLE='kantoor';if(!/^[dbrpzaw]$/.test(TAB))TAB='d';$('who').textContent='Kantoor · '+u.email;$('kset').hidden=false;uitStart()}
+  ROLE='kantoor';if(!/^[dbrpzawk]$/.test(TAB))TAB='d';$('who').textContent='Kantoor · '+u.email;$('kset').hidden=false;uitStart()}
  else if(ADMIN&&!isAdm(u.email)){
   show(isK?'<b>Gebruik de kantoorpagina</b><p class="mu">Bonnen klaarzetten en het storingsrooster staan op een eigen pagina.</p><p><a class="btn pr" href="https://mit-kantoor.web.app/" style="text-decoration:none;display:inline-block">Naar de kantoor-app</a></p>':'<b>Geen toegang.</b><p class="mu">Dit account ('+ee(u.email)+') heeft geen toegang tot deze pagina.</p>');return}
  try{await u.reload()}catch(x){}
@@ -636,9 +639,9 @@ auth.onAuthStateChanged(async function(u){
   return}
  load()});
 
-var TAB=KP?'d':'u',TABK=KP?'kt:tab':'bh:tab',PLANON=false;try{var _t=sessionStorage.getItem(TABK);if((KP?/^[dbrpzaw]$/:/^[uksif]$/).test(_t||''))TAB=_t}catch(e){}
+var TAB=KP?'d':'u',TABK=KP?'kt:tab':'bh:tab',PLANON=false;try{var _t=sessionStorage.getItem(TABK);if((KP?/^[dbrpzawk]$/:/^[uksif]$/).test(_t||''))TAB=_t}catch(e){}
 function planMag(){return PLANON||isAdm(auth&&auth.currentUser&&auth.currentUser.email)}
-function showTab(){try{if(ONLT){clearTimeout(window._onlb);window._onlb=setTimeout(function(){onlBeat()},800)}}catch(e){}[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===TAB);if(x.dataset.tab===TAB&&x.scrollIntoView)try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}if(!x.dataset.tab){x.hidden=KP;return}x.hidden=(ROLE==='kantoor'&&!/^[dbrpzaw]$/.test(x.dataset.tab))||(x.dataset.tab==='p'&&!planMag())||(!KP&&/^[dbrpzaw]$/.test(x.dataset.tab))});if(TAB==='p'&&!planMag())TAB='b';if(!KP&&/^[dbrpzaw]$/.test(TAB))TAB='u';$('plist').hidden=TAB!=='p';document.body.classList.toggle('wide',TAB==='p');$('list').hidden=TAB!=='u';$('ilist').hidden=TAB!=='i';$('slist').hidden=TAB!=='s';$('klist').hidden=TAB!=='k';$('rlist').hidden=TAB!=='r';$('blist').hidden=TAB!=='b';$('flist').hidden=TAB!=='f';$('zlist').hidden=TAB!=='z';$('alist').hidden=TAB!=='a';$('wlst').hidden=TAB!=='w';if(TAB==='w')try{wlDraw()}catch(e){}$('dlist').hidden=TAB!=='d';if(TAB==='d')try{drawDash()}catch(e){}}
+function showTab(){try{if(ONLT){clearTimeout(window._onlb);window._onlb=setTimeout(function(){onlBeat()},800)}}catch(e){}[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===TAB);if(x.dataset.tab===TAB&&x.scrollIntoView)try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}if(!x.dataset.tab){x.hidden=KP;return}x.hidden=(ROLE==='kantoor'&&!/^[dbrpzawk]$/.test(x.dataset.tab))||(x.dataset.tab==='p'&&!planMag())||(!KP&&/^[dbrpzaw]$/.test(x.dataset.tab))});if(TAB==='p'&&!planMag())TAB='b';if(!KP&&/^[dbrpzaw]$/.test(TAB))TAB='u';$('plist').hidden=TAB!=='p';document.body.classList.toggle('wide',TAB==='p');$('list').hidden=TAB!=='u';$('ilist').hidden=TAB!=='i';$('slist').hidden=TAB!=='s';$('klist').hidden=TAB!=='k';$('rlist').hidden=TAB!=='r';$('blist').hidden=TAB!=='b';$('flist').hidden=TAB!=='f';$('zlist').hidden=TAB!=='z';$('alist').hidden=TAB!=='a';$('wlst').hidden=TAB!=='w';if(TAB==='w')try{wlDraw()}catch(e){}$('dlist').hidden=TAB!=='d';if(TAB==='d')try{drawDash()}catch(e){}}
 $('tabs').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.tab)return;TAB=b.dataset.tab;try{sessionStorage.setItem(TABK,TAB)}catch(e){}showTab();window.scrollTo(0,0);if(TAB==='i')instBadges().catch(function(){});if(TAB==='s')sysBadges();if(TAB==='b')loadSent();if(TAB==='k'&&!KL.length)loadK();if(TAB==='r')loadR();if(TAB==='p'){loadSent();drawPlan()}if(TAB==='d'){ensureData();drawDash()}if(TAB==='z'||TAB==='a'){ensureData();if(TAB==='a')drawAandacht();else{try{arVul()}catch(x){}try{xlVul()}catch(x){}try{$('zQ').focus()}catch(x){}zoekC()}}};
 /* ---------- rooster ---------- */
 var RP=null,RFILE='',RVOR=null;
@@ -745,7 +748,7 @@ function sysBadges(){if(KP||!$('slist'))return;var zet=function(t,txt,k){var c=s
    bar.innerHTML='<span style="flex:1">Er is een nieuwe versie van deze pagina.</span><button class="btn" type="button" style="background:#fff;color:#1a147f;border-color:#fff">Vernieuwen</button>';bar.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(bar)}}catch(e){}}
  chk();setInterval(chk,10*60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')chk()})})();
 /* ---------- v222: kantoor-app nieuwe indeling: zijbalk, bovenbalk en dashboard ---------- */
-var DUPD=0,KI={w:'<path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',d:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',b:'<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 11h6M9 15h4"/>',p:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',z:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',a:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',r:'<path d="M12 21s-7-4.5-7-11V5l7-3 7 3v5c0 6.5-7 11-7 11z"/>',g:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',o:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',bel:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',ok:'<path d="M20 6L9 17l-5-5"/>',klok:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'};
+var DUPD=0,KI={k:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/>',w:'<path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',d:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',b:'<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 11h6M9 15h4"/>',p:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',z:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',a:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/>',r:'<path d="M12 21s-7-4.5-7-11V5l7-3 7 3v5c0 6.5-7 11-7 11z"/>',g:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',o:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',bel:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',ok:'<path d="M20 6L9 17l-5-5"/>',klok:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',doc:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'};
 function kIcon(k,extra){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'+(extra||'')+'>'+(KI[k]||'')+'</svg>'}
 if(KP){(function(){document.body.classList.add('kside');var nav=$('tabs'),as=document.createElement('aside');as.id='kside';
  as.innerHTML='<div class="ksb"><img src="kantoor-192.png" alt=""><div><b>MIT</b><small>Kantoor</small></div></div>';nav.parentNode.insertBefore(as,nav);as.appendChild(nav);
@@ -792,7 +795,7 @@ if(KP){(function(){var FOTO=[],MAXF=3,HK='mit-k-errhist';
   br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung Internet':/Firefox|FxiOS/.test(u)?'Firefox':/CriOS|Chrome\//.test(u)?'Chrome':/Safari/.test(u)?'Safari':'browser',sa=false;
   try{sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){}
   return os+' · '+br+(sa?' (als app geïnstalleerd)':' (in de browser)')};
- var TABN={d:'Dashboard',b:'Bonnen klaarzetten',p:'Planning',z:'Zoeken',a:'Aandacht',r:'Rooster',w:'Weeklijsten'};
+ var TABN={k:'Klanten',d:'Dashboard',b:'Bonnen klaarzetten',p:'Planning',z:'Zoeken',a:'Aandacht',r:'Rooster',w:'Weeklijsten'};
  async function diag(){var L=[],p=function(k,v){if(v!==''&&v!=null)L.push(k+': '+v)},u=me();
   p('App','kantoor-app · '+location.host+location.pathname+(document.lastModified?' · pagina van '+document.lastModified:''));p('Toestel',devNaam());p('Browser',String(navigator.userAgent||'').slice(0,220));
   p('Scherm',innerWidth+'×'+innerHeight+' (x'+(window.devicePixelRatio||1)+')');p('Internet',navigator.onLine?'ja':'NEE');
@@ -1954,7 +1957,7 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
   var dt=new Date(C.t);$('hbCon').innerHTML='Concept van '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2)+' teruggezet. <a href="#" id="hbLeeg">Leegmaken</a>';
   $('hbLeeg').onclick=function(e){e.preventDefault();try{localStorage.removeItem('kt:hbConcept')}catch(x){}hbOpen(voor,pd)}}}catch(e){}
  HBF.forEach(function(i){var e=$(i);if(e){e.addEventListener('input',hbSave);e.addEventListener('change',hbSave)}});var hbMt=function(){var n=[].map.call(dl.querySelectorAll('[data-hbm]:checked'),function(c){return c.parentNode.textContent.trim()});$('hbMs').textContent=n.length?n.map(function(x){return x.split(' – ')[0]}).join(', '):'— nog geen monteur —'};document.addEventListener('click',function(e){var d=$('hbMd');if(d&&d.open&&!d.contains(e.target))d.open=false});hbMt();dl.querySelectorAll('[data-hbm]').forEach(function(c){c.addEventListener('change',hbSave);c.addEventListener('change',hbMt)});
- setTimeout(function(){try{$('hbN').focus()}catch(e){}},50);
+ try{kHbKoppel()}catch(e){}setTimeout(function(){try{$('hbN').focus()}catch(e){}},50);
  $('hbWb').oninput=function(){if(/[A-Za-z]/.test(this.value))$('hbPr').checked=true};
  $('hbOk').onclick=async function(){var b=this,v=function(i){return String($(i).value||'').replace(/\s+$/,'').trim()},n=v('hbN'),st=String($('hbS').value||'').trim(),wb=v('hbWb').replace(/\s/g,''),ms=hbMs(),d=$('hbD').value,t=$('hbT').value;
   if(!n){$('hbR').innerHTML='<span class="er">Vul de klant / naam in.</span>';return}
@@ -1972,7 +1975,7 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
     if(d){o.pd=d;o.pt=t||'';o.pv=Date.now()}
     $('hbR').textContent=lijst.length>1?'Aanmaken '+(i+1)+' van '+lijst.length+'…':'';
     await db.collection('inbox').doc(id).set(o);blog('handmatig aangemaakt'+(d?' en ingepland':''),{g:g,voorNaam:u.naam,voorMail:u.email});if(m)namen.push(u.naam||u.email||'?')}
-   try{localStorage.removeItem('kt:hbConcept')}catch(x){}dl.hidden=true;dl.classList.remove('mini');kToast((wb?(isPr?'Project ':'Werkbon ')+wb:'Bon')+' aangemaakt'+(namen.length?' voor '+namen.join(', '):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',6000);loadSent()}
+   try{kOnthoud({naam:n,adres:v('hbA'),plaats:v('hbP'),cp:v('hbC')})}catch(x){}try{localStorage.removeItem('kt:hbConcept')}catch(x){}dl.hidden=true;dl.classList.remove('mini');kToast((wb?(isPr?'Project ':'Werkbon ')+wb:'Bon')+' aangemaakt'+(namen.length?' voor '+namen.join(', '):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',6000);loadSent()}
   catch(e){b.disabled=false;$('hbR').innerHTML='<span class="er">Niet gelukt: '+ee(err(e))+'</span>'}}}
 $('hbNew').onclick=function(){hbOpen(lastMon(),'')};$('hbNew2').onclick=function(){hbOpen('','')};
 /* ---------- v244 (kantoor): klaargezette bon kopiëren naar een of meer collega's (zelfde PDF, gegevens en bijlagen) ---------- */
@@ -2121,7 +2124,7 @@ $('kmChk').onchange=async function(){var c=this,v=!!c.checked;c.disabled=true;
   $('sec').querySelectorAll('[data-sec]').forEach(function(c){c.onchange=function(){var o=O();if(c.checked)o[c.dataset.sec]=1;else delete o[c.dataset.sec];try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}draw()}})}
  draw();window.mitSecDraw=draw})();
 /* ---------- wijzigingslog klantenbestand ---------- */
-function klStr(o){return o?[o.naam,o.adres,o.plaats].filter(Boolean).join(', '):''}
+function klStr(o){return o?[o.naam,o.adres,o.plaats,o.cp].filter(Boolean).join(', '):''}
 async function loadLog(){var el=$('klogl');el.innerHTML='<p class="mu">Laden…</p>';
  try{var q=await db.collection('klantlog').orderBy('t','desc').limit(300).get(),a=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;o.ref=d.ref;return o}),jaar=Date.now()-365*864e5;
   a.filter(function(o){return (o.t||0)<jaar}).forEach(function(o){try{o.ref.delete()}catch(e){}});a=a.filter(function(o){return (o.t||0)>=jaar});
@@ -2131,8 +2134,8 @@ async function loadLog(){var el=$('klogl');el.innerHTML='<p class="mu">Laden…<
    (o.oud&&o.soort!=='teruggezet'?'<button class="btn sm" type="button" data-kterug="'+ee(o.id)+'" style="margin-top:4px">Oude gegevens terugzetten</button>':'')+'</div>'}).join('');
   el.querySelectorAll('[data-kterug]').forEach(function(b){b.onclick=async function(){var o=a.filter(function(x){return x.id===b.dataset.kterug})[0];if(!o||!o.k)return;
    if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker? Tik nogmaals';return}b.disabled=true;
-   var em=String(auth.currentUser.email||'').toLowerCase(),n={naam:o.oud.naam,adres:o.oud.adres,plaats:o.oud.plaats,zoek:normK(o.oud.naam+' '+o.oud.adres+' '+o.oud.plaats).slice(0,400),door:em,t:Date.now()};
-   try{await db.collection('klanten').doc(o.k).set(n);await db.collection('klantlog').doc(Date.now()+'_b').set({k:o.k,soort:'teruggezet',naam:n.naam,adres:n.adres,plaats:n.plaats,oud:{naam:o.naam||'',adres:o.adres||'',plaats:o.plaats||''},door:em,t:Date.now()});loadLog();if(KL.length)loadK()}
+   var em=String(auth.currentUser.email||'').toLowerCase(),n={naam:o.oud.naam,adres:o.oud.adres,plaats:o.oud.plaats,cp:o.oud.cp||'',zoek:normK(o.oud.naam+' '+o.oud.adres+' '+o.oud.plaats).slice(0,400),door:em,t:Date.now()};
+   try{await db.collection('klanten').doc(o.k).set(n,{merge:true});await db.collection('klantlog').doc(Date.now()+'_b').set({k:o.k,soort:'teruggezet',naam:n.naam,adres:n.adres,plaats:n.plaats,cp:n.cp,oud:{naam:o.naam||'',adres:o.adres||'',plaats:o.plaats||'',cp:o.cp||''},door:em,t:Date.now()});loadLog();if(KL.length)loadK()}
    catch(e){b.disabled=false;b.textContent='Mislukt: '+err(e)}}})}
  catch(e){el.innerHTML='<div class="er">'+ee(err(e))+' (zijn de nieuwe Firestore-regels gepubliceerd?)</div>'}}
 $('klog').onclick=loadLog;
@@ -2147,7 +2150,7 @@ async function load(){show('');$('tabs').hidden=false;showTab();if(TAB==='r')loa
  try{var _ia=await db.collection('instellingen').doc('app').get(),_io=_ia.exists?(_ia.data()||{}):{};PLANON=!!_io.planAan;TESTACC=Array.isArray(_io.testAcc)?_io.testAcc.map(function(x){return String(x).toLowerCase()}):[];PLANX=Array.isArray(_io.planExtra)?_io.planExtra.map(function(x){return String(x).toLowerCase()}):[];UITU=_io.kantoorUitlog==null?5:+_io.kantoorUitlog||0}catch(e){}showTab();
  if(KP)onlStart();else onlWatch();
  if(KP&&ROLE==='kantoor'){uitChk();var _e=uitTijd();if(_e)$('who').textContent='Kantoor · '+auth.currentUser.email+' · automatisch uitloggen om '+p2(new Date(_e).getHours())+':'+p2(new Date(_e).getMinutes())}
- if(ROLE==='kantoor'){$('blogc').hidden=true;await loadUitd();setTimeout(function(){try{ensureData()}catch(e){}},TAB==='d'?50:1500);try{await auth.currentUser.getIdToken(true);var qk=await db.collection('monteurs').get();USERS=qk.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o})}catch(e){show('<b>Kon de monteurs niet laden.</b><p class="mu">'+ee(err(e))+' (zijn de nieuwste Firestore-regels gepubliceerd?)</p>')}renderNew();loadSent();if(TAB==='w')try{wlDraw()}catch(e){}return}
+ if(ROLE==='kantoor'){$('blogc').hidden=true;$('klogc').hidden=true;await loadUitd();setTimeout(function(){try{ensureData()}catch(e){}},TAB==='d'?50:1500);try{await auth.currentUser.getIdToken(true);var qk=await db.collection('monteurs').get();USERS=qk.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o})}catch(e){show('<b>Kon de monteurs niet laden.</b><p class="mu">'+ee(err(e))+' (zijn de nieuwste Firestore-regels gepubliceerd?)</p>')}renderNew();loadSent();if(TAB==='w')try{wlDraw()}catch(e){}return}
  try{await auth.currentUser.getIdToken(true);var q=await db.collection('users').get();
   USERS=q.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o}).sort(function(a,b){return (b.last||0)-(a.last||0)});await loadBlock();await loadToe();await loadErr();render();drawAc();loadMail();loadKeep();loadKantoor();loadVa();renderNew();syncMon();setTimeout(function(){loadPush().catch(function(){})},800);setTimeout(function(){instBadges().catch(function(){})},1500);setTimeout(sysBadges,2500);setTimeout(sysBadges,6000);$('blogc').hidden=false;try{window.mitSecDraw()}catch(x){}}
  catch(e){$('users').innerHTML='<div class="card er">'+ee(err(e))+'</div>'}
@@ -2155,26 +2158,86 @@ async function load(){show('');$('tabs').hidden=false;showTab();if(TAB==='r')loa
  if(TAB==='k')loadK()}
 /* ---------- klanten ---------- */
 function normK(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+/* v271: klantenbestand ook voor kantoor (tabblad Klanten in de kantoor-app); beheer zoals voorheen, plus samenvoegen.
+   Alleen wat op een werkbon staat: naam, adres, postcode en plaats, contactpersoon/telefoon (cp). Particulier (part): de server
+   verwijdert die 2 jaar na de laatste werkbon (opruimen). Werkbonnen per klant komen uit bonlog en agenda (er wordt niets extra
+   opgeslagen). Verwijderen en samenvoegen: alleen de beheerder. Elke wijziging komt in klantlog (Wijzigingen tonen). */
+var KOPEN='',KNIEUW=false;
+function kPcOf(pl){var m=/(\d{4})\s?([a-z]{2})\b/i.exec(pl||'');return m?(m[1]+m[2]).toLowerCase():normK(pl).slice(0,24)}
+function kIdVan(k){var n=normK(k.naam).slice(0,80);return n?n+'_'+kPcOf(k.plaats):''}
+function kPartGok(n){return /^(dhr|mevr|mw|fam|hr|de heer|mevrouw|familie)\b/i.test(String(n||'').trim())}
+function kPc(v){return String(v||'').replace(/\s+/g,' ').trim().replace(/^(\d{4})\s?([a-z]{2})\b/i,function(m,x,y){return x+' '+y.toUpperCase()})}
+function kMag(){try{return isAdm(String(auth.currentUser.email||'').toLowerCase())}catch(e){return false}}
+function kLog(soort,id,k,oud){var me=String(auth.currentUser.email||'').toLowerCase();
+ return db.collection('klantlog').doc(Date.now()+'_'+Math.random().toString(36).slice(2,8)).set({k:id,soort:soort,naam:k.naam||'',adres:k.adres||'',plaats:k.plaats||'',cp:k.cp||'',oud:oud?{naam:oud.naam||'',adres:oud.adres||'',plaats:oud.plaats||'',cp:oud.cp||''}:null,door:me,t:Date.now()}).catch(function(){})}
+async function kLaad(){var q=await db.collection('klanten').get();KL=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}).sort(function(a,b){return String(a.naam).localeCompare(String(b.naam),'nl')});return KL}
 async function loadK(){$('klanten').innerHTML='<p class="mu">Laden…</p>';
- try{var q=await db.collection('klanten').get();KL=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}).sort(function(a,b){return String(a.naam).localeCompare(String(b.naam),'nl')});renderK()}
+ try{await kLaad();renderK()}
  catch(e){$('klanten').innerHTML='<div class="card er">'+ee(err(e))+'</div>'}}
 $('krf').onclick=loadK;$('kq').oninput=function(){renderK()};
-function renderK(){var f=normK($('kq').value),a=KL.filter(function(k){return !f||normK(k.naam+' '+k.adres+' '+k.plaats).indexOf(f)>=0});
+if($('knw'))$('knw').onclick=function(){KNIEUW=true;KOPEN='';renderK()};
+function kTel(cp){return ee(cp||'').replace(/(\+?\d[\d\s-]{7,}\d)/g,function(m){return '<a href="tel:'+m.replace(/[\s-]/g,'')+'">'+m+'</a>'})}
+function renderK(){var f=normK($('kq').value),a=KL.filter(function(k){return !f||normK(k.naam+' '+k.adres+' '+k.plaats+' '+(k.cp||'')).indexOf(f)>=0}),MAX=200;
  $('kcnt').textContent=KL.length+' klant'+(KL.length===1?'':'en')+(f?' · '+a.length+' gevonden':'')+' · op naam gesorteerd';
- if(!a.length){$('klanten').innerHTML='<p class="mu">'+(KL.length?'Geen klanten gevonden.':'Nog geen klanten. Ze komen er vanzelf in als collega\'s bonnen versturen.')+'</p>';return}
- $('klanten').innerHTML=a.map(function(k){return '<div class="kl" data-k="'+ee(k.id)+'"><b>'+ee(k.naam)+'</b><div class="mu">'+ee([k.adres,k.plaats].filter(Boolean).join(', '))+'<br>Laatst bijgewerkt '+fd(k.t)+(k.door?' door '+ee(k.door):'')+'</div>'+
-  '<div class="ka"><button class="btn sm" type="button" data-e>Wijzigen</button><button class="btn sm dg" type="button" data-x>Verwijderen</button></div></div>'}).join('');
- $('klanten').querySelectorAll('.kl').forEach(function(el){var id=el.dataset.k,k=KL.filter(function(x){return x.id===id})[0];
-  el.querySelector('[data-e]').onclick=function(){editK(el,k)};
-  var x=el.querySelector('[data-x]');x.onclick=async function(){if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Zeker weten?';setTimeout(function(){x.dataset.sure='';x.textContent='Verwijderen'},4000);return}
-   try{await db.collection('klanten').doc(id).delete();alog('klant verwijderd',id+' '+((k&&k.naam)||''));KL=KL.filter(function(y){return y.id!==id});renderK()}catch(e){alert0(err(e))}}})}
-function editK(el,k){el.innerHTML='<label>Naam</label><input data-f="naam" value="'+ee(k.naam)+'"><label>Adres</label><input data-f="adres" value="'+ee(k.adres)+'"><label>Postcode en plaats</label><input data-f="plaats" value="'+ee(k.plaats)+'">'+
-  '<div class="ka"><button class="btn sm pr" type="button" data-s>Opslaan</button><button class="btn sm" type="button" data-c>Annuleren</button></div>';
- el.querySelector('[data-c]').onclick=renderK;
- el.querySelector('[data-s]').onclick=async function(){var v={};['naam','adres','plaats'].forEach(function(f){v[f]=el.querySelector('[data-f="'+f+'"]').value.replace(/\s+/g,' ').trim()});if(!v.naam){alert0('Naam mag niet leeg zijn.');return}
-  var d={naam:v.naam,adres:v.adres,plaats:v.plaats,zoek:normK(v.naam+' '+v.adres+' '+v.plaats).slice(0,400),door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now()};
-  try{await db.collection('klanten').doc(k.id).set(d);Object.assign(k,d);renderK()}catch(e){alert0(err(e))}}}
-
+ var h=KNIEUW?'<div class="kl open" id="klNw"><b>Nieuwe klant</b><div class="kld"></div></div>':'';
+ if(!a.length)h+='<p class="mu">'+(KL.length?'Geen klanten gevonden.':'Nog geen klanten. Ze komen er vanzelf in als collega\'s bonnen versturen.')+'</p>';
+ h+=a.slice(0,MAX).map(function(k){var op=k.id===KOPEN;return '<div class="kl'+(op?' open':'')+'" data-k="'+ee(k.id)+'"><button type="button" class="klh" data-o aria-expanded="'+op+'"><span><b>'+ee(k.naam)+'</b>'+(k.part?' <span class="kbad">particulier</span>':'')+'</span><span class="mu">'+ee([k.adres,k.plaats].filter(Boolean).join(', '))+'</span></button>'+(op?'<div class="kld"></div>':'')+'</div>'}).join('');
+ if(a.length>MAX)h+='<p class="mu">En nog '+(a.length-MAX)+' klanten. Zoek op naam, adres of plaats.</p>';
+ $('klanten').innerHTML=h;
+ if(KNIEUW)kEdit($('klNw').querySelector('.kld'),{naam:$('kq').value.trim(),adres:'',plaats:'',cp:''},true);
+ $('klanten').querySelectorAll('.kl[data-k]').forEach(function(el){var id=el.dataset.k;el.querySelector('[data-o]').onclick=function(){KOPEN=KOPEN===id?'':id;KNIEUW=false;renderK()};
+  if(id===KOPEN)kDetail(el.querySelector('.kld'),KL.filter(function(x){return x.id===id})[0])})}
+function kDetail(box,k){if(!box||!k)return;var adm=kMag(),dub=KL.filter(function(x){return x.id!==k.id&&normK(x.naam)===normK(k.naam)}),r=function(l,v,html){return '<tr><td class="mu">'+l+'</td><td>'+(html||ee(v||'–'))+'</td></tr>'},adr=[k.adres,k.plaats].filter(Boolean).join(', ');
+ box.innerHTML='<table class="kt">'+r('Adres',k.adres)+r('Postcode en plaats',k.plaats)+r('Contactpersoon / telefoon',k.cp,k.cp?kTel(k.cp):'')+'</table>'+
+  '<div class="mu" style="font-size:13px;margin-top:4px">'+(k.part?'Particulier: wordt 2 jaar na de laatste werkbon automatisch verwijderd. ':'')+'Laatst bijgewerkt '+fd(k.t)+(k.door?' door '+ee(k.door):'')+'</div>'+
+  '<div class="ka">'+(KP?'<button class="btn sm pr" type="button" data-nb>Bon aanmaken</button>':'')+(adr?'<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination='+encodeURIComponent(adr)+'">Route</a>':'')+
+  '<button class="btn sm" type="button" data-e>Wijzigen</button>'+(adm&&dub.length?'<button class="btn sm" type="button" data-m>Samenvoegen met '+dub.length+' dubbele</button>':'')+(adm?'<button class="btn sm dg" type="button" data-x>Verwijderen</button>':'')+'</div>'+
+  '<b style="display:block;margin-top:12px">Werkbonnen en afspraken</b><div class="kwb"><p class="mu">Zoeken…</p></div>';
+ box.querySelector('[data-e]').onclick=function(){kEdit(box,k,false)};
+ if(box.querySelector('[data-nb]'))box.querySelector('[data-nb]').onclick=function(){kBon(k)};
+ var x=box.querySelector('[data-x]');if(x)x.onclick=async function(){if(x.dataset.sure!=='1'){x.dataset.sure='1';x.textContent='Zeker weten?';setTimeout(function(){x.dataset.sure='';x.textContent='Verwijderen'},4000);return}
+  try{await db.collection('klanten').doc(k.id).delete();alog('klant verwijderd',k.id+' '+(k.naam||''));kLog('verwijderd',k.id,k,null);KL=KL.filter(function(y){return y.id!==k.id});KOPEN='';renderK()}catch(e){alert0(err(e))}};
+ var m=box.querySelector('[data-m]');if(m)m.onclick=async function(){if(m.dataset.sure!=='1'){m.dataset.sure='1';m.textContent='Tik nogmaals: '+dub.length+' samenvoegen in deze klant';setTimeout(function(){m.dataset.sure=''},5000);return}
+  m.disabled=true;try{var d={naam:k.naam,adres:k.adres||'',plaats:k.plaats||'',cp:k.cp||'',part:!!k.part};dub.forEach(function(y){if(!d.adres&&y.adres)d.adres=y.adres;if(!d.plaats&&y.plaats)d.plaats=y.plaats;if(!d.cp&&y.cp)d.cp=y.cp;if(y.part)d.part=true});
+   d.zoek=normK(d.naam+' '+d.adres+' '+d.plaats).slice(0,400);d.door=String(auth.currentUser.email||'').toLowerCase();d.t=Math.max.apply(null,[k.t||0].concat(dub.map(function(y){return y.t||0}),[Date.now()]));
+   await db.collection('klanten').doc(k.id).set(d,{merge:true});for(var i=0;i<dub.length;i++){await db.collection('klanten').doc(dub[i].id).delete();kLog('samengevoegd (weg)',dub[i].id,dub[i],null)}
+   kLog('samengevoegd',k.id,d,k);alog('klanten samengevoegd',k.naam+': '+(dub.length+1)+' -> 1');Object.assign(k,d);var w=dub.map(function(y){return y.id});KL=KL.filter(function(y){return w.indexOf(y.id)<0});renderK()}
+  catch(e){m.disabled=false;alert0(err(e))}};
+ kBonnen(box.querySelector('.kwb'),k)}
+async function kBonnen(el,k){var nm=function(uid){var u=USERS.filter(function(x){return x.uid===uid})[0]||{};return u.naam||u.email||''},pk=kPcOf(k.plaats),zelfde=function(pl){var p=kPcOf(pl);return !pk||!p||!/^\d{4}/.test(pk)||!/^\d{4}/.test(p)||p===pk};
+ try{var R=await Promise.all([db.collection('bonlog').where('klant','==',k.naam).limit(80).get(),db.collection('agenda').where('klant','==',k.naam).limit(80).get()]),vd=new Date().toISOString().slice(0,10);
+  var B=R[0].docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}).filter(function(o){return zelfde(o.plaats)&&(o.verstuurd||(o.dagen&&o.dagen.length))}).sort(function(a,b){return String(b.van||'').localeCompare(String(a.van||''))||(b.verstuurd||0)-(a.verstuurd||0)});
+  var A=R[1].docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}).filter(function(o){return !o.afw&&zelfde(o.plaats)&&String(o.pd||'')>=vd}).sort(function(a,b){return String(a.pd+a.pt).localeCompare(String(b.pd+b.pt))});
+  var dt=function(iso){var p=String(iso||'').split('-');return p.length===3?(+p[2])+'-'+(+p[1])+'-'+p[0]:''},st=function(o){return o.verstuurd?(o.repm?'<span class="kst r">REP</span>':o.gereed==='nee'?'<span class="kst r">niet gereed</span>':'<span class="kst g">gereed</span>'):'<span class="kst o">bezig</span>'};
+  var h=A.map(function(o){return '<div class="kwr"><span><b>'+ee(o.wb||'')+'</b> '+ee(String(o.oms||'').split('\n')[0].slice(0,60))+'</span><span class="mu">gepland '+ee(dt(o.pd))+(o.pt?' '+ee(o.pt):'')+' · '+ee(nm(o.voor))+'</span></div>'}).join('')+
+   B.map(function(o){var bid=String(o.id).slice(String(o.voor||'').length+1);return '<div class="kwr"><span><b>'+ee(o.wb||(o.pr?'Project '+o.pr:'zonder nummer'))+'</b> '+st(o)+'</span><span class="mu">'+ee(dt(o.van))+(o.tot&&o.tot!==o.van?' t/m '+ee(dt(o.tot)):'')+' · '+ee(nm(o.voor))+'</span>'+(o.verstuurd&&o.voor?'<span>'+bonPdfKnop(o.voor,o.wb,bid).replace('class="btn"','class="btn sm"')+'</span>':'')+'</div>'}).join('');
+  el.innerHTML=h||'<p class="mu">Nog geen werkbonnen of geplande afspraken met precies deze klantnaam.</p>'}
+ catch(e){el.innerHTML='<p class="er">'+ee(err(e))+'</p>'}}
+function kBon(k){var dl=$('hbDlg');try{hbOpen('','')}catch(e){return}var z=function(i,v){var e=$(i);if(e){e.value=v||'';e.dispatchEvent(new Event('input'))}};z('hbN',k.naam);z('hbA',k.adres);z('hbP',k.plaats);z('hbC',k.cp);try{$('hbS').focus()}catch(e){}}
+function kEdit(box,k,nieuw){var part=nieuw?kPartGok(k.naam):!!k.part;
+ box.innerHTML='<label>Naam *</label><input data-f="naam" maxlength="200" value="'+ee(k.naam||'')+'"><label>Adres</label><input data-f="adres" maxlength="200" value="'+ee(k.adres||'')+'" placeholder="Straat en huisnummer"><label>Postcode en plaats</label><input data-f="plaats" maxlength="200" value="'+ee(k.plaats||'')+'" placeholder="1234 AB Plaats">'+
+  '<label>Contactpersoon / telefoon</label><input data-f="cp" maxlength="120" value="'+ee(k.cp||'')+'" placeholder="Technische dienst 035 123 4567">'+
+  '<label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:8px"><input type="checkbox" data-f="part" style="width:auto;margin-top:3px"'+(part?' checked':'')+'><span>Particulier (privépersoon). Wordt 2 jaar na de laatste werkbon automatisch verwijderd.</span></label>'+
+  '<p class="mu" style="font-size:12.5px;margin:6px 0 0">Alleen wat ook op de werkbon staat. Geen alarmcodes, pincodes of andere privégegevens.</p>'+
+  '<div class="ka"><button class="btn sm pr" type="button" data-s>Opslaan</button><button class="btn sm" type="button" data-c>Annuleren</button></div><div class="kr"></div>';
+ box.querySelector('[data-c]').onclick=function(){KNIEUW=false;renderK()};
+ if(nieuw){var pc=box.querySelector('[data-f="part"]'),hand=false;pc.onchange=function(){hand=true};box.querySelector('[data-f="naam"]').addEventListener('input',function(){if(!hand)pc.checked=kPartGok(this.value)})}
+ box.querySelector('[data-s]').onclick=async function(){var b=this,v={},R=box.querySelector('.kr');['naam','adres','plaats','cp'].forEach(function(f){v[f]=box.querySelector('[data-f="'+f+'"]').value.replace(/\s+/g,' ').trim()});v.plaats=kPc(v.plaats);v.part=box.querySelector('[data-f="part"]').checked;
+  if(!v.naam){R.innerHTML='<p class="er">Vul de naam in.</p>';return}
+  var id=nieuw?kIdVan(v):k.id;if(nieuw){var al=KL.filter(function(x){return x.id===id})[0];if(al){R.innerHTML='<p class="er">Deze klant staat er al: '+ee(al.naam)+', '+ee(al.plaats||'')+'.</p>';return}}
+  var d={naam:v.naam,adres:v.adres,plaats:v.plaats,cp:v.cp,part:v.part,zoek:normK(v.naam+' '+v.adres+' '+v.plaats).slice(0,400),door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now()};
+  b.disabled=true;try{await db.collection('klanten').doc(id).set(d,{merge:true});kLog(nieuw?'nieuw':'gewijzigd',id,d,nieuw?null:k);
+   if(nieuw){d.id=id;KL.push(d);KL.sort(function(a,c){return String(a.naam).localeCompare(String(c.naam),'nl')});KNIEUW=false;KOPEN=id}else Object.assign(k,d);renderK()}
+  catch(e){b.disabled=false;R.innerHTML='<p class="er">'+ee(err(e))+'</p>'}}}
+/* v271: bij "+ Bon handmatig aanmaken": klant kiezen uit het klantenbestand, en een nieuwe klant onthouden */
+function kOnthoud(k){if(!k||!k.naam||!(k.adres||k.plaats))return;var id=kIdVan(k);if(!id)return;var ex=KL.filter(function(x){return x.id===id})[0];
+ if(ex&&(ex.cp||!k.cp))return;var me=String(auth.currentUser.email||'').toLowerCase(),d=ex?{naam:ex.naam,adres:ex.adres||'',plaats:ex.plaats||'',cp:k.cp,door:me,t:Date.now()}:{naam:k.naam,adres:k.adres||'',plaats:kPc(k.plaats),cp:k.cp||'',part:kPartGok(k.naam),door:me,t:Date.now()};
+ d.zoek=normK(d.naam+' '+d.adres+' '+d.plaats).slice(0,400);
+ db.collection('klanten').doc(id).set(d,{merge:true}).then(function(){kLog(ex?'gewijzigd':'nieuw',id,Object.assign({},ex||{},d),ex||null);if(ex)Object.assign(ex,d);else{d.id=id;KL.push(d)}}).catch(function(){})}
+function kHbKoppel(){var n=$('hbN');if(!n)return;var dlst=document.getElementById('hbKl');if(!dlst){dlst=document.createElement('datalist');dlst.id='hbKl';document.body.appendChild(dlst)}n.setAttribute('list','hbKl');n.setAttribute('autocomplete','off');
+ var vul=function(){var M={};dlst.innerHTML=KL.map(function(k){var l=k.naam+' · '+[k.adres,k.plaats].filter(Boolean).join(', ');M[l]=k;return '<option value="'+ee(l)+'">'}).join('');n._kM=M};
+ if(KL.length)vul();else kLaad().then(vul).catch(function(){});
+ n.addEventListener('input',function(){var k=n._kM&&n._kM[n.value];if(!k)return;n.value=k.naam;[['hbA',k.adres],['hbP',k.plaats],['hbC',k.cp]].forEach(function(x){var e=$(x[0]);if(e){e.value=x[1]||'';e.dispatchEvent(new Event('input'))}});try{kToast('Klantgegevens ingevuld uit het klantenbestand.',3000)}catch(e){}})}
 /* v257: gebruikers als overzicht: per regel online, laatst actief, back-up en app; filters; details met tabjes */
 var UF='alle',KANT={};
 function uIni(nm){return String(nm).split(/[\s._-]+/).filter(Boolean).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase()||'?'}

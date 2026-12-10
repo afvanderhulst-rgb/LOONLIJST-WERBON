@@ -250,6 +250,22 @@ exports.opruimen = onSchedule({schedule: 'every day 03:17', timeZone: 'Europe/Am
     const qw = await db.collection('wlpdf').where('t', '<', grens).limit(300).get();
     for (const d of qw.docs) { const n = d.get('parts') || 0; for (let i = 0; i < n; i++) await d.ref.collection('parts').doc(String(i)).delete().catch(() => {}); await d.ref.delete(); }
   } catch (e) { logger.warn('opruimen wlpdf', e && e.message); }
+  // v271 (AVG): particuliere klanten (klanten/part == true) 2 jaar na de laatste werkbon uit het klantenbestand. Laatste werkbon =
+  // laatst gebruikt (t, de app werkt dat bij) of de laatst verstuurde werkbon met die klantnaam (bonlog). Alleen het aantal in het logboek.
+  try {
+    const g2 = Date.now() - 2 * 365 * 864e5, q = await db.collection('klanten').where('part', '==', true).get();
+    let weg = 0;
+    for (const d of q.docs) {
+      const k = d.data() || {};
+      if ((+k.t || 0) >= g2 || !k.naam) continue;
+      const b = await db.collection('bonlog').where('klant', '==', String(k.naam)).get();
+      const laatst = b.docs.reduce((m, x) => Math.max(m, +x.get('verstuurd') || 0, Date.parse(String(x.get('tot') || x.get('van') || '')) || 0), 0);
+      if (laatst >= g2) { await d.ref.set({t: laatst}, {merge: true}); continue; }
+      await d.ref.delete(); weg++;
+    }
+    if (weg) await db.collection('beheerlog').doc(Date.now() + '_' + crypto.randomBytes(2).toString('hex')).set({t: Date.now(), door: 'server', actie: 'particuliere klanten verwijderd (AVG)', wat: weg + ' klant(en) zonder werkbon in de laatste 2 jaar'});
+    logger.info('opruimen klanten', {weg});
+  } catch (e) { logger.warn('opruimen klanten', e && e.message); }
 });
 
 exports.pushPlan = onSchedule({schedule: 'every 15 minutes', timeZone: 'Europe/Amsterdam', secrets: [VAPID_PRIVATE_KEY]}, async () => {

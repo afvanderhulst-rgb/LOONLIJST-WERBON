@@ -1,3 +1,9 @@
+KANTOOR-APP: "NOG IN TE PLANNEN" BON VERWIJDEREN (kantoor, 11-12-2026)
+- Planning > Nog in te plannen: bij elke bon een knop "🗑 Verwijderen" (twee keer tikken: "Zeker? Tik nogmaals"). De bon wordt
+  ingetrokken, net als "Intrekken" bij Bonnen klaarzetten: hij verdwijnt uit de lijst (en bij een gekozen monteur ook uit diens
+  app) en is 30 dagen terug te zetten bij Bonnen klaarzetten > Klaargezet > Ingetrokken. Komt in het logboek klaarzetten.
+- Geen nieuwe app-versie of Firestore-regels nodig.
+
 v276 (11-12-2026) – CORRECTIE-TOOL VOOR WERKBONNEN EN WEEKLIJSTEN, "GECORRIGEERD" IN DE MAIL (app + kantoor + server + regels)
 - Kantoor > Weeklijsten: bij elke ontvangen weeklijst/storingsdienstlijst een knop "Correctie vragen" (redenen: Uren kloppen
   niet, Dag ontbreekt, Verlof/ADV/ziek klopt niet, Handtekening ontbreekt, Storingsdienst klopt niet; dag(en) aanvinken

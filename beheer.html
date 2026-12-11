@@ -1191,7 +1191,16 @@ function drawPlan(){try{aDot();DUPD=Date.now();if(TAB==='d')drawDash();if(TAB===
  // nog in te plannen
  $('plN').textContent=un.length;
  $('plUn').innerHTML=un.length?un.map(function(o){var g=o.g||{};return '<div class="pu" draggable="true" data-pid="'+ee(o.id)+'"><b>'+ee(g.wb?g.wb+' · ':'')+ee(plKort(o))+'</b>'+ee(String(g.storing||'').split(NL)[0].slice(0,60))+
-  '<div class="mu">'+(o.voor?'monteur: '+ee(o.voorNaam||o.voorMail):'nog geen monteur')+(g.da?' · afspraak volgens PDF: '+ee(g.da)+(g.tijd?' '+ee(g.tijd):''):'')+'</div></div>'}).join(''):'<p class="mu">Alles is ingepland.</p>';
+  '<div class="mu">'+(o.voor?'monteur: '+ee(o.voorNaam||o.voorMail):'nog geen monteur')+(g.da?' · afspraak volgens PDF: '+ee(g.da)+(g.tijd?' '+ee(g.tijd):''):'')+'</div>'+
+  '<div style="text-align:right;margin-top:4px"><button class="btn sm dg" type="button" data-pdel="'+ee(o.id)+'" title="Bon weghalen (30 dagen terug te zetten bij Bonnen klaarzetten > Ingetrokken)">🗑 Verwijderen</button></div></div>'}).join(''):'<p class="mu">Alles is ingepland.</p>';
+ // v276k: bon uit "Nog in te plannen" verwijderen = intrekken (30 dagen terug te zetten bij Bonnen klaarzetten > Ingetrokken)
+ [].forEach.call($('plUn').querySelectorAll('[data-pdel]'),function(b){b.onmousedown=function(e){e.stopPropagation()};b.onclick=async function(e){e.stopPropagation();e.preventDefault();
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker? Tik nogmaals';setTimeout(function(){if(b.isConnected&&!b.disabled){b.dataset.sure='';b.textContent='🗑 Verwijderen'}},5000);return}
+  var o=plO(b.dataset.pdel);if(!o||!o.ref)return;b.disabled=true;b.textContent='Bezig…';
+  try{await o.ref.set({status:'ingetrokken',ingetrokken:Date.now(),ingetrokkenDoor:String(auth.currentUser.email||'').toLowerCase()},{merge:true});blog('ingetrokken (nog in te plannen)',o);
+   o.status='ingetrokken';o.ingetrokken=Date.now();SENT=SENT.filter(function(x){return x!==o});if(TRASH.indexOf(o)<0)TRASH.push(o);
+   kToast(((o.g&&o.g.wb)?'Bon '+o.g.wb:'Bon')+' verwijderd. Terugzetten kan 30 dagen bij Bonnen klaarzetten > Ingetrokken.',6000);drawPlan();try{drawSent()}catch(x){}}
+  catch(x){b.disabled=false;b.dataset.sure='';b.textContent='🗑 Verwijderen';alert0(err(x))}}});
  var h='<div class="plg"><div class="h">Monteur</div>'+dagen.map(function(d,i){return '<div class="h'+(ds[i]===vandaag?' td':'')+'">'+DG[d.getDay()]+' '+d.getDate()+'-'+(d.getMonth()+1)+'</div>'}).join('');
  M.forEach(function(u){var mine=gepland.filter(function(o){return o.voor===u.uid});
   h+='<div class="m">'+ee(u.naam||u.email)+(u.vooraf?'<small style="color:#9a5a00">nog geen account</small>':'')+(isTest(u.email)?'<small style="color:#b3261e;font-weight:700">TEST: mails gaan niet echt</small>':'')+(function(){var U=urenWeek(u.uid,ds);UREN[u.uid]=U;var mx=Math.max(40,U.tgw/60,U.tpl/60);return '<div class="ur" title="Gewerkt = volgens de werkbonnen van de monteur (ook nog niet verstuurde, inclusief reistijd tussen klussen), zonder pauze. Gepland = volgens de agenda. Het balkje loopt tot 40 uur."><b>'+urTxt(U.tgw)+'</b> gewerkt<br><span class="mu">'+urTxt(U.tpl)+' gepland'+(U.tvr?' · '+urTxt(U.tvr)+' afwezig':'')+'</span>'+

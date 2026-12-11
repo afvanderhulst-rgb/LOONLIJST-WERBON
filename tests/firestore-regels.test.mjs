@@ -126,6 +126,17 @@ test('alleen kantoor/beheer vraagt een correctie', async () => {
   await assertFails(setDoc(doc(db(KANTOOR), 'correctie/c3'), Object.assign({}, c, {door: 'iemand@anders.nl'})));
   await assertFails(setDoc(doc(db(JAN), 'correctie/c4'), Object.assign({}, c, {door: JAN.email})));
 });
+test('correctie op een weeklijst met dagen (v276)', async () => {
+  const c = {voor: JAN.uid, voorNaam: 'Jan', wb: '', bon: '', ib: '', klant: '', reden: ['Uren kloppen niet'], opm: 'di 8-12', door: KANTOOR.email, t: 1, status: 'open', soort: 'wl', wk: '2026-50', sd: false, dagen: ['2026-12-08']};
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'correctie/w1'), c));
+  await assertFails(setDoc(doc(db(KANTOOR), 'correctie/w2'), Object.assign({}, c, {soort: 'iets'})));
+  await assertFails(setDoc(doc(db(KANTOOR), 'correctie/w3'), Object.assign({}, c, {wk: 'week 50'})));
+  await assertFails(setDoc(doc(db(KANTOOR), 'correctie/w4'), Object.assign({}, c, {dagen: Array(20).fill('2026-12-08')})));
+  await assertSucceeds(getDoc(doc(db(JAN), 'correctie/w1')));
+  await assertSucceeds(updateDoc(doc(db(JAN), 'correctie/w1'), {gezien: 5}));
+  await assertSucceeds(updateDoc(doc(db(JAN), 'correctie/w1'), {status: 'opnieuw', opnieuw: 6}));
+  await assertFails(getDoc(doc(db(PIET), 'correctie/w1')));
+});
 test('monteur leest en beantwoordt alleen zijn eigen correctie', async () => {
   await assertSucceeds(getDoc(doc(db(JAN), 'correctie/c1')));
   await assertFails(getDoc(doc(db(PIET), 'correctie/c1')));

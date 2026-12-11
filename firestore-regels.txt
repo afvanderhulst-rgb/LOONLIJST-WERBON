@@ -212,9 +212,13 @@ service cloud.firestore {
       allow read: if isBeheerder() || isKantoor()
         || (bevestigd() && resource.data.voor == request.auth.uid && !geblokkeerd());
       allow create: if (isBeheerder() || isKantoor())
-        && request.resource.data.keys().hasOnly(['voor','voorNaam','wb','bon','ib','klant','reden','opm','door','t','status'])
+        // v276: ook voor een weeklijst/storingsdienstlijst (soort 'wl', wk, sd) en met dag(en) (dagen)
+        && request.resource.data.keys().hasOnly(['voor','voorNaam','wb','bon','ib','klant','reden','opm','door','t','status','soort','wk','sd','dagen'])
         && request.resource.data.door is string && request.resource.data.door.lower() == em()
         && request.resource.data.reden is list && request.resource.data.reden.size() <= 8
+        && (!('dagen' in request.resource.data) || (request.resource.data.dagen is list && request.resource.data.dagen.size() <= 14))
+        && (!('soort' in request.resource.data) || request.resource.data.soort == 'wl')
+        && (!('wk' in request.resource.data) || (request.resource.data.wk is string && request.resource.data.wk.matches('[0-9]{4}-[0-9]{1,2}')))
         && request.resource.data.opm is string && request.resource.data.opm.size() <= 500
         && request.resource.data.status == 'open';
       allow delete: if isBeheerder() || isKantoor();

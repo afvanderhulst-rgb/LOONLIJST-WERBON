@@ -1,3 +1,19 @@
+v278 (11-12-2026) – BIJLAGEN MAX. 8 MB, PDF'S WORDEN VERKLEIND, GEEN BIJLAGE MEER WEG IN DE PDF (app + server)
+- Werk > Aanvullend rapport: onder de uitleg staat "Max. 8 MB per bijlage. Een grote PDF maakt de app vanzelf kleiner."
+  Een bijlage boven 8 MB wordt niet toegevoegd: "Niet toegevoegd: <naam> (9 MB; max. 8 MB per bijlage)". Geldt voor PDF, Word en
+  Excel (foto's maakt de app al klein).
+- PDF toevoegen vanaf 0,6 MB: de app maakt hem eerst kleiner ("PDF … wordt kleiner gemaakt…"):
+  1. zonder kwaliteitsverlies (opnieuw opgeslagen, compacter);
+  2. is hij dan nog groter dan 1,5 MB (scan, foto's erin): pagina's opnieuw opgebouwd als JPG (ca. 170 dpi op A4); nog steeds
+     boven 8 MB: nog een stap kleiner (ca. 125 dpi).
+  De kleinste versie wint; tekst blijft leesbaar, maar is bij stap 2 niet meer te selecteren. Melding: "Kleiner gemaakt:
+  scan.pdf: 7,5 → 1,1 MB". Een PDF tot 30 MB mag dus, als hij na verkleinen onder 8 MB komt.
+- PDF achter de bon: een bijlage-PDF die niet kon worden overgenomen (bijv. een PDF van een leverancier met een afwijkende
+  opbouw) viel weg uit de werkbon-PDF ("… konden niet in de PDF worden gezet"). Nu worden de pagina's dan als afbeelding
+  toegevoegd, zodat hij er altijd in staat. Een oudere bijlage boven 8 MB wordt bij het maken van de PDF alsnog verkleind.
+- Server: de verstuurde werkbon-PDF wordt voor de kantoor-app bewaard tot 10 MB (was 8 MB). Een bon tussen 8 en 10 MB
+  kwam wel in de mail, maar ontbrak in de kantoor-app.
+
 v277 (11-12-2026) – AFSPRAAK WIJZIGEN: WERKBONNUMMER EN PROJECTNUMMER APART (kantoor + app + server)
 - Kantoor-app > Planning > agenda-afspraak > "✏️ Wijzigen": twee vakken naast elkaar, "Werkbonnummer" en "Projectnummer"
   (allebei mogen leeg), net als bij klaargezette bonnen (v273). Het venster van de afspraak toont "Werkbon 28708 · project

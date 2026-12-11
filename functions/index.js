@@ -95,7 +95,7 @@ async function aantalTel(uid) {
 
 exports.pushKlaar = onDocumentCreated({document: 'inbox/{id}', secrets: [VAPID_PRIVATE_KEY]}, async (ev) => {
   let d = (ev.data && ev.data.data()) || {};
-  if (!d.voor || d.status !== 'klaar') return;
+  if (!d.voor || d.status !== 'klaar' || d.stil === true) return; // v276: kopie voor meer dagen: alleen de eerste geeft een melding
   if (d.pd && !(await planVoor(d.voor))) d = Object.assign({}, d, {pd: ''}); // planning nog uit: gewone melding
   const g = d.g || {};
   const wie = [g.naam || g.klant, [g.adres, g.plaats].filter(Boolean).join(', ')].filter(Boolean).join(' - ');

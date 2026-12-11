@@ -1,3 +1,13 @@
+KANTOOR-APP: AFSPRAAK KOPIËREN VOOR MEER DAGEN EN COLLEGA'S (kantoor + server, 11-12-2026)
+- "Kopiëren naar collega's" (agenda-afspraak en klaargezette bon): naast "Dag" nu ook "t/m (meer dagen)". Elke werkdag in die
+  periode krijgt een eigen bon in de planning (zaterdag/zondag alleen met het vinkje "Ook zaterdag en zondag"). Onder de datums
+  staat welke dagen het worden, de knop toont het aantal ("Kopiëren: 5 bonnen (2 monteurs × 3 dagen)"). Max. 40 per keer.
+- De eigen monteur staat er nu ook bij ("zelf, andere dagen"): dan krijgt hij de afspraak op de andere dagen erbij; zijn eigen
+  dag wordt overgeslagen.
+- Eén melding per monteur, niet per dag (server: pushKlaar slaat bonnen met stil: true over).
+- Overnemen in de app: met hetzelfde nummer in dezelfde week opent de app dezelfde werkbon (zoals altijd), zodat de dagen in één
+  werkbon komen.
+
 v275 (11-12-2026) – HANDTEKENING BIJ DWARS GEHOUDEN TELEFOON RECHTGEZET (app)
 - Hield de klant de telefoon dwars terwijl het scherm niet meedraaide (automatisch draaien uit), dan stond zijn handtekening van
   boven naar beneden op de bon. Nu herkent de app dat (tekenvak staand en de handtekening veel hoger dan breed) en draait hem 90°

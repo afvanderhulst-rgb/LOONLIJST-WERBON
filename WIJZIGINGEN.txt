@@ -1,3 +1,10 @@
+v280 (11-12-2026) – WEEKLIJST: EERST DE PDF ZIEN, DAN VERSTUREN (app)
+- De losse knop "📄 PDF bekijken (zo wordt hij verstuurd)" is weg. "Verstuur naar leidinggevende" (ook bij de storingsdienst)
+  toont nu eerst de PDF zoals hij verstuurd wordt, met de knoppen "Aanpassen" (terug naar de lijst) en "Klopt, verder naar
+  versturen". Pas daarna opent het verzendvenster (controle 40 uur, adres, Verzenden) zoals voorheen.
+- Ook "Nu versturen" uit een herinnering gaat zo: eerst de PDF.
+- Lukt het maken van het voorbeeld niet, dan staat dat er en kun je toch verder naar versturen.
+
 v279 (11-12-2026) – IPHONE: ONDERBALK STOND HALVERWEGE HET SCHERM (app)
 - Op de iPhone (iOS 26) bleven de onderbalk (Start, Nieuwe werkbon, …), de totaalbalk van de weeklijst en knoppenbalken na het
   invullen van een vakje soms midden in het scherm staan. Oorzaak: een bekende fout in iOS 26 (WebKit): na het sluiten van het

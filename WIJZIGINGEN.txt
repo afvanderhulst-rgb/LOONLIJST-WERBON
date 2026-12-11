@@ -1,3 +1,14 @@
+v277 (11-12-2026) – AFSPRAAK WIJZIGEN: WERKBONNUMMER EN PROJECTNUMMER APART (kantoor + app + server)
+- Kantoor-app > Planning > agenda-afspraak > "✏️ Wijzigen": twee vakken naast elkaar, "Werkbonnummer" en "Projectnummer"
+  (allebei mogen leeg), net als bij klaargezette bonnen (v273). Het venster van de afspraak toont "Werkbon 28708 · project
+  25065R04". De monteur krijgt de melding "Gewijzigd: 28708 / 25065R04 · …".
+- Opslag in de agenda: alleen projectnummer = wb + isPr; allebei = wb (werkbonnummer) + pr (projectnummer). Het werkbonnummer
+  blijft de sleutel voor de status (bezig/verstuurd/gereed).
+- App v277: "Werkbon maken" uit zo'n afspraak zet het werkbonnummer bij Werkorder nr. en het projectnummer bij Project nr.
+  (alleen projectnummer: alleen bij Project nr.). Een app ouder dan v277 neemt alleen het eerste nummer over.
+- Opnieuw inlezen van de agenda (kantoor-app of agenda@): een handmatig projectnummer blijft staan zolang het werkbonnummer
+  op de agenda gelijk blijft; komt er een ander nummer, dan vervalt het.
+
 KANTOOR-APP: "NOG IN TE PLANNEN" BON VERWIJDEREN (kantoor, 11-12-2026)
 - Planning > Nog in te plannen: bij elke bon een knop "🗑 Verwijderen" (twee keer tikken: "Zeker? Tik nogmaals"). De bon wordt
   ingetrokken, net als "Intrekken" bij Bonnen klaarzetten: hij verdwijnt uit de lijst (en bij een gekozen monteur ook uit diens

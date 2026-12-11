@@ -690,9 +690,10 @@ async function zetAgenda(mt, regels, door, bestand, via, van, tot, stil) {
   let b = db.batch(), n = 0;
   const tel = async () => { if (++n % 400 === 0) { await b.commit(); b = db.batch(); } };
   for (const d of oud) if (!houd.has(d.id)) { b.delete(d.ref); await tel(); }
+  const oudWb = new Map(oud.map((d) => [d.id, String(d.get('wb') || '')])); // v277: ander nummer uit de agenda: handmatig projectnummer vervalt
   for (let i = 0; i < regels.length; i++) {
-    const r = regels[i];
-    b.set(db.collection('agenda').doc(ids[i]), {voor: mt.uid, voorMail: String(mt.email || '').toLowerCase(), voorNaam: mt.naam || '', pd: r.pd, pt: r.pt || '', duur: r.duur || '', min: r.min || 0,
+    const r = regels[i], nrWeg = oudWb.has(ids[i]) && oudWb.get(ids[i]) !== tekst(r.wb, 12) ? {pr: '', isPr: false} : {};
+    b.set(db.collection('agenda').doc(ids[i]), {...nrWeg, voor: mt.uid, voorMail: String(mt.email || '').toLowerCase(), voorNaam: mt.naam || '', pd: r.pd, pt: r.pt || '', duur: r.duur || '', min: r.min || 0,
       wb: tekst(r.wb, 12), inst: tekst(r.inst, 40), klant: tekst(r.klant, 120), adres: tekst(r.adres, 160), plaats: tekst(r.plaats, 80), tel: tekst(r.tel, 40), oms: tekst(r.oms, 800),
       imp: imp.id, t, door, bestand: tekst(bestand, 120)}, {merge: true}); // merge: status van de monteur (bezig/verstuurd/gereed) blijft staan
     await tel();

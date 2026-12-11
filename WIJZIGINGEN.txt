@@ -1,3 +1,8 @@
+v281 (11-12-2026) – UREN: DAG ALTIJD ZELF KIEZEN (app)
+- Bij Overnemen van een klaargezette bon (en bij Werkbon importeren uit een PDF) vulde de app de datum bij Uren al in met de
+  afspraakdatum uit de PDF van kantoor. Dat gebeurt niet meer: de monteur kiest bij Uren zelf de dag. (Bij "Werkbon maken" uit
+  de agenda werd de datum al niet ingevuld.) De afspraakdatum staat nog wel in Mijn planning.
+
 v280 (11-12-2026) – WEEKLIJST: EERST DE PDF ZIEN, DAN VERSTUREN (app)
 - De losse knop "📄 PDF bekijken (zo wordt hij verstuurd)" is weg. "Verstuur naar leidinggevende" (ook bij de storingsdienst)
   toont nu eerst de PDF zoals hij verstuurd wordt, met de knoppen "Aanpassen" (terug naar de lijst) en "Klopt, verder naar

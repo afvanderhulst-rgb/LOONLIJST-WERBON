@@ -151,9 +151,15 @@ exports.pushCorrectie = onDocumentCreated({document: 'correctie/{id}', secrets: 
   const d = (ev.data && ev.data.data()) || {};
   if (!d.voor) return;
   const r = (Array.isArray(d.reden) ? d.reden : []).slice(0, 5).map((x) => '- ' + tekst(x, 60));
-  await sendTo(d.voor, {title: 'Correctie gevraagd' + (d.wb ? ': werkbon ' + tekst(d.wb, 12) : ''),
-    body: r.concat(d.opm ? [tekst(d.opm, 140)] : []).join('\n') || 'Kantoor vraagt je de werkbon aan te passen.',
-    url: './?go=home', tag: 'corr-' + ev.params.id, ok: true});
+  // v276: ook een correctie op een weeklijst of storingsdienstlijst (soort 'wl', wk 'jjjj-w', sd)
+  const wl = d.soort === 'wl', wm = /^(\d{4})-(\d{1,2})$/.exec(String(d.wk || ''));
+  const DGN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+  const dg = (Array.isArray(d.dagen) ? d.dagen : []).slice(0, 7).map((x) => /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(x))).filter(Boolean)
+    .map((m) => DGN[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()] + ' ' + (+m[3]) + '-' + (+m[2]));
+  const wat = wl ? (d.sd ? 'storingsdienstlijst' : 'weeklijst') + ' week ' + (wm ? +wm[2] : '') : (d.wb ? 'werkbon ' + tekst(d.wb, 12) : '');
+  await sendTo(d.voor, {title: 'Correctie gevraagd' + (wat ? ': ' + wat : ''),
+    body: r.concat(dg.length ? ['Dag(en): ' + dg.join(', ')] : [], d.opm ? [tekst(d.opm, 140)] : []).join('\n') || 'Kantoor vraagt je de ' + (wl ? 'lijst' : 'werkbon') + ' aan te passen.',
+    url: wl && wm ? './?go=wl&m=' + (d.sd ? 'storing' : 'weeklijst') + '&y=' + wm[1] + '&w=' + (+wm[2]) : './?go=home', tag: 'corr-' + ev.params.id, ok: true});
 });
 
 // v203: nieuw storingsrooster -> melding (met OK) alleen naar monteurs bij wie hun eigen diensten (nog niet voorbij) zijn veranderd
@@ -373,8 +379,14 @@ exports.mailKantoor = onRequest({
   // v260: supportvraag uit de app: altijd naar de beheerder, geen CC; onderwerp en opbouw maakt de server
   if (soort === 'support') { aan = SUPPORT_ADRES; vast = SUPPORT_ADRES; ccMag = false; }
   const wbNr = tekst(b.wb, 12).replace(/[^0-9A-Za-z-]/g, '');
+  // v276: gecorrigeerde versie (werkbon of weeklijst die voor de 2e keer of vaker gaat): blok bovenaan de mail, GECORRIGEERD in het onderwerp
+  const corr = (soort === 'werkbon' || soort === 'weeklijst') && b.corr && typeof b.corr === 'object'
+    ? {n: Math.max(2, Math.min(99, parseInt(b.corr.n, 10) || 2)), vorig: +b.corr.vorig || 0, door: b.corr.door === 'kantoor' ? 'kantoor' : 'monteur', tekst: tekst(b.corr.tekst, 600).replace(/\s+/g, ' ').trim()} : null;
+  const dtNl = (t) => { try { return new Date(t).toLocaleString('nl-NL', {timeZone: 'Europe/Amsterdam', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'}); } catch (e) { return ''; } };
+  const corrRegels = corr ? ['GECORRIGEERDE VERSIE (' + corr.n + 'e keer verstuurd)'].concat(corr.vorig ? ['Vervangt de versie van ' + dtNl(corr.vorig) + '.'] : [],
+    corr.tekst ? [(corr.door === 'kantoor' ? 'Gevraagd door kantoor: ' : 'Aangepast door de monteur: ') + corr.tekst] : []) : [];
   const kSup = soort === 'support' && b.bron === 'kantoor'; // v269: supportvraag uit de kantoor-app
-  const onderwerp = (testAcc ? '[TEST] ' : '') + (soort === 'support' ? 'Support aanvraag ' + (kSup ? 'kantoor ' : '') + '(' + tekst(naam || em, 80) + ')' : soort === 'klant' ? 'Werkbon ' + (wbNr ? wbNr + ' ' : '') + '- MIT Installatietechniek'
+  const onderwerp = (testAcc ? '[TEST] ' : '') + (corr && !/^gecorrigeerd/i.test(tekst(b.subject, 200).trim()) ? 'GECORRIGEERD: ' : '') + (soort === 'support' ? 'Support aanvraag ' + (kSup ? 'kantoor ' : '') + '(' + tekst(naam || em, 80) + ')' : soort === 'klant' ? 'Werkbon ' + (wbNr ? wbNr + ' ' : '') + '- MIT Installatietechniek'
     : (tekst(b.subject, 200).trim() || (soort === 'weeklijst' ? 'Weeklijst' : 'Werkbon')));
   const diag = soort === 'support' && Array.isArray(b.diag) ? b.diag.slice(0, 80).map((x) => tekst(x, 400)) : [];
   const bericht = soort === 'support'
@@ -387,7 +399,7 @@ exports.mailKantoor = onRequest({
       'In de bijlage vindt u de werkbon' + (wbNr ? ' ' + wbNr : '') + ' van de werkzaamheden die ' + (naam || 'onze monteur') + ' van MIT Installatietechniek bij u heeft uitgevoerd.\n\n' +
       'Heeft u vragen over deze werkbon? Beantwoord dan deze e-mail; uw antwoord komt bij ons kantoor terecht.\n\n' +
       'Met vriendelijke groet,\n\n' + (naam ? naam + '\n' : '') + 'MIT Installatietechniek\ninfo@mit-installatietechniek.com'
-    : tekst(b.text, 5000);
+    : (corrRegels.length ? corrRegels.join('\n') + '\n' + '-'.repeat(40) + '\n\n' : '') + tekst(b.text, 5000);
   const naamPdf = (v, std) => { let x = tekst(v, 120).replace(/[\\/:*?"<>|]+/g, '-').trim() || std; if (!/\.pdf$/i.test(x)) x += '.pdf'; return x; };
   const isPdf = (x) => typeof x === 'string' && /^[A-Za-z0-9+/]+={0,2}$/.test(x) && Buffer.from(x.slice(0, 8), 'base64').toString('latin1').slice(0, 4) === '%PDF';
   if (!/^[\w-]{6,80}$/.test(id)) return fout(400, 'Ongeldig verzoek.');
@@ -510,6 +522,16 @@ exports.mailKantoor = onRequest({
     else t = blok + t; // oude app-versie (status niet in de tekst): bovenaan
     mail.htmlContent = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222"><div style="white-space:pre-wrap">' + t + '</div></div>';
   }
+  if (corr) {
+    // v276: het blok als oranje kader in de HTML-mail (de tekstversie heeft het al bovenaan)
+    const esc2 = (v) => String(v).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+    const blok = '<div style="margin:0 0 16px;padding:10px 14px;border-radius:6px;background:#fff1e0;border:2px solid #c25e00;color:#7a3c00;font-size:14px">' +
+      '<div style="font-size:16px;font-weight:bold">' + esc2(corrRegels[0]) + '</div>' + corrRegels.slice(1).map((x) => '<div>' + esc2(x) + '</div>').join('') + '</div>';
+    const rest = (bericht || onderwerp).split('-'.repeat(40) + '\n\n').slice(-1)[0];
+    mail.htmlContent = mail.htmlContent ? mail.htmlContent.replace('<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222">', '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222">' + blok)
+      .replace(esc2(corrRegels.join('\n') + '\n' + '-'.repeat(40) + '\n\n'), '')
+      : '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#222">' + blok + '<div style="white-space:pre-wrap">' + esc2(rest) + '</div></div>';
+  }
   // v232: ook bij een werkbon naar de klant geen kopie meer naar de monteur
   // v231: werkbon naar kantoor en weeklijst: de monteur krijgt geen kopie meer (klant: stille kopie blijft)
   if (cc.length) mail.cc = cc;
@@ -560,7 +582,8 @@ exports.mailKantoor = onRequest({
         const oud = await ref.get(), oudN = (oud.exists && oud.get('parts')) || 0;
         for (let i = 0; i < n; i++) await ref.collection('parts').doc(String(i)).set({d: c.slice(i * 300000, (i + 1) * 300000)});
         for (let i = n; i < oudN; i++) await ref.collection('parts').doc(String(i)).delete().catch(() => {});
-        await ref.set({uid: tok.uid, naam, y, w, wk: y + '-' + w, sd: sdLijst, t: Date.now(), aan, bestand: bijlagen[0].name, parts: n, kb: Math.round(c.length * 3 / 4 / 1024), test: testAcc});
+        await ref.set({uid: tok.uid, naam, y, w, wk: y + '-' + w, sd: sdLijst, t: Date.now(), aan, bestand: bijlagen[0].name, parts: n, kb: Math.round(c.length * 3 / 4 / 1024), test: testAcc,
+          n: oud.exists ? (oud.get('n') || 1) + 1 : 1}); // v276: versie (2 = gecorrigeerd)
       }
     } catch (e) { logger.warn('wlpdf bewaren mislukt', e && e.message); }
   }

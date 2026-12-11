@@ -1,3 +1,24 @@
+v276 (11-12-2026) – CORRECTIE-TOOL VOOR WERKBONNEN EN WEEKLIJSTEN, "GECORRIGEERD" IN DE MAIL (app + kantoor + server + regels)
+- Kantoor > Weeklijsten: bij elke ontvangen weeklijst/storingsdienstlijst een knop "Correctie vragen" (redenen: Uren kloppen
+  niet, Dag ontbreekt, Verlof/ADV/ziek klopt niet, Handtekening ontbreekt, Storingsdienst klopt niet; dag(en) aanvinken
+  (weeklijst za t/m vr, storingsdienst vr t/m do); toelichting). Daarna staat er een vak met de status (nog niet gezien / gezien /
+  opnieuw verstuurd) en Intrekken. Een lijst die vaker is verstuurd krijgt het label "gecorrigeerd (2e versie)".
+- Werkbon: "Correctie vragen" kan nu ook dag(en) aanwijzen (de dagen van de bon). Aandacht: één lijst Correcties, ook met
+  weeklijsten (tik opent Weeklijsten in die week).
+- Monteur: melding (push en in de app, knop Bekijken) en een rode balk bovenaan die week met redenen, dagen en opmerking; de
+  aangewezen dagen zijn rood omlijnd. Weeklijst/werkbon aanpassen en opnieuw versturen; daarna staat de correctie bij kantoor
+  op "opnieuw verstuurd". Ingetrokken correcties verdwijnen vanzelf.
+- Opnieuw versturen zonder vraag van kantoor (werkbon of weeklijst die al eerder is verstuurd): de app vraagt verplicht "Wat heb
+  je aangepast?". Onder de lijst staat "✓ Verstuurd op … Iets aanpassen? Verstuur hem dan opnieuw".
+- Mail bij de 2e of volgende keer: onderwerp "GECORRIGEERD: …", bovenaan een oranje blok "Gecorrigeerde versie (2e keer
+  verstuurd) / Vervangt de versie van … / Gevraagd door kantoor: … of Aangepast door de monteur: …" (ook via eigen mail-app,
+  als tekst). Bovenaan de werkbon- en weeklijst-PDF de regel "Gecorrigeerde versie (2e keer verstuurd) – datum tijd". Klantmail
+  en klant-PDF ongewijzigd.
+- Opgelost (kantoor, sinds v273): bij Aandacht en Zoeken stond de omschrijving van de punten leeg (twee functies met dezelfde
+  naam).
+- Techniek: correctie heeft nu soort 'wl', wk 'jjjj-w', sd en dagen (regels + test); app: wlcorr:(wl|sd):jaar-week en
+  (wl|sd):sends:jaar-week; server: corr {n, vorig, door, tekst} bij werkbon/weeklijst, wlpdf.n telt de versies.
+
 KANTOOR-APP: AFSPRAAK KOPIËREN VOOR MEER DAGEN EN COLLEGA'S (kantoor + server, 11-12-2026)
 - "Kopiëren naar collega's" (agenda-afspraak en klaargezette bon): naast "Dag" nu ook "t/m (meer dagen)". Elke werkdag in die
   periode krijgt een eigen bon in de planning (zaterdag/zondag alleen met het vinkje "Ook zaterdag en zondag"). Onder de datums

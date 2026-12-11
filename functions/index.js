@@ -554,7 +554,7 @@ exports.mailKantoor = onRequest({
     return mislukt(tijdelijk ? 503 : 422, 'De mailserver weigerde de mail (' + r.status + (j && j.message ? ': ' + tekst(j.message, 150) : '') + ').');
   }
   // v197: de verstuurde werkbon-PDF bewaren, zodat kantoor hem in de planning kan openen (7 jaar; zie opruimen)
-  if (soort === 'werkbon' && bijlagen[0] && bijlagen[0].content.length * 3 / 4 <= 8 * 1048576) {
+  if (soort === 'werkbon' && bijlagen[0] && bijlagen[0].content.length * 3 / 4 <= MAX_PDF) { // v278: tot 10 MB (was 8), zodat kantoor elke verstuurde werkbon ziet
     try {
       const bonId = tekst(b.bon, 80).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60) || id;
       const ref = db.doc('bonpdf/' + tok.uid + '_' + bonId), c = bijlagen[0].content, n = Math.ceil(c.length / 300000);

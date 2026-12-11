@@ -1718,7 +1718,8 @@ function agDlg(){var dl=$('plDlg'),D=AGP;if(!D)return;
     var vg=window.mitAgenda.vergelijk(oud.map(function(d){return d.data()||{}}),R),ids=window.mitAgenda.docIds(uid,R),houd={};ids.forEach(function(i){houd[i]=1});
     for(var k=0;k<oud.length;k++)if(!houd[oud[k].id])await oud[k].ref.delete();
     var imp=Date.now()+'_'+Math.random().toString(36).slice(2,8),me=String(auth.currentUser.email||'').toLowerCase(),t=Date.now();
-    for(var j=0;j<R.length;j++){var x=R[j];await db.collection('agenda').doc(ids[j]).set({voor:uid,voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||'',pd:x.pd,pt:x.pt||'',duur:x.duur||'',min:x.min||0,wb:String(x.wb||'').slice(0,12),inst:String(x.inst||'').slice(0,40),klant:String(x.klant||'').slice(0,120),adres:String(x.adres||'').slice(0,160),plaats:String(x.plaats||'').slice(0,80),tel:String(x.tel||'').slice(0,40),oms:String(x.oms||'').slice(0,800),imp:imp,t:t,door:me,bestand:String(D.bestand||'').slice(0,120)},{merge:true})}
+    var oudWb={};oud.forEach(function(d){oudWb[d.id]=String((d.data()||{}).wb||'')}); // v277: ander nummer uit de agenda: handmatig projectnummer vervalt
+    for(var j=0;j<R.length;j++){var x=R[j];await db.collection('agenda').doc(ids[j]).set(Object.assign((ids[j] in oudWb)&&oudWb[ids[j]]!==String(x.wb||'').slice(0,12)?{pr:'',isPr:false}:{},{voor:uid,voorMail:String(u.email||'').toLowerCase(),voorNaam:u.naam||'',pd:x.pd,pt:x.pt||'',duur:x.duur||'',min:x.min||0,wb:String(x.wb||'').slice(0,12),inst:String(x.inst||'').slice(0,40),klant:String(x.klant||'').slice(0,120),adres:String(x.adres||'').slice(0,160),plaats:String(x.plaats||'').slice(0,80),tel:String(x.tel||'').slice(0,40),oms:String(x.oms||'').slice(0,800),imp:imp,t:t,door:me,bestand:String(D.bestand||'').slice(0,120)}),{merge:true})}
     await db.collection('agendaimport').doc(imp).set({voor:uid,voorNaam:u.naam||'',voorMail:String(u.email||'').toLowerCase(),door:me,t:t,n:R.length,van:van,tot:tt,bij:vg.bij,weg:vg.weg,gew:vg.gew,eerste:vg.eerste,wijz:vg.regels.slice(0,20).map(function(x){return String(x).slice(0,160)}),bestand:String(D.bestand||'').slice(0,120),via:'kantoor'});
     blog('agenda ingelezen ('+R.length+')',{bestand:D.bestand,voorNaam:u.naam,voorMail:u.email});tot+=R.length;IMPS.push({id:imp,naam:u.naam||u.email})}
    dl.hidden=true;AGP=null;kToast(tot?tot+' afspraken in de planning gezet.':'Niets ingelezen (geen monteur gekozen).',5000);if(IMPS.length)agPushUitslag(IMPS);
@@ -1753,7 +1754,7 @@ async function agZet(id,w){var o=[].concat(AG,ZA||[]).filter(function(x){return 
  alog('agenda-afspraak verzet',wat+': '+nmU(oud.voor)+' '+tv(oud)+' -> '+nmU(nw.voor)+' '+tv(nw));
  kToast((o.wb?'Werkbon '+o.wb:'Afspraak')+' staat nu op '+tv(nw)+(nw.voor!==oud.voor?' bij '+nmU(nw.voor):'')+'. De monteur krijgt een melding.',5000);drawPlan();return true}
 function agInfo(id){var o=[].concat(AG,ZA||[]).filter(function(x){return x.id===id})[0],dl=$('plDlg');if(!o)return;
- dl.innerHTML='<div class="card"><b>'+ee(o.wb?'Werkbon '+o.wb:String(o.oms||'Afspraak').split('\n')[0])+'</b><div class="mu">'+ee(o.voorNaam||o.voorMail)+' · '+ee(pdTxt(o))+' · '+ee(agTijd(o))+(o.duur?' ('+ee(o.duur)+' u)':'')+'</div>'+
+ dl.innerHTML='<div class="card"><b>'+ee(o.wb?nrLbl({wb:o.wb,isPr:o.isPr,pr:o.pr}):String(o.oms||'Afspraak').split('\n')[0])+'</b><div class="mu">'+ee(o.voorNaam||o.voorMail)+' · '+ee(pdTxt(o))+' · '+ee(agTijd(o))+(o.duur?' ('+ee(o.duur)+' u)':'')+'</div>'+
   (o.klant?'<div style="margin-top:6px">'+ee(o.klant)+'<br>'+ee([o.adres,o.plaats].filter(Boolean).join(', '))+(o.tel?'<br>'+ee(o.tel):'')+'</div>':'')+
   (o.oms?'<div style="margin-top:6px;white-space:pre-wrap">'+ee(o.oms)+'</div>':'')+gewTxt(o.voor,o.wb)+histVan(o.voor,o.wb)+(o.verstuurd?'<p style="font-weight:700;color:'+(o.gereed==='nee'?'#b3261e':'#16693e')+'">Werkbon verstuurd '+ee(fd(o.verstuurd))+ee(plGr(o))+'</p>':o.bezig?'<p style="font-weight:700;color:#9a5a00">Monteur is ermee bezig (sinds '+ee(fd(o.bezig))+').</p>':'')+(o.verstuurd?'':'<div style="margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px"><b style="font-size:15px">Verzetten</b><div class="mu" style="font-size:13px">Andere dag, tijd of monteur. De monteur krijgt een melding. (Je kunt de afspraak ook naar een andere dag of monteur slepen.)</div>'+
    '<label>Monteur</label><select id="avM">'+planMonteurs().map(function(u){return '<option value="'+ee(u.uid)+'"'+(u.uid===o.voor?' selected':'')+'>'+ee(uLabel(u))+'</option>'}).join('')+'</select>'+
@@ -1781,23 +1782,23 @@ function nrVelden(id1,id2,v1,v2){return '<div style="display:flex;gap:8px"><div 
 function wzVeld(id,lab,val,opt){opt=opt||{};return '<label for="'+id+'">'+lab+'</label>'+(opt.ta?'<textarea id="'+id+'" rows="'+(opt.ta)+'" maxlength="'+(opt.max||800)+'" style="width:100%;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:inherit">'+ee(val||'')+'</textarea>':'<input id="'+id+'" maxlength="'+(opt.max||120)+'" value="'+ee(val||'')+'"'+(opt.ph?' placeholder="'+ee(opt.ph)+'"':'')+'>')}
 function wzWat(oud,nw,namen){return Object.keys(namen).filter(function(k){return String(oud[k]||'').trim()!==String(nw[k]||'').trim()}).map(function(k){return namen[k]})}
 function wzWaarsch(t){return t?'<p style="margin:8px 0;padding:8px 10px;border-radius:9px;background:#fff1dc;color:#7a4a00;font-size:14px">'+t+'</p>':''}
-function agWijzig(o){var dl=$('plDlg'),nr=String(o.wb||'');
+function agWijzig(o){var dl=$('plDlg'),ns=nrSplit({wb:o.wb,isPr:o.isPr,pr:o.pr}); // v277: werkbon- en projectnummer apart (zoals bij klaargezette bonnen)
  dl.innerHTML='<div class="card" style="max-width:560px"><b>Afspraak wijzigen</b><div class="mu">'+ee([o.voorNaam||o.voorMail||'',pdTxt({pd:o.pd}),agTijd(o)].filter(Boolean).join(' · '))+' (dag, tijd en monteur: knop Verzetten)</div>'+
   wzWaarsch(o.bezig?'De monteur is al met de werkbon bezig. Wat je hier wijzigt komt <b>niet</b> vanzelf in zijn werkbon; hij ziet het wel in zijn planning en krijgt een melding.':'')+
-  wzVeld('wzNr','Werkbon- of projectnummer (mag leeg)',nr,{max:16,ph:'bijv. 29240 of 25065R04'})+wzVeld('wzK','Klant / naam',o.klant,{max:120})+
+  nrVelden('wzNr','wzPr',ns.wb,ns.pr)+wzVeld('wzK','Klant / naam',o.klant,{max:120})+
   '<div style="display:flex;gap:8px"><div style="flex:1.4;min-width:0">'+wzVeld('wzA','Adres',o.adres,{max:160})+'</div><div style="flex:1;min-width:0">'+wzVeld('wzP','Plaats',o.plaats,{max:80})+'</div></div>'+
   wzVeld('wzT','Telefoon / contactpersoon',o.tel,{max:40})+wzVeld('wzO','Omschrijving',o.oms,{ta:4,max:800})+
   '<p class="mu" style="font-size:13px">Lees je later een nieuwe agenda-PDF in voor deze dag, dan staat er weer wat op die agenda staat.</p>'+
   '<div class="tools" style="margin:12px 0 0"><button class="btn pr" type="button" id="wzS">Opslaan</button><button class="btn" type="button" id="wzX">Terug</button></div><div class="mu" id="wzR"></div></div>';
  dl.hidden=false;$('wzX').onclick=function(){agInfo(o.id)};
- $('wzS').onclick=async function(){$('wzR').innerHTML='';var b=this,v=function(i){return String($(i).value||'').trim()},n=v('wzNr').toUpperCase().replace(/\s+/g,'');
-  if(n&&!WZ_NR.test(n)){$('wzR').innerHTML='<span class="er">Het nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
-  var nw={wb:n,klant:v('wzK'),adres:v('wzA'),plaats:v('wzP'),tel:v('wzT'),oms:String($('wzO').value||'').replace(/\s+$/,'').slice(0,800)};
+ $('wzS').onclick=async function(){$('wzR').innerHTML='';var b=this,v=function(i){return String($(i).value||'').trim()},n=v('wzNr').toUpperCase().replace(/\s+/g,''),np=v('wzPr').toUpperCase().replace(/\s+/g,'');
+  if((n&&!WZ_NR.test(n))||(np&&!WZ_NR.test(np))){$('wzR').innerHTML='<span class="er">Een nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  var nm=nrMaak(n,np),nw={wb:nm.wb,isPr:!!nm.isPr,pr:nm.pr||'',klant:v('wzK'),adres:v('wzA'),plaats:v('wzP'),tel:v('wzT'),oms:String($('wzO').value||'').replace(/\s+$/,'').slice(0,800)};
   if(!nw.wb&&!nw.klant&&!nw.oms){$('wzR').innerHTML='<span class="er">Vul minstens een nummer, klant of omschrijving in.</span>';return}
-  var wat=wzWat(o,nw,{wb:'nummer',klant:'klant',adres:'adres',plaats:'plaats',tel:'telefoon',oms:'omschrijving'});if(!wat.length){agInfo(o.id);return}
+  var wat=wzWat({wb:ns.wb,pr:ns.pr,klant:o.klant,adres:o.adres,plaats:o.plaats,tel:o.tel,oms:o.oms},{wb:n,pr:np,klant:nw.klant,adres:nw.adres,plaats:nw.plaats,tel:nw.tel,oms:nw.oms},{wb:'werkbonnummer',pr:'projectnummer',klant:'klant',adres:'adres',plaats:'plaats',tel:'telefoon',oms:'omschrijving'});if(!wat.length){agInfo(o.id);return}
   b.disabled=true;var me=String(auth.currentUser.email||'').toLowerCase();
   try{await o.ref.set(Object.assign({},nw,{gewijzigd:{t:Date.now(),door:me,wat:wat.join(', ')}}),{merge:true});Object.assign(o,nw,{gewijzigd:{t:Date.now(),door:me,wat:wat.join(', ')}});
-   vrMeld(vrU(o.voor,o),['Gewijzigd: '+(nw.wb?nw.wb+' · ':'')+(nw.klant||String(nw.oms).split(NL)[0])+' ('+pdTxt(o)+'): '+wat.join(', ')],{gew:1},o.pd,o.pd);
+   vrMeld(vrU(o.voor,o),['Gewijzigd: '+(nw.wb?nw.wb+(nw.pr?' / '+nw.pr:'')+' · ':'')+(nw.klant||String(nw.oms).split(NL)[0])+' ('+pdTxt(o)+'): '+wat.join(', ')],{gew:1},o.pd,o.pd);
    alog('afspraak gewijzigd',(o.voorNaam||o.voorMail||'')+' '+pdTxt(o)+': '+(nw.wb||nw.klant)+' ('+wat.join(', ')+')');kToast('Opgeslagen. De monteur krijgt een melding.',4000);drawPlan();agInfo(o.id)}
   catch(e){b.disabled=false;$('wzR').innerHTML='<span class="er">'+ee(err(e))+'</span>'}}}
 function plWijzig(id){var o=plO(id),dl=$('plDlg');if(!o)return;var g=o.g||{},a=String(g.wadres||'').split(NL);

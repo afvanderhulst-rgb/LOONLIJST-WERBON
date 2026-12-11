@@ -1,3 +1,12 @@
+v279 (11-12-2026) – IPHONE: ONDERBALK STOND HALVERWEGE HET SCHERM (app)
+- Op de iPhone (iOS 26) bleven de onderbalk (Start, Nieuwe werkbon, …), de totaalbalk van de weeklijst en knoppenbalken na het
+  invullen van een vakje soms midden in het scherm staan. Oorzaak: een bekende fout in iOS 26 (WebKit): na het sluiten van het
+  toetsenbord blijft het zichtbare deel van de pagina verschoven (visualViewport.offsetTop wordt niet teruggezet), waardoor alles
+  wat "vast" onderaan staat mee omhoog komt. Android heeft dit niet.
+- Oplossing (alleen iPhone/iPad): na het sluiten van het toetsenbord probeert de app eerst met een klein schuifje of iOS zich
+  herstelt. Blijft het zichtbare deel verschoven, dan zet de app de onderbalk, de totaalbalk van de weeklijst, meldingen en
+  vensters onderaan/over wat je echt ziet. Zodra iOS weer goed staat (of het toetsenbord open is), werkt alles weer zoals altijd.
+
 v278 (11-12-2026) – BIJLAGEN MAX. 8 MB, PDF'S WORDEN VERKLEIND, GEEN BIJLAGE MEER WEG IN DE PDF (app + server)
 - Werk > Aanvullend rapport: onder de uitleg staat "Max. 8 MB per bijlage. Een grote PDF maakt de app vanzelf kleiner."
   Een bijlage boven 8 MB wordt niet toegevoegd: "Niet toegevoegd: <naam> (9 MB; max. 8 MB per bijlage)". Geldt voor PDF, Word en

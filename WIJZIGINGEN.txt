@@ -1,3 +1,10 @@
+v282 (11-12-2026) – MAIL NAAR KANTOOR: PROJECTNUMMER EERST (app)
+- Onderwerp van de werkbon naar kantoor: staat er een projectnummer op de bon, dan komt dat vooraan, met het werkbonnummer
+  erachter: "25065R04 - 29215 - Waternet - werkbon Jan". Alleen een werkbonnummer: "29215 - Waternet - werkbon Jan". Alleen een
+  projectnummer: "25065R04 - Waternet - werkbon Jan". (Was: alleen het projectnummer, of anders het werkbonnummer.)
+- In de tekst van de mail: "Hierbij het werkrapport (projectnummer 25065R04, werkbonnummer 29215) voor Waternet." (was:
+  "(nummer 29215)"). Geldt voor versturen via de server en via de eigen mail-app.
+
 v281 (11-12-2026) – UREN: DAG ALTIJD ZELF KIEZEN (app)
 - Bij Overnemen van een klaargezette bon (en bij Werkbon importeren uit een PDF) vulde de app de datum bij Uren al in met de
   afspraakdatum uit de PDF van kantoor. Dat gebeurt niet meer: de monteur kiest bij Uren zelf de dag. (Bij "Werkbon maken" uit

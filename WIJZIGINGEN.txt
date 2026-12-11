@@ -1,3 +1,12 @@
+v275 (11-12-2026) – HANDTEKENING BIJ DWARS GEHOUDEN TELEFOON RECHTGEZET (app)
+- Hield de klant de telefoon dwars terwijl het scherm niet meedraaide (automatisch draaien uit), dan stond zijn handtekening van
+  boven naar beneden op de bon. Nu herkent de app dat (tekenvak staand en de handtekening veel hoger dan breed) en draait hem 90°
+  de goede kant op; welke kant volgt uit de schrijfrichting (een handtekening loopt van links naar rechts, dus over de tijd naar
+  beneden = bovenkant telefoon links, naar boven = rechts). Melding: "De handtekening is rechtgezet …".
+- Bij elke handtekening op de bon (monteur en klant) een knop "↻ Draaien" (90° met de klok mee), ook om een eerder scheef
+  opgeslagen handtekening recht te zetten. Komt in de geschiedenis van de bon. Bij een afgesloten bon niet mogelijk.
+- Draait het scherm wel mee (tekenvak liggend), dan verandert er niets.
+
 v274 (11-12-2026) – SLOT PAS NA VERSTUREN MET WERK GEREED + WAARSCHUWING GROTE BIJLAGEN (app)
 - Slot (v265): een bon gaat pas op slot als hij verstuurd is TERWIJL Werk gereed op Ja stond. Was hij eerder verstuurd met Werk
   gereed Nee (of leeg) en zet je daarna Werk gereed op Ja, dan blijft hij open, zodat je uren/materiaal kunt aanvullen. Bovenaan

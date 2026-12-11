@@ -1,3 +1,15 @@
+v274 (11-12-2026) – SLOT PAS NA VERSTUREN MET WERK GEREED + WAARSCHUWING GROTE BIJLAGEN (app)
+- Slot (v265): een bon gaat pas op slot als hij verstuurd is TERWIJL Werk gereed op Ja stond. Was hij eerder verstuurd met Werk
+  gereed Nee (of leeg) en zet je daarna Werk gereed op Ja, dan blijft hij open, zodat je uren/materiaal kunt aanvullen. Bovenaan
+  staat dan oranje "⚠ Werk gereed nog niet verstuurd" en bij Afronding "Maak de bon af en verstuur hem opnieuw. Daarna gaat hij
+  op slot." Na opnieuw versturen: op slot (en Afronden groen).
+- Techniek: bij elk versturen bewaart de bon sentGereed (via de wachtrij: de stand op het moment van Afronden, qGereed). Oudere
+  bonnen zonder sentGereed: op slot zoals voorheen, tenzij er na het versturen nog iets aan de bon is gewijzigd.
+- Bijlagen (Werk > Aanvullend rapport): onder de bijlagen "Samen ongeveer x MB · kan direct naar kantoor", of oranje "⚠ De bon
+  wordt samen ongeveer 11 MB. Dat is te groot om direct naar kantoor te versturen (max. ongeveer 9,5 MB …); hij gaat dan via je
+  mail-app." Bij het toevoegen ook een melding als de grens wordt overschreden. (Grenzen zelf ongewijzigd: PDF 15 MB, Word/Excel
+  10 MB, samen 40 MB per bon; direct versturen tot ca. 9,5 MB, met Word/Excel ca. 12,5 MB.)
+
 v273 (10-12-2026) – WERKBONNUMMER EN PROJECTNUMMER APART (kantoor + app)
 - Kantoor-app > "+ Bon handmatig aanmaken" en "Gegevens wijzigen" van een klaargezette bon: twee vakken naast elkaar,
   "Werkbonnummer" en "Projectnummer" (allebei mogen leeg). Het vinkje "Dit is een projectnummer" is weg.

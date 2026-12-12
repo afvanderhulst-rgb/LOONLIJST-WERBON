@@ -2349,8 +2349,11 @@ async function puTest(uid,b,bl){var uit=bl.querySelector('[data-puuit]'),id='b'+
   try{var q2=await db.collection('users').doc(uid).collection('push').get();PUSH[uid]=q2.docs.map(function(d){var o=d.data()||{};o.id=d.id;return o});var ic=document.querySelector('#users .u[data-u="'+uid+'"] [data-puic]');if(ic)ic.innerHTML=puIc(uid)}catch(e){}}
  catch(e){uit.innerHTML='<span class="uer">Lukt niet: '+ee(err(e))+'</span>'}
  finally{b.disabled=false;b.innerHTML='&#128276; Testmelding sturen'}}
-function updOnline(){document.querySelectorAll('#users [data-os]').forEach(function(c){var r=c.closest('.u'),u=USERS.filter(function(x){return x.uid===r.dataset.u})[0]||{},em=String(u.email||r.dataset.em||'').toLowerCase(),o=uOn(r.dataset.u,em);
-  c.innerHTML=o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span>':(u.last?ago(u.last):'<span class="umu">onbekend</span>');var c2=r.querySelector('[data-os2]');if(c2)c2.innerHTML=o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span><br>':'';var dot=r.querySelector('.uav i');if(dot){dot.style.background=o?o.c:'transparent';dot.style.display=o?'':'none'}})
+// v284k: laatst in de kantoor-app (kantooronline/{uid}.t), ook als het langer dan 7 dagen geleden is
+function kLast(uid,em){em=String(em||'').toLowerCase();return (ONLD||[]).reduce(function(m,o){return (uid&&o.id===uid)||(em&&String(o.email||'').toLowerCase()===em)?Math.max(m,+o.t||0):m},0)}
+function kLastTxt(uid,em){var t=kLast(uid,em);return t?'Kantoor-app: '+(ago(t)==='net'?'net':ago(t))+' ('+fd(t)+')':''}
+function updOnline(){document.querySelectorAll('#users [data-os]').forEach(function(c){var r=c.closest('.u'),u=USERS.filter(function(x){return x.uid===r.dataset.u})[0]||{},em=String(u.email||r.dataset.em||'').toLowerCase(),o=uOn(r.dataset.u,em),kt=(KANT[em]||r.dataset.ko==='1')?kLastTxt(r.dataset.u,em):'';
+  c.innerHTML=(o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span>':(u.last?ago(u.last):r.dataset.ko==='1'&&kt?'':'<span class="umu">onbekend</span>'))+(kt?'<small style="display:block;color:var(--mu,#667);font-size:12px">'+ee(kt)+'</small>':'');var c2=r.querySelector('[data-os2]');if(c2)c2.innerHTML=o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span><br>':'';var dot=r.querySelector('.uav i');if(dot){dot.style.background=o?o.c:'transparent';dot.style.display=o?'':'none'}})
  var n=document.querySelector('#uChips [data-uf="on"] i');if(n){var c=USERS.filter(function(u){return uOn(u.uid,String(u.email||'').toLowerCase())}).length+Object.keys(KANT).filter(function(k){return !USERS.some(function(u){return String(u.email||'').toLowerCase()===k})&&uOn('',k)}).length;n.textContent=c}}
 function render(){var f=$('q').value.trim().toLowerCase(),now=Date.now(),dg=function(x){return Math.floor((now-x)/864e5)};
  drawTiles();
@@ -2457,6 +2460,7 @@ async function toggle(el){var bl=el.querySelector('.bl'),uid=el.dataset.u,db0=el
   var o=uOn(uid,em),now=Date.now(),adm=isAdm(em);
   // Overzicht
   var ov='<div class="usum"><div><small>Nu</small>'+(o?'<span class="u'+o.k+'">● '+ee(o.t)+'</span>':'niet in de app')+'</div><div><small>Laatst actief</small>'+(u.last?ee(ago(u.last))+'<br><span class="mu" style="font-size:12px">'+fd(u.last)+'</span>':'onbekend')+'</div>'+
+   ((KANT[String(u.email||'').toLowerCase()]||u.kOnly)?'<div><small>Laatst in de kantoor-app</small>'+(kLast(u.uid,u.email)?ee(ago(kLast(u.uid,u.email)))+'<br><span class="mu" style="font-size:12px">'+fd(kLast(u.uid,u.email))+'</span>':'nog nooit (of vóór 6-12-2026)')+'</div>':'')+
    '<div><small>Laatste back-up</small>'+(u.lastBackup?'<span class="'+(now-u.lastBackup>3*864e5&&!adm?'uer':'uok')+'">'+ee(ago(u.lastBackup))+'</span>'+(u.size?' · '+kb(u.size):''):'<span class="'+(adm?'umu':'uer')+'">nog geen</span>')+'</div>'+
    '<div><small>App en toestel</small>'+(u.v?'<span class="'+(vOud(u)?'uer':'')+'">v'+ee(u.v)+(vOud(u)?' (oud)':'')+'</span>':'?')+(u.dev?'<br><span class="mu" style="font-size:12px">'+ee(u.dev)+'</span>':'')+'</div>'+
    '<div><small>Fouten (7 dagen)</small>'+(ERRN[uid]?'<span class="uer">'+ERRN[uid]+'</span> · <a href="#" data-goerr>bekijken</a>':'<span class="uok">geen</span>')+'</div><div><small>Account sinds</small>'+(u.since?fd(u.since).split(' ')[0]:'?')+'</div></div>'+syh+puh;

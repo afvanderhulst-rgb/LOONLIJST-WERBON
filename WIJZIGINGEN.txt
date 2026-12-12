@@ -1,3 +1,9 @@
+BEHEER: LAATST IN DE KANTOOR-APP (beheer, 12-12-2026)
+- Beheer > Gebruikers: bij elke kantoor-collega staat onder "Nu / laatst actief" de regel "Kantoor-app: 3 dagen geleden
+  (9-12-2026 14:05)", ook als het langer dan 7 dagen geleden is. Een collega die alleen de kantoor-app gebruikt, staat niet meer
+  op "onbekend". Details > Overzicht: vak "Laatst in de kantoor-app". (Bijgehouden sinds 6-12-2026; de lijst "Eerder (laatste 7
+  dagen)" blijft zoals hij was.) Geen nieuwe app-versie nodig.
+
 v284 (12-12-2026) – KAART "MELDINGEN STAAN UIT" OP HET STARTSCHERM (app)
 - Staan de meldingen uit, dan staat bovenaan het startscherm een oranje kaart "🔕 Meldingen staan uit":
   * zelf uitgezet, nog niet gekozen of eerder op Later getikt: "Je krijgt geen melding als kantoor een bon klaarzet of je planning

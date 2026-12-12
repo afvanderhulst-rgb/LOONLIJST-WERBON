@@ -1,3 +1,13 @@
+v284 (12-12-2026) – KAART "MELDINGEN STAAN UIT" OP HET STARTSCHERM (app)
+- Staan de meldingen uit, dan staat bovenaan het startscherm een oranje kaart "🔕 Meldingen staan uit":
+  * zelf uitgezet, nog niet gekozen of eerder op Later getikt: "Je krijgt geen melding als kantoor een bon klaarzet of je planning
+    wijzigt" met de knop Aanzetten (één tik; de telefoon vraagt dan om toestemming);
+  * geblokkeerd in de telefoon ("Niet toestaan"): "Je telefoon blokkeert de meldingen van MIT Werkbon …" met de knop "Hoe zet ik
+    ze aan?" (uitleg voor iPhone, geïnstalleerde app op Android of Chrome).
+- "Later" verbergt de kaart 7 dagen; daarna komt hij terug zolang de meldingen uit staan. Zodra ze aan staan, verdwijnt hij.
+- Niet tijdens "Eerste keer" (daar staat de stap Meldingen aan al) en niet op een iPhone waar de app niet op het beginscherm staat
+  (daar kunnen geen meldingen en staat al de rode waarschuwing).
+
 v283 (12-12-2026) – CORRECTIE ALLEEN IN DE WEEK VAN DE BON (kantoor + app)
 - Een monteur maakt per week een nieuwe werkbon met hetzelfde nummer. Vroeg kantoor een correctie op de bon van week 50, dan
   stond de correctie (CORR, "Correctie gevraagd") ook bij de bon met hetzelfde nummer in week 51. Nu hoort een correctie bij

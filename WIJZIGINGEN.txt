@@ -1,3 +1,13 @@
+v283 (12-12-2026) – CORRECTIE ALLEEN IN DE WEEK VAN DE BON (kantoor + app)
+- Een monteur maakt per week een nieuwe werkbon met hetzelfde nummer. Vroeg kantoor een correctie op de bon van week 50, dan
+  stond de correctie (CORR, "Correctie gevraagd") ook bij de bon met hetzelfde nummer in week 51. Nu hoort een correctie bij
+  precies die ene bon:
+  * Kantoor-app (Planning, venster van de bon of afspraak, Dashboard): CORR en het correctievak alleen in de week van die bon.
+    Oudere correcties (zonder bon erbij) horen bij de bon die op het moment van de correctie het laatst verstuurd was.
+  * "Correctie vragen" bij een agenda-afspraak of klaargezette bon onthoudt nu ook welke bon (de bon van die week) het is.
+  * App v283: de rode balk komt alleen bij die bon. Stond de correctie al bij de bon van een andere week, dan haalt de app hem
+    daar vanzelf weg.
+
 v282 (11-12-2026) – MAIL NAAR KANTOOR: PROJECTNUMMER EERST (app)
 - Onderwerp van de werkbon naar kantoor: staat er een projectnummer op de bon, dan komt dat vooraan, met het werkbonnummer
   erachter: "25065R04 - 29215 - Waternet - werkbon Jan". Alleen een werkbonnummer: "29215 - Waternet - werkbon Jan". Alleen een

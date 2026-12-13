@@ -1,3 +1,7 @@
+KANTOOR-APP: TABBLAD KLANTEN NA AANDACHT (kantoor, 13-12-2026)
+- Volgorde van de tabbladen (zijbalk op de computer en tabbladen op de telefoon): Dashboard, Bonnen klaarzetten, Planning,
+  Zoeken, Aandacht, Klanten, Weeklijsten, Rooster. (Klanten stond tussen Bonnen klaarzetten en Planning.)
+
 BEHEER: LAATST IN DE KANTOOR-APP (beheer, 12-12-2026)
 - Beheer > Gebruikers: bij elke kantoor-collega staat onder "Nu / laatst actief" de regel "Kantoor-app: 3 dagen geleden
   (9-12-2026 14:05)", ook als het langer dan 7 dagen geleden is. Een collega die alleen de kantoor-app gebruikt, staat niet meer

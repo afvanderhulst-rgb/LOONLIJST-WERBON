@@ -321,3 +321,20 @@ test('testmelding vanuit beheer (v259): alleen de beheerder, alleen soort test',
   await assertFails(setDoc(doc(db(PIET), 'users/' + JAN.uid + '/pushq/b4'), {soort: 'test', door: 'beheer', t: 1}));
   await assertSucceeds(setDoc(doc(db(JAN), 'users/' + JAN.uid + '/pushq/b5'), {soort: 'test', t: 1}));
 });
+test('correctie door de beheerder (v286): alleen beheer maakt aan, monteur leest en meldt terug, kantoor-overzicht bijwerken', async () => {
+  const c = {soort: 'wb', bon: 'b1', wb: '29145', wijz: {f: {naam: 'X'}}, tekst: 'eindtijd aangepast', pdf: true, door: ADMIN.email, t: 1, status: 'open'};
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'users/uA/bcorr/c1'), c));
+  await assertFails(setDoc(doc(db(KANTOOR), 'users/uA/bcorr/c2'), Object.assign({}, c, {door: KANTOOR.email})));
+  await assertFails(setDoc(doc(db(ADMIN), 'users/uA/bcorr/c3'), Object.assign({}, c, {status: 'toegepast'})));
+  await assertFails(setDoc(doc(db(ADMIN), 'users/uA/bcorr/c4'), Object.assign({}, c, {extra: 1})));
+  await assertFails(setDoc(doc(db(PIET), 'users/uA/bcorr/c5'), Object.assign({}, c, {door: PIET.email})));
+  await assertSucceeds(getDoc(doc(db(JAN), 'users/uA/bcorr/c1')));
+  await assertSucceeds(updateDoc(doc(db(JAN), 'users/uA/bcorr/c1'), {status: 'toegepast', toegepast: 2, verstuurd: true}));
+  await assertFails(getDoc(doc(db(PIET), 'users/uA/bcorr/c1')));
+  await env.withSecurityRulesDisabled(async (x) => { await setDoc(doc(x.firestore(), 'bonlog/uA_b1'), {voor: JAN.uid, wb: '29145', klant: 'k', dagen: [], verstuurd: 5, t: 1}); });
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'bonlog/uA_b1'), {klant: 'Nieuw', dagen: [{pd: '2026-12-08', ws: '08:00'}], t: 2}, {merge: true}));
+  await assertFails(setDoc(doc(db(ADMIN), 'bonlog/uA_b1'), {voor: PIET.uid}, {merge: true}));
+  await assertFails(setDoc(doc(db(KANTOOR), 'bonlog/uA_b1'), {klant: 'Nep'}, {merge: true}));
+  await assertFails(deleteDoc(doc(db(ADMIN), 'users/uA/bcorr/c1'))); // al doorgevoerd: niet meer intrekken
+});
+

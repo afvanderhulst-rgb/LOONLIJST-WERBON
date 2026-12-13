@@ -130,13 +130,14 @@ button.tile{cursor:pointer}button.tile:hover{border-color:var(--ac)}
 .plw>*{min-width:0}
 .tabs button svg{width:18px;height:18px;vertical-align:-4px;margin-right:6px;flex:none}
 #dlist .dt{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:16px}.dchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;margin-bottom:-22px;position:static}.dchips span{font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
-.dtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 18px 34px;text-align:left;font:inherit;color:var(--tx);cursor:pointer;box-shadow:0 1px 3px #0000000f;position:relative}
+.dtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;text-align:left;font:inherit;color:var(--tx);cursor:pointer;box-shadow:0 1px 3px #0000000f;position:relative}
 .dtile:hover{border-color:var(--ac);box-shadow:0 4px 14px #1a147f1a}
-.dtile .di{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;margin-bottom:10px}
+.dtile .dh{display:flex;align-items:center;gap:12px;margin-bottom:6px} /* v285k: getal naast het icoon, compacter */
+.dtile .di{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
 .dtile .di svg{width:22px;height:22px}
 .dtile .dn{font-size:34px;font-weight:800;line-height:1.05}
 .dtile .dl{font-size:15px;color:var(--mu);margin-top:2px}
-.dtile .dd{position:absolute;right:14px;bottom:12px;font-size:13px;font-weight:700}
+.dtile .dd{align-self:flex-end;margin-top:4px;font-size:13px;font-weight:700;text-align:right}
 .dgrid{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:16px;align-items:start}
 .dcard{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px #0000000f}
 .dcard h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:10px}
@@ -865,7 +866,7 @@ function dWlTile(){var ma=maandagVan(wlStd()),k=isoWk(ma),key=k.y+'-'+k.w,M=plan
  var L=WLC[key],bin=L?M.filter(function(u){return L.some(function(o){return o.uid===u.uid&&!o.sd})}):[],mis=L?M.filter(function(u){return bin.indexOf(u)<0}):[];
  var nm=function(u){return String(u.naam||u.email||'').split(/\s+/)[0]};
  var d=!L?'<span class="mu">'+(DWL[key]===2?'kon niet laden':'laden…')+'</span>':mis.length?'<span style="color:#b3261e">'+ee(mis.slice(0,2).map(nm).join(', '))+(mis.length>2?' +'+(mis.length-2):'')+' nog niet</span>':'<span style="color:#16693e">alles binnen ✓</span>';
- return '<button type="button" class="dtile" data-dt="w" data-dwl="1"><div class="di" style="background:#7c3aed">'+kIcon('w')+'</div><div class="dn">'+(L?bin.length+' <span style="font-size:18px;color:var(--mu);font-weight:600">van '+M.length+'</span>':'–')+'</div><div class="dl">Weeklijsten week '+k.w+' binnen</div><div class="dd">'+d+'</div></button>'}
+ return '<button type="button" class="dtile" data-dt="w" data-dwl="1"><div class="dh"><div class="di" style="background:#7c3aed">'+kIcon('w')+'</div><div class="dn">'+(L?bin.length+' <span style="font-size:18px;color:var(--mu);font-weight:600">van '+M.length+'</span>':'–')+'</div></div><div class="dl">Weeklijsten week '+k.w+' binnen</div><div class="dd">'+d+'</div></button>'}
 
 // v244 (kantoor): "Klaarzetten per mail" is een uitvouwvak (standaard dicht, per computer onthouden)
 (function(){var H=$('mailAdrH');if(!H)return;var zet=function(o){$('mailAdrB').hidden=!o;$('mailAdrP').style.transform=o?'rotate(90deg)':'';H.setAttribute('aria-expanded',String(o));try{localStorage.setItem('kt:mailopen',o?'1':'0')}catch(e){}};
@@ -887,7 +888,7 @@ function drawDash(){var el=$('dlist');if(!el||el.hidden)return;kStatus();
  SENT.forEach(function(o){if(o.status==='opgehaald'&&!o.verstuurd)bz['k'+o.id]=1});AG.forEach(function(a){if(a.bezig&&!a.verstuurd&&a.pd===vd)bz['a'+a.id]=1});var nBz=Object.keys(bz).length;
  var nA=aItems().filter(function(x){return !AFG[x.key]}).length;
  var pl=[].concat(AG.filter(function(a){return a.pd===vd&&a.wb}),SENT.filter(function(o){return o.voor&&o.pd===vd})),plK=pl.filter(function(o){return o.verstuurd}).length;
- var tile=function(t,ic,kl,n,l,d){return '<button type="button" class="dtile" data-dt="'+t+'"><div class="di" style="background:'+kl+'">'+kIcon(ic)+'</div><div class="dn">'+n+'</div><div class="dl">'+ee(l)+'</div>'+(d?(/dchips/.test(d)?d:'<div class="dd">'+d+'</div>'):'')+'</button>'}; // v249: labeltjes (aandachtspunten) onder de tekst, niet eroverheen
+ var tile=function(t,ic,kl,n,l,d){return '<button type="button" class="dtile'+(d?' hd':'')+'" data-dt="'+t+'"><div class="dh"><div class="di" style="background:'+kl+'">'+kIcon(ic)+'</div><div class="dn">'+n+'</div></div><div class="dl">'+ee(l)+'</div>'+(d?(/dchips/.test(d)?d:'<div class="dd">'+d+'</div>'):'')+'</button>'}; // v249: labeltjes (aandachtspunten) onder de tekst, niet eroverheen
  var dif=vsV-vsG,h='<div class="dt">'+tile('z','doc','#2f6bff',vsV,'Werkbonnen binnen vandaag',dif?'<span style="color:'+(dif>0?'#16693e':'#b3261e')+'">'+(dif>0?'↑ +':'↓ ')+dif+' t.o.v. gisteren</span>':'')+
   tile('p','klok','#f08a1c',nBz,'Bezig, nog niet verstuurd','')+tile('a','a','#d33',nA,'Aandachtspunten open','')+
   tile('p','ok','#16a34a',pl.length,'Afspraken vandaag',pl.length?'<span style="color:#16693e">'+plK+' afgerond</span>':'')+dWlTile()+'</div>';

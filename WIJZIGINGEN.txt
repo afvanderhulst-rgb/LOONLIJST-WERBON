@@ -1,3 +1,8 @@
+KANTOOR-APP: DASHBOARD-TEGELS COMPACTER (kantoor, 13-12-2026)
+- Het getal staat nu naast het icoon in plaats van eronder (Werkbonnen binnen vandaag, Bezig, Aandachtspunten, Afspraken,
+  Weeklijsten). De tegels zijn daardoor lager. De regel "… nog niet" / "t.o.v. gisteren" staat rechtsonder onder de tekst
+  (overlapt niet meer op een smal scherm).
+
 KANTOOR-APP: TABBLAD KLANTEN NA AANDACHT (kantoor, 13-12-2026)
 - Volgorde van de tabbladen (zijbalk op de computer en tabbladen op de telefoon): Dashboard, Bonnen klaarzetten, Planning,
   Zoeken, Aandacht, Klanten, Weeklijsten, Rooster. (Klanten stond tussen Bonnen klaarzetten en Planning.)

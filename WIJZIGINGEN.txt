@@ -1,3 +1,20 @@
+v286 (13-12-2026) – CORRECTIES DOOR DE BEHEERDER (beheer + app + server + regels)
+- Beheer: nieuw tabblad "Correcties" (alleen in beheer, niet in de kantoor-app). Kies een monteur; je ziet zijn werkbonnen
+  (zoeken op nummer, klant of plaats) en weeklijsten/storingsdienstlijsten uit zijn archief. "Corrigeren" opent een venster:
+  · werkbon: opdrachtgegevens (werkorder-/projectnr., klant, adres, contact, monteur, storing, werkzaamheden), uren per dag
+    (datum, aanvang/einde reis- en werktijd, pauze; dag toevoegen/verwijderen), materialen en de ja/nee-vragen;
+  · weeklijst: per dag de regels (opdrachtgever, projectnr., gewone/reis-/overuren, diversen, onkosten; regel toevoegen/verwijderen).
+  Een korte toelichting is verplicht. Tijden worden gecontroleerd (reistijd om de werktijd heen, einde na aanvang).
+- Opslaan zet de correctie klaar (users/{uid}/bcorr). Een werkbon staat meteen goed in de overzichten van kantoor (planning, uren,
+  zoeken, Excel). "Jouw correcties" toont per monteur de status (wacht / doorgevoerd / GECORRIGEERD verstuurd); een correctie die
+  nog wacht kun je intrekken.
+- App (v286): bij het openen/verversen voert de app de correctie door op de bon of lijst van de monteur (wacht als hij die bon of
+  de weeklijst net open heeft), zet "aangepast door de beheerder" in de geschiedenis en meldt het de monteur. Was de bon/lijst al
+  verstuurd (en het vinkje aan), dan gaat hij als GECORRIGEERD naar kantoor / de leidinggevende, met de regel
+  "Aangepast door de beheerder: …" in mail en PDF. Niet verstuurd: alleen aangepast.
+- Server: corr.door 'beheerder' toegestaan (label in de mail). Regels: bcorr alleen door de beheerder aan te maken en (zolang open)
+  te verwijderen; de monteur leest en meldt de status terug; bonlog mag de beheerder bijwerken (niet van monteur wisselen). +1 test.
+
 v285 (13-12-2026) – REISTIJD MOET OM DE WERKTIJD HEEN LIGGEN (app)
 - Werkbon > Uren: aanvang reistijd mag niet later zijn dan aanvang werktijd, en einde reistijd niet eerder dan einde werktijd.
   Gelijk mag (geen reistijd). Bij het verlaten van het vakje: rood vak en melding "Dit kan niet: aanvang reistijd (08:30) ligt na

@@ -279,7 +279,7 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
   <div class="er" id="le" role="alert"></div><div class="ok" id="lok" style="margin-top:10px;font-size:14px"></div>
  </div>
  <div class="card" id="msg" hidden></div>
- <nav class="tabs" id="tabs" hidden><button type="button" data-tab="d">Dashboard</button><button type="button" class="on" data-tab="u">Gebruikers</button><button type="button" data-tab="b">Bonnen klaarzetten</button><button type="button" data-tab="p">Planning</button><button type="button" data-tab="z">Zoeken</button><button type="button" data-tab="a">Aandacht<span class="dot" id="adot" hidden></span></button><button type="button" data-tab="k">Klanten</button><button type="button" data-tab="w">Weeklijsten</button><button type="button" data-tab="r">Rooster</button><button type="button" data-tab="i">Instellingen</button><button type="button" data-tab="s">Systeem<span class="dot" id="sdot" hidden></span></button><button type="button" data-tab="f">Info</button><a class="kpl" href="https://mit-kantoor.web.app/" target="_blank" rel="noopener">Kantoor-app ↗</a></nav>
+ <nav class="tabs" id="tabs" hidden><button type="button" data-tab="d">Dashboard</button><button type="button" class="on" data-tab="u">Gebruikers</button><button type="button" data-tab="c">Correcties</button><button type="button" data-tab="b">Bonnen klaarzetten</button><button type="button" data-tab="p">Planning</button><button type="button" data-tab="z">Zoeken</button><button type="button" data-tab="a">Aandacht<span class="dot" id="adot" hidden></span></button><button type="button" data-tab="k">Klanten</button><button type="button" data-tab="w">Weeklijsten</button><button type="button" data-tab="r">Rooster</button><button type="button" data-tab="i">Instellingen</button><button type="button" data-tab="s">Systeem<span class="dot" id="sdot" hidden></span></button><button type="button" data-tab="f">Info</button><a class="kpl" href="https://mit-kantoor.web.app/" target="_blank" rel="noopener">Kantoor-app ↗</a></nav>
  <div id="list" hidden>
   <div id="uAtt"></div>
   <div class="tiles" id="tiles" hidden></div>
@@ -395,6 +395,8 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
    <label class="btn" style="display:inline-block;cursor:pointer">PDF kiezen<input type="file" id="rfile" accept="application/pdf,.pdf" hidden></label> <span class="mu" id="rst"></span></div>
   <div id="rprev"></div>
  </div>
+ <div id="clist" hidden><div class="card"><h3 style="margin-top:0">Correcties</h3><p class="mu" style="margin:4px 0 10px">Pas zelf een werkbon of weeklijst van een monteur aan. Zijn app neemt het over zodra hij hem opent; was het al verstuurd, dan gaat er een GECORRIGEERDE PDF naar kantoor ("Aangepast door de beheerder") en krijgt de monteur een melding. Werkbonnen staan meteen goed in de kantoor-overzichten.</p>
+  <label style="font-size:13px">Monteur<select id="bcU" style="width:100%;margin-top:4px;padding:9px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:var(--bg);color:var(--tx)"><option value="">Kies een monteur…</option></select></label></div><div id="bcBox"></div></div>
  <div id="blist" hidden>
   <div class="card"><b>Werkbon klaarzetten voor een monteur<button class="hlp" type="button" data-hlp="Werkbon klaarzetten voor een monteur" aria-label="Uitleg" title="Uitleg">?</button></b>
    <p class="mu hlpt" hidden>Sleep een of meer werkbon-PDF's hierheen (of kies ze). Kies per bon de monteur en zet eventueel een opmerking erbij. De bon verschijnt op het startscherm van zijn app; hij tikt op Overnemen en de gegevens staan in een nieuwe bon.</p>
@@ -642,8 +644,8 @@ auth.onAuthStateChanged(async function(u){
 
 var TAB=KP?'d':'u',TABK=KP?'kt:tab':'bh:tab',PLANON=false;try{var _t=sessionStorage.getItem(TABK);if((KP?/^[dbrpzawk]$/:/^[uksif]$/).test(_t||''))TAB=_t}catch(e){}
 function planMag(){return PLANON||isAdm(auth&&auth.currentUser&&auth.currentUser.email)}
-function showTab(){try{if(ONLT){clearTimeout(window._onlb);window._onlb=setTimeout(function(){onlBeat()},800)}}catch(e){}[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===TAB);if(x.dataset.tab===TAB&&x.scrollIntoView)try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}if(!x.dataset.tab){x.hidden=KP;return}x.hidden=(ROLE==='kantoor'&&!/^[dbrpzawk]$/.test(x.dataset.tab))||(x.dataset.tab==='p'&&!planMag())||(!KP&&/^[dbrpzaw]$/.test(x.dataset.tab))});if(TAB==='p'&&!planMag())TAB='b';if(!KP&&/^[dbrpzaw]$/.test(TAB))TAB='u';$('plist').hidden=TAB!=='p';document.body.classList.toggle('wide',TAB==='p');$('list').hidden=TAB!=='u';$('ilist').hidden=TAB!=='i';$('slist').hidden=TAB!=='s';$('klist').hidden=TAB!=='k';$('rlist').hidden=TAB!=='r';$('blist').hidden=TAB!=='b';$('flist').hidden=TAB!=='f';$('zlist').hidden=TAB!=='z';$('alist').hidden=TAB!=='a';$('wlst').hidden=TAB!=='w';if(TAB==='w')try{wlDraw()}catch(e){}$('dlist').hidden=TAB!=='d';if(TAB==='d')try{drawDash()}catch(e){}}
-$('tabs').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.tab)return;TAB=b.dataset.tab;try{sessionStorage.setItem(TABK,TAB)}catch(e){}showTab();window.scrollTo(0,0);if(TAB==='i')instBadges().catch(function(){});if(TAB==='s')sysBadges();if(TAB==='b')loadSent();if(TAB==='k'&&!KL.length)loadK();if(TAB==='r')loadR();if(TAB==='p'){loadSent();drawPlan()}if(TAB==='d'){ensureData();drawDash()}if(TAB==='z'||TAB==='a'){ensureData();if(TAB==='a')drawAandacht();else{try{arVul()}catch(x){}try{xlVul()}catch(x){}try{$('zQ').focus()}catch(x){}zoekC()}}};
+function showTab(){try{if(ONLT){clearTimeout(window._onlb);window._onlb=setTimeout(function(){onlBeat()},800)}}catch(e){}[].forEach.call($('tabs').children,function(x){x.classList.toggle('on',x.dataset.tab===TAB);if(x.dataset.tab===TAB&&x.scrollIntoView)try{x.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}if(!x.dataset.tab){x.hidden=KP;return}x.hidden=(KP&&x.dataset.tab==='c')||(ROLE==='kantoor'&&!/^[dbrpzawk]$/.test(x.dataset.tab))||(x.dataset.tab==='p'&&!planMag())||(!KP&&/^[dbrpzaw]$/.test(x.dataset.tab))});if(TAB==='p'&&!planMag())TAB='b';if(!KP&&/^[dbrpzaw]$/.test(TAB))TAB='u';$('plist').hidden=TAB!=='p';document.body.classList.toggle('wide',TAB==='p');$('list').hidden=TAB!=='u';$('ilist').hidden=TAB!=='i';$('slist').hidden=TAB!=='s';$('klist').hidden=TAB!=='k';$('rlist').hidden=TAB!=='r';$('blist').hidden=TAB!=='b';$('clist').hidden=TAB!=='c';$('flist').hidden=TAB!=='f';$('zlist').hidden=TAB!=='z';$('alist').hidden=TAB!=='a';$('wlst').hidden=TAB!=='w';if(TAB==='w')try{wlDraw()}catch(e){}$('dlist').hidden=TAB!=='d';if(TAB==='d')try{drawDash()}catch(e){}}
+$('tabs').onclick=function(e){var b=e.target.closest('button');if(!b||!b.dataset.tab)return;TAB=b.dataset.tab;try{sessionStorage.setItem(TABK,TAB)}catch(e){}showTab();window.scrollTo(0,0);if(TAB==='i')instBadges().catch(function(){});if(TAB==='s')sysBadges();if(TAB==='c')bcTab();if(TAB==='b')loadSent();if(TAB==='k'&&!KL.length)loadK();if(TAB==='r')loadR();if(TAB==='p'){loadSent();drawPlan()}if(TAB==='d'){ensureData();drawDash()}if(TAB==='z'||TAB==='a'){ensureData();if(TAB==='a')drawAandacht();else{try{arVul()}catch(x){}try{xlVul()}catch(x){}try{$('zQ').focus()}catch(x){}zoekC()}}};
 /* ---------- rooster ---------- */
 var RP=null,RFILE='',RVOR=null;
 // v202: bij publiceren de vorige versie bewaren (rooster/vorige), en terugzetten
@@ -2508,6 +2510,123 @@ async function dl(uid,id,b,el){alog('back-up gedownload',(((USERS.filter(functio
  b.disabled=false;setTimeout(function(){if(b.textContent==='Gedownload')b.textContent=t},4000)}
 async function attFetch(uid,ref){var ac=db.collection('users').doc(uid).collection('att'),am=await ac.doc(ref).get();if(!am.exists)throw {code:'ontbreekt'};var an=+(am.data()||{}).parts||1,aa=[];for(var y=0;y<an;y++){var ap=await ac.doc(ref).collection('parts').doc(String(y)).get();aa.push(ap.exists?ap.data().d:'')}return aa.join('')}
 // archief als één back-upbestand (zelfde vorm als een gewone back-up, dus terug te zetten in de app)
+/* ===== v286: CORRECTIE DOOR DE BEHEERDER =====
+   Beheer > Gebruikers > Details > Corrigeren: een werkbon of weeklijst uit het archief van de monteur openen en aanpassen.
+   Opslaan zet in users/{uid}/bcorr/{id} wat er veranderd is. De app van de monteur (v286) past zijn bon/lijst aan zodra hij de app
+   opent, stuurt een al verstuurde bon/lijst als GECORRIGEERD naar kantoor ("Aangepast door de beheerder: …") en meldt het hem.
+   Een werkbon wordt ook meteen in de overzichten van kantoor bijgewerkt (bonlog). */
+var BCAR={};
+function bcTab(){var sel=$('bcU');if(!sel)return;var cur=sel.value||(function(){try{return sessionStorage.getItem('mit:bcU')||''}catch(e){return ''}})();
+ var us=(USERS||[]).filter(function(u){return u.uid&&!u.vooraf}).slice().sort(function(a,b){return String(a.naam||a.email||'').localeCompare(String(b.naam||b.email||''),'nl')});
+ sel.innerHTML='<option value="">Kies een monteur…</option>'+us.map(function(u){return '<option value="'+ee(u.uid)+'">'+ee(u.naam||u.email||u.uid)+(u.naam&&u.email?' · '+ee(u.email):'')+'</option>'}).join('');
+ sel.onchange=function(){try{sessionStorage.setItem('mit:bcU',sel.value)}catch(e){}bcOpen(sel.value)};
+ if(cur&&us.some(function(u){return u.uid===cur})){if(sel.value!==cur||!$('bcBox').innerHTML){sel.value=cur;bcOpen(cur)}}}
+async function bcOpen(uid){var box=$('bcBox');if(!uid){box.innerHTML='';return}box.innerHTML='<div class="card mu">Archief laden…</div>';
+ var ar=null;try{ar=await db.collection('users').doc(uid).collection('archief').get()}catch(e){}
+ if($('bcU').value!==uid)return;box.innerHTML='<div class="card">'+bcLijst(uid,ar)+'</div>';try{bcBind(uid,box,ar)}catch(x){}}
+function bcParse(o){try{return JSON.parse(o.d||'null')}catch(e){return null}}
+function bcIso(d){var p=String(d||'').split('-');return p.length===3&&p[2].length===4?p[2]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[0]).slice(-2):''}
+function bcMa(y,w){var j=new Date(Date.UTC(y,0,4)),d=(j.getUTCDay()+6)%7;j.setUTCDate(j.getUTCDate()-d+(w-1)*7);return j}
+function bcLijst(uid,ar){if(!ar)return '<p class="mu">Kon het archief niet lezen.</p>';var W=[],L=[];
+ ar.docs.forEach(function(d){var o=d.data()||{},k=String(o.k||'');if(o.weg)return;
+  if(k.indexOf('mit-wr:')===0){var b=o.parts?null:bcParse(o);if(o.parts||(b&&b.f)){var ds=b?(b.days||[]).map(function(x){return bcIso(x.datum)}).filter(Boolean).sort():[];W.push({id:d.id,k:k,b:b,p:o.parts,last:ds[ds.length-1]||'',t:o.t||0})}}
+  else{var m=/^(wl|sd):(\d{4})-(\d{1,2})$/.exec(k);if(m){var x=bcParse(o);if(x&&x.d&&x.d.some(function(r){return (r||[]).some(function(z){return z&&(z.og||z.gu||z.ru||z.ou||z.du||z.on)})}))L.push({id:d.id,k:k,sd:m[1]==='sd',y:+m[2],w:+m[3],t:o.t||0})}}});
+ W.sort(function(a,b){return (b.last||'').localeCompare(a.last||'')||b.t-a.t});L.sort(function(a,b){return b.y-a.y||b.w-a.w||(a.sd?1:-1)});BCAR[uid]={W:W,L:L};
+ var wr=function(x){var f=(x.b&&x.b.f)||{},nr=[f.pr,f.wo].filter(Boolean).join(' / ');return '<div class="br" data-bcrow="'+ee((nr+' '+(f.naam||'')+' '+(f.plaats||'')).toLowerCase())+'"><span><b>'+ee(nr||'zonder nummer')+'</b> · '+ee(f.naam||'?')+(x.last?' · '+ee(x.last.split('-').reverse().join('-')):'')+(x.b&&x.b.sentAt?' · <span class="uok">verstuurd</span>':' · <span class="mu">nog niet verstuurd</span>')+'</span><button class="btn" type="button" data-bcw="'+ee(x.id)+'">Corrigeren</button></div>'};
+ return '<div data-bcst class="mu">Correcties laden…</div>'+
+  '<h4>Werkbonnen</h4><input type="search" data-bcq placeholder="Zoek op nummer, klant of plaats" style="width:100%;box-sizing:border-box;margin:0 0 6px">'+
+  (W.length?W.slice(0,60).map(wr).join(''):'<p class="mu">Geen werkbonnen in het archief.</p>')+(W.length>60?'<p class="mu">De 60 nieuwste staan hier; zoek voor oudere.</p>':'')+
+  '<h4>Weeklijsten en storingsdienstlijsten</h4>'+(L.length?L.slice(0,16).map(function(x){return '<div class="br"><span><b>'+(x.sd?'Storingsdienst':'Weeklijst')+' week '+x.w+'</b> · '+x.y+'</span><button class="btn" type="button" data-bcl="'+ee(x.id)+'">Corrigeren</button></div>'}).join(''):'<p class="mu">Geen weeklijsten in het archief.</p>')}
+function bcBind(uid,bl,ar){var R=BCAR[uid];if(!R||!bl.querySelector('[data-bcst]'))return;
+ var q=bl.querySelector('[data-bcq]');if(q)q.oninput=function(){var v=q.value.trim().toLowerCase();var n=0;bl.querySelectorAll('[data-bcrow]').forEach(function(r){var ok=!v||r.dataset.bcrow.indexOf(v)>=0;r.hidden=!ok})};
+ bl.querySelectorAll('[data-bcw]').forEach(function(b){b.onclick=async function(e){e.stopPropagation();var x=R.W.filter(function(z){return z.id===b.dataset.bcw})[0];if(!x)return;
+  if(!x.b){b.disabled=true;try{var dd=ar.docs.filter(function(d){return d.id===x.id})[0],a=[];for(var p=0;p<x.p;p++){var pp=await dd.ref.collection('parts').doc(String(p)).get();a.push(pp.exists?pp.data().d:'')}x.b=JSON.parse(a.join(''))}catch(er){alert0('Kon de werkbon niet lezen.');return}finally{b.disabled=false}}
+  bcWb(uid,x,bl)}});
+ bl.querySelectorAll('[data-bcl]').forEach(function(b){b.onclick=function(e){e.stopPropagation();var x=R.L.filter(function(z){return z.id===b.dataset.bcl})[0];if(!x)return;var o=ar.docs.filter(function(d){return d.id===x.id})[0];bcWl(uid,x,bcParse(o.data()||{}),bl)}});
+ bcStatus(uid,bl)}
+async function bcStatus(uid,bl){var el=bl.querySelector('[data-bcst]');if(!el)return;
+ try{var q=await db.collection('users').doc(uid).collection('bcorr').orderBy('t','desc').limit(8).get();
+  if(!q.docs.length){el.innerHTML='';return}
+  el.innerHTML='<h4 style="margin-top:4px">Jouw correcties</h4>'+q.docs.map(function(d){var c=d.data()||{};var wat=c.soort==='wl'?(c.sd?'Storingsdienst':'Weeklijst')+' week '+c.w:'Werkbon '+(c.wb||'');
+   var st=c.status==='open'?'<span class="uwa">wacht tot de monteur de app opent</span>':c.status==='fout'?'<span class="uer">niet gelukt: '+ee(c.reden||'')+'</span>':'<span class="uok">doorgevoerd '+ee(fd(c.toegepast))+'</span>'+(c.verstuurd?' · <span class="uok">GECORRIGEERD naar kantoor</span>':c.reden?' · '+ee(c.reden):'');
+   return '<div class="br"><span><b>'+ee(wat)+'</b> · '+ee(fd(c.t))+' · '+ee(String(c.tekst||'').slice(0,80))+'<br>'+st+'</span>'+(c.status==='open'?'<button class="btn" type="button" data-bcx="'+ee(d.id)+'">Intrekken</button>':'')+'</div>'}).join('');
+  el.querySelectorAll('[data-bcx]').forEach(function(b){b.onclick=async function(e){e.stopPropagation();try{await db.collection('users').doc(uid).collection('bcorr').doc(b.dataset.bcx).delete();alog('correctie (beheerder) ingetrokken',uid);bcStatus(uid,bl)}catch(er){alert0(err(er))}}})}
+ catch(e){el.innerHTML='<span class="uer">Correcties konden niet gelezen worden ('+ee(err(e))+'). Firestore-regels bijgewerkt?</span>'}}
+var BCT=/^([01]\d|2[0-3]):[0-5]\d$/;
+function bcTijd(v){v=String(v||'').trim().replace(/[.,]/g,':');if(!v)return '';if(/^\d{3,4}$/.test(v))v=v.slice(0,-2)+':'+v.slice(-2);if(/^\d{1,2}$/.test(v))v=v+':00';var p=v.split(':');if(p.length!==2)return null;v=('0'+p[0]).slice(-2)+':'+('0'+p[1]).slice(-2);return BCT.test(v)?v:null}
+function bcMin(v){var p=String(v||'').split(':');return p.length===2?(+p[0])*60+(+p[1]):null}
+function bcOv(titel,html){if(!document.getElementById('bcCss')){var st=document.createElement('style');st.id='bcCss';st.textContent='.bcov input,.bcov select,.bcov textarea{padding:7px;border:1px solid var(--bd);border-radius:8px;font:inherit;font-size:14px;background:var(--bg);color:var(--tx)}.bcov h4{margin:14px 0 6px}';document.head.appendChild(st)}var o=document.createElement('div');o.className='bcov';o.style.cssText='position:fixed;inset:0;background:#0007;z-index:90;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px 8px';
+ o.innerHTML='<div class="card" style="max-width:820px;width:100%;margin:0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:18px">'+ee(titel)+'</b><button class="btn" type="button" data-bcc>Sluiten</button></div>'+html+'</div>';
+ document.body.appendChild(o);o.querySelector('[data-bcc]').onclick=function(){o.remove()};return o}
+var BCF=[['wo','Werkordernr.'],['pr','Projectnr.'],['naam','Naam klant'],['adres','Adres'],['plaats','Postcode en plaats'],['contact','Contactpersoon / telefoon'],['monteur','Monteur']],
+ BCYN=[['lmra','LMRA gelezen'],['inst','Installatie in bedrijf'],['gereed','Werk gereed'],['aanv','Aanvullend rapport'],['repm','Reparatiemelding']];
+function bcVoet(sent,wat){return '<h4>Wat heb je aangepast? (verplicht)</h4><textarea data-bct rows="2" maxlength="300" style="width:100%;box-sizing:border-box" placeholder="Bijv. eindtijd dinsdag 16:00 i.p.v. 17:00"></textarea>'+
+ '<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-bcp'+(sent?' checked':' disabled')+'> '+(sent?'Gecorrigeerde '+wat+' naar kantoor sturen (GECORRIGEERD)':'Deze '+wat+' is nog niet verstuurd: alleen aanpassen')+'</label>'+
+ '<div data-bcr style="color:#b3261e;min-height:18px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn pr" type="button" data-bcs>Opslaan en doorvoeren</button></div>'}
+function bcWb(uid,x,bl){var b=JSON.parse(JSON.stringify(x.b)),f=b.f||{},days=(b.days||[]).map(function(d){return {datum:d.datum||'',rs:d.rs||'',ws:d.ws||'',we:d.we||'',re:d.re||'',pz:d.pz==null?'':String(d.pz)}}),mats=(b.mats||[]).map(function(m){return {o:m.o||'',c:m.c||'',n:m.n||'',r:m.r||''}});
+ var inp=function(k,v,ph,w){return '<input data-'+k+' value="'+ee(v)+'" placeholder="'+ee(ph||'')+'" style="width:'+(w||'100%')+';box-sizing:border-box">'};
+ var dayH=function(){var hd=function(t,w){return '<span style="width:'+w+'px;font-size:12px;color:var(--mu,#667)">'+t+'</span>'};return (days.length?'<div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 0 2px">'+hd('Datum',126)+hd('Aanv. reis',100)+hd('Aanv. werk',100)+hd('Einde werk',100)+hd('Einde reis',100)+hd('Pauze (min)',100)+'</div>':'')+days.map(function(d,i){return '<div class="br" style="flex-wrap:wrap;gap:6px" data-day="'+i+'"><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">'+
+   '<input data-dd="datum" value="'+ee(d.datum)+'" placeholder="dd-mm-jjjj" style="width:110px">'+[['rs','aanv. reis'],['ws','aanv. werk'],['we','einde werk'],['re','einde reis']].map(function(t){return '<input data-dd="'+t[0]+'" value="'+ee(d[t[0]])+'" placeholder="'+t[1]+'" style="width:84px">'}).join('')+
+   '<input data-dd="pz" value="'+ee(d.pz)+'" placeholder="pauze min." style="width:84px"></span><button class="btn" type="button" data-ddel="'+i+'">×</button></div>'}).join('')+'<button class="btn" type="button" data-dadd>+ Dag</button>'};
+ var matH=function(){return mats.map(function(m,i){return '<div class="br" style="flex-wrap:wrap;gap:6px" data-mat="'+i+'"><span style="display:flex;gap:6px;flex-wrap:wrap;flex:1"><input data-mm="o" value="'+ee(m.o)+'" placeholder="Omschrijving" style="flex:1;min-width:180px"><select data-mm="c"><option></option>'+['M','S','L','K','APP'].map(function(c){return '<option'+(m.c===c?' selected':'')+'>'+c+'</option>'}).join('')+'</select><input data-mm="n" value="'+ee(m.n)+'" placeholder="aantal" style="width:70px"><input data-mm="r" value="'+ee(m.r)+'" placeholder="à €" style="width:80px"></span><button class="btn" type="button" data-mdel="'+i+'">×</button></div>'}).join('')+'<button class="btn" type="button" data-madd>+ Materiaal</button>'};
+ var o=bcOv('Werkbon '+([f.pr,f.wo].filter(Boolean).join(' / ')||'')+' corrigeren',
+  '<h4>Opdracht</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px">'+BCF.map(function(k){return '<label style="font-size:13px">'+k[1]+inp('bf="'+k[0]+'"',f[k[0]]||'')+'</label>'}).join('')+'</div>'+
+  '<label style="font-size:13px;display:block;margin-top:6px">Storing / opdracht<textarea data-bf="storing" rows="2" style="width:100%;box-sizing:border-box">'+ee(f.storing||'')+'</textarea></label>'+
+  '<label style="font-size:13px;display:block">Verrichte werkzaamheden<textarea data-bf="werk" rows="3" style="width:100%;box-sizing:border-box">'+ee(f.werk||'')+'</textarea></label>'+
+  '<h4>Uren</h4><div data-days>'+dayH()+'</div><h4>Materialen</h4><div data-mats>'+matH()+'</div>'+
+  '<h4>Werk</h4><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px">'+BCYN.map(function(q){var v=(b.yn||{})[q[0]]||'';return '<label style="font-size:13px">'+q[1]+'<select data-yn="'+q[0]+'" style="width:100%"><option value=""'+(v?'':' selected')+'>—</option><option value="ja"'+(v==='ja'?' selected':'')+'>Ja</option><option value="nee"'+(v==='nee'?' selected':'')+'>Nee</option></select></label>'}).join('')+'</div>'+
+  bcVoet(!!b.sentAt,'werkbon'));
+ var lees=function(){o.querySelectorAll('[data-day]').forEach(function(r){var i=+r.dataset.day;r.querySelectorAll('[data-dd]').forEach(function(z){days[i][z.dataset.dd]=z.value.trim()})});o.querySelectorAll('[data-mat]').forEach(function(r){var i=+r.dataset.mat;r.querySelectorAll('[data-mm]').forEach(function(z){mats[i][z.dataset.mm]=z.value.trim()})})};
+ var bind=function(){o.querySelectorAll('[data-ddel]').forEach(function(x){x.onclick=function(){lees();days.splice(+x.dataset.ddel,1);o.querySelector('[data-days]').innerHTML=dayH();bind()}});
+  o.querySelector('[data-dadd]').onclick=function(){lees();days.push({datum:'',rs:'',ws:'',we:'',re:'',pz:''});o.querySelector('[data-days]').innerHTML=dayH();bind()};
+  o.querySelectorAll('[data-mdel]').forEach(function(x){x.onclick=function(){lees();mats.splice(+x.dataset.mdel,1);o.querySelector('[data-mats]').innerHTML=matH();bind()}});
+  o.querySelector('[data-madd]').onclick=function(){lees();mats.push({o:'',c:'',n:'',r:''});o.querySelector('[data-mats]').innerHTML=matH();bind()}};bind();
+ o.querySelector('[data-bcs]').onclick=async function(){var sb=this,er=o.querySelector('[data-bcr]');er.textContent='';lees();
+  var fout=[];days=days.filter(function(d){return d.datum||d.rs||d.ws||d.we||d.re||d.pz});
+  days.forEach(function(d,i){var nm='dag '+(i+1)+(d.datum?' ('+d.datum+')':'');if(d.datum&&!bcIso(d.datum))fout.push(nm+': datum als dd-mm-jjjj');
+   ['rs','ws','we','re'].forEach(function(k){var t=bcTijd(d[k]);if(t===null)fout.push(nm+': tijd "'+d[k]+'" klopt niet');else d[k]=t});
+   if(d.pz&&!/^\d{1,3}$/.test(d.pz))fout.push(nm+': pauze in minuten');
+   var rs=bcMin(d.rs),ws=bcMin(d.ws),we=bcMin(d.we),re=bcMin(d.re);if(ws!=null&&we!=null&&we<=ws)fout.push(nm+': einde werk ligt vóór aanvang werk');
+   if(rs!=null&&ws!=null&&rs>ws)fout.push(nm+': aanvang reistijd ligt na aanvang werktijd');if(re!=null&&we!=null&&re<we)fout.push(nm+': einde reistijd ligt vóór einde werktijd')});
+  mats=mats.filter(function(m){return m.o||m.n||m.r});
+  var tk=o.querySelector('[data-bct]').value.replace(/\s+/g,' ').trim();if(tk.length<3)fout.push('Schrijf kort wat je hebt aangepast');
+  if(fout.length){er.textContent=fout.join(' · ');return}
+  var w={},nf={};o.querySelectorAll('[data-bf]').forEach(function(z){var v=z.value.trim(),k=z.dataset.bf;if(String(f[k]||'')!==v)nf[k]=v});if(Object.keys(nf).length)w.f=nf;
+  var od=JSON.stringify((x.b.days||[]).map(function(d){return [d.datum||'',d.rs||'',d.ws||'',d.we||'',d.re||'',d.pz==null?'':String(d.pz)]})),nd=JSON.stringify(days.map(function(d){return [d.datum,d.rs,d.ws,d.we,d.re,d.pz]}));
+  if(od!==nd)w.days=days.map(function(d,i){var oud=(x.b.days||[])[i]||{};return Object.assign({},oud,{datum:d.datum,rs:d.rs,ws:d.ws,we:d.we,re:d.re,pz:d.pz})});
+  var om=JSON.stringify((x.b.mats||[]).map(function(m){return [m.o||'',m.c||'',m.n||'',m.r||'']})),nm2=JSON.stringify(mats.map(function(m){return [m.o,m.c,m.n,m.r]}));if(om!==nm2)w.mats=mats;
+  var ny={};o.querySelectorAll('[data-yn]').forEach(function(z){if(String((x.b.yn||{})[z.dataset.yn]||'')!==z.value)ny[z.dataset.yn]=z.value});if(Object.keys(ny).length)w.yn=ny;
+  if(!Object.keys(w).length){er.textContent='Je hebt niets veranderd.';return}
+  var nb=JSON.parse(JSON.stringify(x.b));if(w.f)Object.assign(nb.f=nb.f||{},w.f);if(w.days)nb.days=w.days;if(w.mats)nb.mats=w.mats;if(w.yn)Object.assign(nb.yn=nb.yn||{},w.yn);
+  var vol=JSON.stringify(nb).length<700000?nb:null,pdf=!!(o.querySelector('[data-bcp]')||{}).checked&&!!x.b.sentAt,bonId=String(x.b.id||x.k.slice(7)),ff=nb.f||{};
+  sb.disabled=true;sb.textContent='Opslaan…';
+  try{await db.collection('users').doc(uid).collection('bcorr').doc('b'+Date.now().toString(36)).set({soort:'wb',bon:bonId,wb:String(ff.pr||ff.wo||'').slice(0,20),wijz:w,bonVol:vol,tekst:tk,pdf:pdf,door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now(),status:'open'});
+   alog('werkbon gecorrigeerd door de beheerder',(ff.pr||ff.wo||'')+' · '+tk);
+   // kantoor-overzichten meteen bijwerken (planning, uren, zoeken, Excel)
+   try{var ref=db.collection('bonlog').doc(uid+'_'+bonId.replace(/[^A-Za-z0-9_-]/g,'').slice(0,60)),bs=await ref.get();if(bs.exists){var y=nb.yn||{},dg=(nb.days||[]).map(function(d){return {pd:bcIso(d.datum),rs:d.rs||'',ws:d.ws||'',we:d.we||'',re:d.re||'',pz:Math.max(0,Math.min(600,parseInt(d.pz,10)||0))}}).filter(function(d){return d.pd}).slice(0,14),pds=dg.map(function(d){return d.pd}).sort();
+    var up={wb:String(ff.wo||'').slice(0,12),pr:String(ff.pr||'').slice(0,20),klant:String(ff.naam||'').slice(0,120),adres:String(ff.adres||'').slice(0,160),plaats:String(ff.plaats||'').slice(0,80),tel:String(ff.contact||'').slice(0,120),dagen:dg,t:Date.now()};
+    if(pds.length){up.van=pds[0];up.tot=pds[pds.length-1]}if(nb.sentAt){up.gereed=y.gereed==='ja'?'ja':y.gereed==='nee'?'nee':'';up.repm=y.repm==='ja'}await ref.set(up,{merge:true})}}catch(e2){kToast('Kantoor-overzicht niet bijgewerkt ('+err(e2)+'); dat gebeurt dan zodra de app van de monteur het doorvoert.',7000)}
+   x.b=nb;o.remove();kToast('Opgeslagen. De app van de monteur voert het door zodra hij hem opent'+(pdf?' en stuurt de gecorrigeerde PDF naar kantoor.':'.'),7000);bcStatus(uid,bl)}
+  catch(e){sb.disabled=false;sb.textContent='Opslaan en doorvoeren';er.textContent='Opslaan lukte niet: '+err(e)}}}
+function bcWl(uid,x,data,bl){if(!data||!data.d){alert0('Kon de weeklijst niet lezen.');return}var D=JSON.parse(JSON.stringify(data.d)),ma=bcMa(x.y,x.w),OFF=x.sd?[-3,-2,-1,0,1,2,3]:[-2,-1,0,1,2,3,4],DN=['zo','ma','di','wo','do','vr','za'];
+ var FL=[['og','Opdrachtgever','160px'],['pn','Project nr.','100px'],['gu','gew.','56px'],['ru','reis','56px'],['ou','over','56px'],['du','diversen','80px'],['on','€ onk.','64px']];
+ var H=function(){return OFF.map(function(of,i){var d=new Date(ma);d.setUTCDate(d.getUTCDate()+of);var rows=D[i]||(D[i]=[]);
+  return '<div style="margin:8px 0"><b>'+DN[d.getUTCDay()]+' '+d.getUTCDate()+'-'+(d.getUTCMonth()+1)+'</b>'+rows.map(function(r,j){return '<div class="br" style="flex-wrap:wrap;gap:6px" data-wr="'+i+','+j+'"><span style="display:flex;gap:6px;flex-wrap:wrap">'+FL.map(function(fl){return '<input data-wk="'+fl[0]+'" value="'+ee(r[fl[0]]==null?'':r[fl[0]])+'" placeholder="'+fl[1]+'" title="'+fl[1]+'" style="width:'+fl[2]+'">'}).join('')+'</span><button class="btn" type="button" data-wdel="'+i+','+j+'">×</button></div>'}).join('')+
+   '<button class="btn" type="button" data-wadd="'+i+'" style="font-size:12.5px">+ Regel</button></div>'}).join('')};
+ var o=bcOv((x.sd?'Storingsdienstlijst':'Weeklijst')+' week '+x.w+' ('+x.y+') corrigeren','<p class="mu" style="margin:6px 0">Velden: opdrachtgever, project nr., gewone uren, reisuren, overuren, diversen, € onkosten.</p><div data-wl>'+H()+'</div>'+bcVoet(true,x.sd?'storingsdienstlijst':'weeklijst'));
+ var lees=function(){o.querySelectorAll('[data-wr]').forEach(function(r){var p=r.dataset.wr.split(','),row=D[+p[0]][+p[1]];r.querySelectorAll('[data-wk]').forEach(function(z){var v=z.value.trim();if(v||row[z.dataset.wk]!=null)row[z.dataset.wk]=v})})};
+ var bind=function(){o.querySelectorAll('[data-wdel]').forEach(function(b){b.onclick=function(){lees();var p=b.dataset.wdel.split(',');D[+p[0]].splice(+p[1],1);o.querySelector('[data-wl]').innerHTML=H();bind()}});
+  o.querySelectorAll('[data-wadd]').forEach(function(b){b.onclick=function(){lees();D[+b.dataset.wadd].push({og:'',pn:''});o.querySelector('[data-wl]').innerHTML=H();bind()}})};bind();
+ var cb=o.querySelector('[data-bcp]');if(cb){cb.checked=true;cb.disabled=false;cb.parentNode.lastChild.textContent=' Gecorrigeerde '+(x.sd?'storingsdienstlijst':'weeklijst')+' versturen (GECORRIGEERD; alleen als hij al verstuurd was)'}
+ o.querySelector('[data-bcs]').onclick=async function(){var sb=this,er=o.querySelector('[data-bcr]');er.textContent='';lees();var fout=[];
+  D.forEach(function(rows,i){(rows||[]).forEach(function(r){['gu','ru','ou','on'].forEach(function(k){if(r[k]&&!/^-?\d+([.,]\d+)?$/.test(String(r[k])))fout.push('"'+r[k]+'" is geen getal')})})});
+  var tk=o.querySelector('[data-bct]').value.replace(/\s+/g,' ').trim();if(tk.length<3)fout.push('Schrijf kort wat je hebt aangepast');if(fout.length){er.textContent=fout.join(' · ');return}
+  D=D.map(function(rows){return (rows||[]).filter(function(r){return r.og||r.pn||r.gu||r.ru||r.ou||r.du||r.on||r.sdv})});
+  if(JSON.stringify(D)===JSON.stringify(data.d)){er.textContent='Je hebt niets veranderd.';return}
+  sb.disabled=true;sb.textContent='Opslaan…';
+  try{await db.collection('users').doc(uid).collection('bcorr').doc('l'+Date.now().toString(36)).set({soort:'wl',y:x.y,w:x.w,sd:!!x.sd,d:D,tekst:tk,pdf:!!(o.querySelector('[data-bcp]')||{}).checked,door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now(),status:'open'});
+   alog('weeklijst gecorrigeerd door de beheerder',(x.sd?'storingsdienst ':'weeklijst ')+x.y+'-'+x.w+' · '+tk);data.d=D;o.remove();kToast('Opgeslagen. De app van de monteur voert het door zodra hij hem opent.',7000);bcStatus(uid,bl)}
+  catch(e){sb.disabled=false;sb.textContent='Opslaan en doorvoeren';er.textContent='Opslaan lukte niet: '+err(e)}}}
 async function dlAr(uid,b,el,ar){alog('archief gedownload',(((USERS.filter(function(x){return x.uid===uid})[0])||{}).email||uid));var t=b.textContent;b.disabled=true;b.textContent='Ophalen…';
  try{var data={},att={},miss=0;
   for(var i=0;i<ar.docs.length;i++){var o=ar.docs[i].data()||{};if(!o.k)continue;var v=o.d||'';

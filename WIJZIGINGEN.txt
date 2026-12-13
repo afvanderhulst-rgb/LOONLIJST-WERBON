@@ -1,3 +1,9 @@
+v285 (13-12-2026) – REISTIJD MOET OM DE WERKTIJD HEEN LIGGEN (app)
+- Werkbon > Uren: aanvang reistijd mag niet later zijn dan aanvang werktijd, en einde reistijd niet eerder dan einde werktijd.
+  Gelijk mag (geen reistijd). Bij het verlaten van het vakje: rood vak en melding "Dit kan niet: aanvang reistijd (08:30) ligt na
+  de aanvang werktijd (08:00)." Onder de dag staat hetzelfde in het rood.
+- Afronden: "Reistijd klopt niet bij <dag>: …" (rood); eerst aanpassen.
+
 KANTOOR-APP: DASHBOARD-TEGELS COMPACTER (kantoor, 13-12-2026)
 - Het getal staat nu naast het icoon in plaats van eronder (Werkbonnen binnen vandaag, Bezig, Aandachtspunten, Afspraken,
   Weeklijsten). De tegels zijn daardoor lager. De regel "… nog niet" / "t.o.v. gisteren" staat rechtsonder onder de tekst

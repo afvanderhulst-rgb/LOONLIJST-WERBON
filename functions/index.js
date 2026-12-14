@@ -381,10 +381,10 @@ exports.mailKantoor = onRequest({
   const wbNr = tekst(b.wb, 12).replace(/[^0-9A-Za-z-]/g, '');
   // v276: gecorrigeerde versie (werkbon of weeklijst die voor de 2e keer of vaker gaat): blok bovenaan de mail, GECORRIGEERD in het onderwerp
   const corr = (soort === 'werkbon' || soort === 'weeklijst') && b.corr && typeof b.corr === 'object'
-    ? {n: Math.max(2, Math.min(99, parseInt(b.corr.n, 10) || 2)), vorig: +b.corr.vorig || 0, door: ['kantoor', 'beheerder'].includes(b.corr.door) ? b.corr.door : 'monteur', tekst: tekst(b.corr.tekst, 600).replace(/\s+/g, ' ').trim()} : null;
+    ? {n: Math.max(2, Math.min(99, parseInt(b.corr.n, 10) || 2)), vorig: +b.corr.vorig || 0, door: ['kantoor', 'beheerder', 'kantoorcorr'].includes(b.corr.door) ? b.corr.door : 'monteur', tekst: tekst(b.corr.tekst, 600).replace(/\s+/g, ' ').trim()} : null;
   const dtNl = (t) => { try { return new Date(t).toLocaleString('nl-NL', {timeZone: 'Europe/Amsterdam', weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'}); } catch (e) { return ''; } };
   const corrRegels = corr ? ['GECORRIGEERDE VERSIE (' + corr.n + 'e keer verstuurd)'].concat(corr.vorig ? ['Vervangt de versie van ' + dtNl(corr.vorig) + '.'] : [],
-    corr.tekst ? [({kantoor: 'Gevraagd door kantoor: ', beheerder: 'Aangepast door de beheerder: '}[corr.door] || 'Aangepast door de monteur: ') + corr.tekst] : []) : []; // v286: ook de beheerder
+    corr.tekst ? [({kantoor: 'Gevraagd door kantoor: ', beheerder: 'Aangepast door de beheerder: ', kantoorcorr: 'Aangepast door kantoor: '}[corr.door] || 'Aangepast door de monteur: ') + corr.tekst] : []) : []; // v286: ook de beheerder
   const kSup = soort === 'support' && b.bron === 'kantoor'; // v269: supportvraag uit de kantoor-app
   const onderwerp = (testAcc ? '[TEST] ' : '') + (corr && !/^gecorrigeerd/i.test(tekst(b.subject, 200).trim()) ? 'GECORRIGEERD: ' : '') + (soort === 'support' ? 'Support aanvraag ' + (kSup ? 'kantoor ' : '') + '(' + tekst(naam || em, 80) + ')' : soort === 'klant' ? 'Werkbon ' + (wbNr ? wbNr + ' ' : '') + '- MIT Installatietechniek'
     : (tekst(b.subject, 200).trim() || (soort === 'weeklijst' ? 'Weeklijst' : 'Werkbon')));

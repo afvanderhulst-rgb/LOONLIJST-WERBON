@@ -50,6 +50,12 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/kantoor/$(em()))
         && !geblokkeerd();
     }
+    // v290: mag corrigeren (tabblad Correcties): de beheerder, of een kantoor-collega die de beheerder heeft aangevinkt
+    // (instellingen/app.corrMag, lijst met e-mailadressen in kleine letters)
+    function magCorr() {
+      return isBeheerder()
+        || (isKantoor() && em() in get(/databases/$(database)/documents/instellingen/app).data.get('corrMag', []));
+    }
     // v212: grenzen aan wat kantoor in een klaargezette bon zet (tegen te grote of rare gegevens)
     function inboxOk() {
       let d = request.resource.data;
@@ -76,12 +82,17 @@ service cloud.firestore {
     }
     // v286: correctie door de beheerder (beheer > Gebruikers > Corrigeren); de app van de monteur voert hem uit en meldt de status terug
     match /users/{uid}/bcorr/{id} {
-      allow create: if isBeheerder() && request.resource.data.status == 'open'
+      allow read: if magCorr();
+      allow create: if magCorr() && request.resource.data.status == 'open'
         && request.resource.data.keys().hasOnly(['soort','bon','wb','wijz','bonVol','y','w','sd','d','tekst','pdf','door','t','status'])
         && request.resource.data.soort in ['wb','wl']
         && request.resource.data.tekst is string && request.resource.data.tekst.size() <= 300
         && request.resource.data.door is string && request.resource.data.door.lower() == em();
-      allow delete: if isBeheerder() && resource.data.status == 'open';
+      allow delete: if magCorr() && resource.data.status == 'open';
+    }
+    // v290: wie mag corrigeren, leest het archief van de monteur (werkbonnen en weeklijsten, met de delen van grote bonnen)
+    match /users/{uid}/archief/{doc=**} {
+      allow read: if magCorr();
     }
     // v259: beheerder stuurt een testmelding naar een gebruiker (de server zet de uitslag erbij; beheer ruimt op)
     match /users/{uid}/pushq/{id} {
@@ -188,7 +199,7 @@ service cloud.firestore {
         && (!('hist' in request.resource.data) || (request.resource.data.hist is list && request.resource.data.hist.size() <= 20));
       allow delete: if isBeheerder();
       // v286: de beheerder corrigeert een werkbon: alleen gegevens bijwerken, niet van monteur wisselen
-      allow update: if isBeheerder() && request.resource.data.voor == resource.data.voor
+      allow update: if magCorr() && request.resource.data.voor == resource.data.voor
         && request.resource.data.keys().hasOnly(['voor','wb','klant','adres','plaats','tel','pr','mis','hist','dagen','van','tot','verstuurd','gereed','repm','t'])
         && request.resource.data.dagen is list && request.resource.data.dagen.size() <= 14;
     }

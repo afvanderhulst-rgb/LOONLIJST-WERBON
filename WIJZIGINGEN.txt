@@ -1,3 +1,12 @@
+v288 (14-12-2026) – HANDTEKENING: TEKENVAK DWARS, LIJN OVER DE LANGE KANT (app)
+- Werkbon > Handtekening klant / monteur: houd je de telefoon rechtop, dan staat het tekenvak nu 90° gedraaid: titel, uitleg
+  ("Houd de telefoon dwars en zet de handtekening op de lijn."), knoppen en de lijn staan dwars. De klant draait de telefoon
+  (bovenkant naar links), leest alles gewoon en tekent op de lijn over de hele lange kant van het scherm.
+- De handtekening wordt rechtop opgeslagen en staat dus goed op de PDF (geen raden meer zoals in v275).
+- Houdt de klant de telefoon de andere kant op (bovenkant naar rechts), dan herkent de app dat aan de schrijfrichting en draait de
+  handtekening 180°. Bij twijfel blijft de knop "↻ Draaien" bij de handtekening.
+- Draait het scherm wel mee (automatisch draaien aan) of staat de telefoon al dwars: gewoon liggend tekenvak met de lijn.
+
 v287 (14-12-2026) – HULPLIJN IN HET TEKENVAK VAN DE HANDTEKENING (app)
 - Werkbon > Handtekening monteur en Handtekening klant: in het tekenvak staat een grijze lijn (op ongeveer driekwart van de
   hoogte) met bovenaan "Zet de handtekening op de lijn." Zo ziet de klant waar en hoe hij moet tekenen, ook als de telefoon

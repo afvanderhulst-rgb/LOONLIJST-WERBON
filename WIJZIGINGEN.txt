@@ -1,3 +1,7 @@
+KANTOOR-APP: CORRECTIES ZONDER HET GMAIL-ACCOUNT (kantoor, 14-12-2026)
+- Kantoor-app > Correcties > "Kies een monteur": a.f.vanderhulst@gmail.com (test-/beheerdersaccount) staat er niet meer in, net
+  als in de planning (lijst PLAN_NIET). In beheer staat het er nog wel. Geen nieuwe app-versie nodig.
+
 v290 (14-12-2026) – CORRECTIES OOK IN DE KANTOOR-APP, ALLEEN VOOR AANGEWEZEN COLLEGA'S (kantoor + beheer + app + server + regels)
 - Kantoor-app: tabblad "Correcties" (na Weeklijsten), hetzelfde als in beheer (v286): monteur kiezen, werkbon of weeklijst
   corrigeren met verplichte toelichting. Onder "Laatste correcties" staat ook wie het deed.

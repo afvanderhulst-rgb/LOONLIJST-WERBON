@@ -1,3 +1,9 @@
+v287 (14-12-2026) – HULPLIJN IN HET TEKENVAK VAN DE HANDTEKENING (app)
+- Werkbon > Handtekening monteur en Handtekening klant: in het tekenvak staat een grijze lijn (op ongeveer driekwart van de
+  hoogte) met bovenaan "Zet de handtekening op de lijn." Zo ziet de klant waar en hoe hij moet tekenen, ook als de telefoon
+  dwars wordt gehouden.
+- De lijn is alleen achtergrond: hij komt niet in de opgeslagen handtekening en niet op de PDF.
+
 v286 (13-12-2026) – CORRECTIES DOOR DE BEHEERDER (beheer + app + server + regels)
 - Beheer: nieuw tabblad "Correcties" (alleen in beheer, niet in de kantoor-app). Kies een monteur; je ziet zijn werkbonnen
   (zoeken op nummer, klant of plaats) en weeklijsten/storingsdienstlijsten uit zijn archief. "Corrigeren" opent een venster:

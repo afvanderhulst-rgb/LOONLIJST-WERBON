@@ -1,3 +1,20 @@
+v289 (14-12-2026) – VERSTUURDE BONNEN BLEVEN ORANJE (BEZIG) IN DE PLANNING (kantoor + app)
+- Melding: klaargezette bonnen stonden in de planning van kantoor op oranje (Bezig) met de gewerkte tijden (✓), terwijl de werkbon
+  al verstuurd en gereed was.
+- Oorzaken:
+  1. App: in Mijn planning vult de app bij een klaargezette bon zelf al "verstuurd" in (voor de weergave op de telefoon). Daarna
+     dacht de app dat kantoor het ook al wist en meldde hij het niet meer (en zette hij het vinkje "gemeld" op de werkbon).
+  2. App: alleen de werkbon die via Overnemen van precies die bon ontstond, meldde het terug. Zette kantoor dezelfde opdracht voor
+     meer dagen klaar (één werkbon), of werkte de monteur in een andere werkbon met dat nummer, dan bleef de bon op Bezig.
+- Opgelost:
+  * App v289: onthoudt wat kantoor weet (los van de weergave) en meldt elke klaargezette bon met hetzelfde nummer (werkbon- of
+    projectnummer) en een dag uit de verstuurde werkbon als verstuurd, met Werk gereed en Reparatiemelding. Ook bonnen die al
+    eerder ten onrechte als gemeld stonden, worden bij het openen van de app alsnog gemeld.
+  * Kantoor-app (meteen, ook voor oudere apps): een klaargezette bon of agenda-afspraak geldt als verstuurd zodra er een
+    verstuurde werkbon van die monteur is met hetzelfde nummer en die dag. Kleur (groen / rood), Gereed en REP komen dan uit die
+    werkbon. Geldt voor planning, dashboard, aandacht en zoeken. Gewerkte tijden (✓) nu ook bij een bon met alleen een
+    projectnummer.
+
 v288 (14-12-2026) – HANDTEKENING: TEKENVAK DWARS, LIJN OVER DE LANGE KANT (app)
 - Werkbon > Handtekening klant / monteur: houd je de telefoon rechtop, dan staat het tekenvak nu 90° gedraaid: titel, uitleg
   ("Houd de telefoon dwars en zet de handtekening op de lijn."), knoppen en de lijn staan dwars. De klant draait de telefoon

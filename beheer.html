@@ -1139,7 +1139,7 @@ function ping(o){var t=(o.voorNaam||o.voorMail||'De monteur')+' heeft '+((o.g||{
  try{if(window.Notification&&Notification.permission==='granted'&&document.visibilityState!=='visible')new Notification('Bon overgenomen',{body:t,icon:'icon-192.png',tag:'kt-'+o.id})}catch(e){}}
 function notBtn(){var b=$('bnot');if(!b)return;b.hidden=!(window.Notification&&Notification.permission==='default');
  b.onclick=async function(){try{await Notification.requestPermission()}catch(e){}notBtn();if(Notification.permission==='granted')kToast('Meldingen staan aan. Je krijgt er een als een monteur een bon overneemt en dit venster niet vooraan staat.',7000)}}
-function drawSent(){var el=$('bsent');if(!el)return;if(el.contains(document.activeElement)&&document.activeElement.tagName==='SELECT'){SPEND=true;return}SPEND=false;notBtn();
+function drawSent(){var el=$('bsent');if(!el)return;try{bvAfleid()}catch(e){}if(el.contains(document.activeElement)&&document.activeElement.tagName==='SELECT'){SPEND=true;return}SPEND=false;notBtn();
  var ms=$('bsm'),cur=ms.value,ids={};SENT.forEach(function(o){ids[o.voor||'']=o.voorNaam||o.voorMail||o.voor||'(nog geen monteur)'});
  ms.innerHTML='<option value="">Alle monteurs</option>'+Object.keys(ids).sort(function(a,b){return String(ids[a]).localeCompare(String(ids[b]))}).map(function(k){return '<option value="'+ee(k)+'"'+(k===cur?' selected':'')+'>'+ee(ids[k])+'</option>'}).join('');
  var zq=normK($('bsq').value),zs=$('bss').value,nk=SENT.filter(function(o){return o.status==='klaar'}).length;
@@ -1180,7 +1180,17 @@ function daIso(da){var m=/^(\d{1,2})-(\d{1,2})-(\d{2,4})$/.exec(String(da||'').t
 function plKl(o){return o.verstuurd?(o.gereed==='nee'?'n':'k'):(o.status==='opgehaald'||o.bezig?'z':'')}
 function plGr(o){return o.verstuurd?(o.gereed==='nee'?' · NIET GEREED':o.gereed==='ja'?' · GEREED':'')+(o.repm?' · REPARATIEMELDING':''):''}
 function plKort(o){var g=o.g||{},a=String(g.wadres||'').split(NL);return (a[0]||o.bestand||'')+(a[2]?', '+String(a[2]).replace(/^\d{4}\s*[A-Z]{2}\s*/,''):'')}
-function drawPlan(){try{aDot();DUPD=Date.now();if(TAB==='d')drawDash();if(TAB==='a')drawAandacht();if(TAB==='z'&&String(($('zQ')||{}).value||'').trim().length>1&&$('plDlg').hidden){clearTimeout(ZT2);ZT2=setTimeout(zoekC,400)}}catch(e){}var gr=$('plGrid');if(!gr||$('plist').hidden)return;loadCorr();try{if(String($('plQ').value||'').trim().length>1&&$('plDlg').hidden){clearTimeout(ZT);ZT=setTimeout(zoek,300)}}catch(e){}
+/* v289: klaargezette bon of agenda-afspraak geldt als verstuurd zodra er een verstuurde werkbon van die monteur is met hetzelfde
+   nummer (werkbon- of projectnummer) en die dag. Kleur en Gereed/Niet gereed/REP komen dan uit die werkbon. Eerder meldde alleen de
+   werkbon die via Overnemen van precies die bon ontstond het terug; andere bleven oranje (Bezig) terwijl ze al verstuurd waren. */
+function bvAfleid(){var ix={};(BL||[]).forEach(function(e){if(!e||!e.verstuurd||!e.voor)return;[e.wb,e.pr].forEach(function(n){n=String(n||'').trim().toUpperCase();if(!n)return;
+  (e.dagen||[]).forEach(function(d){if(!d||!d.pd)return;var k=e.voor+'|'+n+'|'+d.pd,x=ix[k];if(!x||e.verstuurd>x.verstuurd)ix[k]=e})})});
+ var ap=function(o,nrs){if(o._bv){o.verstuurd=o._bv[0];o.gereed=o._bv[1];o.repm=o._bv[2];delete o._bv;delete o.bvAf}if(o.verstuurd||!o.voor||!o.pd)return;
+  var e=null;nrs.forEach(function(n){n=String(n||'').trim().toUpperCase();if(n&&!e)e=ix[o.voor+'|'+n+'|'+o.pd]||null});if(!e)return;
+  o._bv=[o.verstuurd,o.gereed,o.repm];o.verstuurd=e.verstuurd;o.gereed=e.gereed||'';o.repm=!!e.repm;o.bvAf=1};
+ try{(typeof SENT!=='undefined'&&SENT||[]).forEach(function(o){var g=o.g||{};ap(o,[g.wb,g.pr])})}catch(e){}
+ try{(AG||[]).forEach(function(o){if(!o.afw)ap(o,[o.wb,o.pr])})}catch(e){}}
+function drawPlan(){try{bvAfleid()}catch(e){}try{aDot();DUPD=Date.now();if(TAB==='d')drawDash();if(TAB==='a')drawAandacht();if(TAB==='z'&&String(($('zQ')||{}).value||'').trim().length>1&&$('plDlg').hidden){clearTimeout(ZT2);ZT2=setTimeout(zoekC,400)}}catch(e){}var gr=$('plGrid');if(!gr||$('plist').hidden)return;loadCorr();try{if(String($('plQ').value||'').trim().length>1&&$('plDlg').hidden){clearTimeout(ZT);ZT=setTimeout(zoek,300)}}catch(e){}
  $('plOff').textContent=PLANON?'':'Nog uit: alleen jij ziet de planning. Aanzetten: beheer.html > Instellingen.';
  var ma=maandagVan(PLW),dagen=[];for(var i=0;i<6;i++){var d=new Date(ma);d.setDate(ma.getDate()+i);dagen.push(d)}
  var za=dagen[5];$('plWk').textContent='Week '+weekNr(ma)+' · '+ma.getDate()+'-'+(ma.getMonth()+1)+' t/m '+za.getDate()+'-'+(za.getMonth()+1)+'-'+za.getFullYear();
@@ -1260,7 +1270,7 @@ function reisTxt(d){var m=function(t){var p=String(t||'').split(':');return p.le
  if(d.we&&d.re&&d.re!==d.we&&m(d.re)!=null&&m(d.re)>m(d.we)){L.push(d.we+'–'+d.re);tot+=m(d.re)-m(d.we)}
  return L.length?'reis '+L.join(' + ')+' ('+Math.floor(tot/60)+':'+('0'+tot%60).slice(-2)+')':''}
 function gewReis(uid,wb,pd){return gewDagen(uid,wb).filter(function(x){return x.pd===pd}).map(reisTxt).filter(Boolean).join(' · ')}
-function gewDagen(uid,wb){if(!wb)return [];var R=[];[].concat(BL,ZB||[]).forEach(function(e){if(e.verstuurd&&e.voor===uid&&String(e.wb||'')===String(wb))(e.dagen||[]).forEach(function(d){if(!R.some(function(r){return r.pd===d.pd&&r.ws===d.ws}))R.push(d)})});return R.sort(function(a,b){return (a.pd+a.ws).localeCompare(b.pd+b.ws)})}
+function gewDagen(uid,wb){if(!wb)return [];var R=[],W=String(wb).trim().toUpperCase();[].concat(BL,ZB||[]).forEach(function(e){if(e.verstuurd&&e.voor===uid&&(String(e.wb||'').trim().toUpperCase()===W||(!e.wb&&String(e.pr||'').trim().toUpperCase()===W)))(e.dagen||[]).forEach(function(d){if(!R.some(function(r){return r.pd===d.pd&&r.ws===d.ws}))R.push(d)})});return R.sort(function(a,b){return (a.pd+a.ws).localeCompare(b.pd+b.ws)})}
 function gewTijd(uid,wb,pd){var d=gewDagen(uid,wb).filter(function(x){return x.pd===pd});return d.length?d.map(function(x){return (x.ws||'')+(x.we?'–'+x.we:'')}).join(', '):''}
 // v213: geschiedenis van de bon (uit de app van de monteur)
 function histHtml(e){var L=(e&&e.hist)||[];if(!L.length)return '';return '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">Geschiedenis ('+L.length+')</summary>'+L.slice().reverse().map(function(h){return '<div style="padding:3px 0;border-top:1px solid var(--bd);font-size:13px"><span class="mu">'+ee(fd(h.t))+(h.d?' · '+ee(h.d):'')+'</span><br>'+ee(h.w)+'</div>'}).join('')+'</details>'}

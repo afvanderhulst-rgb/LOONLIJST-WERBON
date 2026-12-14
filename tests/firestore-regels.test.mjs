@@ -337,4 +337,33 @@ test('correctie door de beheerder (v286): alleen beheer maakt aan, monteur leest
   await assertFails(setDoc(doc(db(KANTOOR), 'bonlog/uA_b1'), {klant: 'Nep'}, {merge: true}));
   await assertFails(deleteDoc(doc(db(ADMIN), 'users/uA/bcorr/c1'))); // al doorgevoerd: niet meer intrekken
 });
+test("correcties in de kantoor-app (v290): alleen aangevinkte kantoor-collega's", async () => {
+  await env.withSecurityRulesDisabled(async (x) => {
+    const f = x.firestore();
+    await setDoc(doc(f, 'users/uA/archief/a1'), {k: 'mit-wr:b1', d: '{}'});
+    await setDoc(doc(f, 'users/uA/archief/a1/parts/0'), {d: 'x'});
+    await setDoc(doc(f, 'users/uA/backups/b'), {t: 1});
+    await setDoc(doc(f, 'bonlog/uA_b1'), {voor: JAN.uid, wb: '29145', klant: 'k', dagen: [], verstuurd: 5, t: 1});
+  });
+  const c = {soort: 'wb', bon: 'b1', wb: '29145', wijz: {f: {naam: 'X'}}, tekst: 'eindtijd aangepast', pdf: true, door: KANTOOR.email, t: 1, status: 'open'};
+  // niet aangevinkt: niets
+  await assertFails(getDoc(doc(db(KANTOOR), 'users/uA/archief/a1')));
+  await assertFails(setDoc(doc(db(KANTOOR), 'users/uA/bcorr/k1'), c));
+  await assertFails(setDoc(doc(db(KANTOOR), 'bonlog/uA_b1'), {klant: 'Nieuw'}, {merge: true}));
+  // aangevinkt
+  await env.withSecurityRulesDisabled(async (x) => { await setDoc(doc(x.firestore(), 'instellingen/app'), {planAan: true, corrMag: [KANTOOR.email]}); });
+  await assertSucceeds(getDoc(doc(db(KANTOOR), 'users/uA/archief/a1')));
+  await assertSucceeds(getDoc(doc(db(KANTOOR), 'users/uA/archief/a1/parts/0')));
+  await assertFails(getDoc(doc(db(KANTOOR), 'users/uA/backups/b')));
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'users/uA/bcorr/k1'), c));
+  await assertFails(setDoc(doc(db(KANTOOR), 'users/uA/bcorr/k2'), Object.assign({}, c, {door: ADMIN.email})));
+  await assertSucceeds(getDocs(collection(db(KANTOOR), 'users/uA/bcorr')));
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'bonlog/uA_b1'), {klant: 'Nieuw'}, {merge: true}));
+  await assertSucceeds(deleteDoc(doc(db(KANTOOR), 'users/uA/bcorr/k1')));
+  // andere kantoor-collega (niet aangevinkt) en monteur: niet
+  await assertFails(getDoc(doc(db(EXTK), 'users/uA/archief/a1')));
+  await assertFails(setDoc(doc(db(EXTK), 'users/uA/bcorr/k3'), Object.assign({}, c, {door: EXTK.email})));
+  await assertFails(setDoc(doc(db(PIET), 'users/uA/bcorr/k4'), Object.assign({}, c, {door: PIET.email})));
+  await assertFails(getDoc(doc(db(PIET), 'users/uA/archief/a1')));
+});
 

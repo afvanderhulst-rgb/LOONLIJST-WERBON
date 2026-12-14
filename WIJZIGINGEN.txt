@@ -1,3 +1,14 @@
+v290 (14-12-2026) – CORRECTIES OOK IN DE KANTOOR-APP, ALLEEN VOOR AANGEWEZEN COLLEGA'S (kantoor + beheer + app + server + regels)
+- Kantoor-app: tabblad "Correcties" (na Weeklijsten), hetzelfde als in beheer (v286): monteur kiezen, werkbon of weeklijst
+  corrigeren met verplichte toelichting. Onder "Laatste correcties" staat ook wie het deed.
+- Alleen zichtbaar voor de beheerder en voor kantoor-collega's die de beheerder aanvinkt: beheer > Instellingen > "Correcties in
+  de kantoor-app" (vinkje per kantoor-collega; meerdere mogen; niemand = alleen de beheerder). Komt in het logboek beheer.
+- Firestore-regels (magCorr): alleen de beheerder en aangevinkte collega's mogen correcties maken/intrekken, het archief van de
+  monteurs lezen (werkbonnen en weeklijsten; niet de dagelijkse back-ups) en de kantoor-overzichten (bonlog) bijwerken. Met test.
+- Mail en PDF: "Aangepast door kantoor: …" (door een kantoor-collega) of "Aangepast door de beheerder: …". De monteur krijgt
+  "Kantoor heeft werkbon … aangepast" of "De beheerder heeft …"; in de geschiedenis "aangepast door kantoor (naam)".
+- App v290 nodig voor het juiste label; oudere apps voeren de correctie ook uit (met label "beheerder").
+
 v289 (14-12-2026) – VERSTUURDE BONNEN BLEVEN ORANJE (BEZIG) IN DE PLANNING (kantoor + app)
 - Melding: klaargezette bonnen stonden in de planning van kantoor op oranje (Bezig) met de gewerkte tijden (✓), terwijl de werkbon
   al verstuurd en gereed was.

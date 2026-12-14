@@ -2541,7 +2541,7 @@ var BCAR={},CORRMAG=[];
    (beheer > Instellingen > Correcties in de kantoor-app, instellingen/app.corrMag). De Firestore-regels controleren hetzelfde. */
 function corrMag(){try{var em=String((auth&&auth.currentUser&&auth.currentUser.email)||'').toLowerCase();if(ROLE==='admin')return true;return KP&&ROLE==='kantoor'&&(isAdm(em)||CORRMAG.indexOf(em)>=0)}catch(e){return false}}
 function bcTab(){var sel=$('bcU');if(!sel)return;var cur=sel.value||(function(){try{return sessionStorage.getItem('mit:bcU')||''}catch(e){return ''}})();
- var us=(USERS||[]).filter(function(u){return u.uid&&!u.vooraf}).slice().sort(function(a,b){return String(a.naam||a.email||'').localeCompare(String(b.naam||b.email||''),'nl')});
+ var us=(USERS||[]).filter(function(u){return u.uid&&!u.vooraf&&!(KP&&PLAN_NIET.indexOf(String(u.email||'').toLowerCase())>=0)}) /* v290: in de kantoor-app niet het test-/beheerdersaccount (zelfde lijst als de planning) */.slice().sort(function(a,b){return String(a.naam||a.email||'').localeCompare(String(b.naam||b.email||''),'nl')});
  sel.innerHTML='<option value="">Kies een monteur…</option>'+us.map(function(u){return '<option value="'+ee(u.uid)+'">'+ee(u.naam||u.email||u.uid)+(u.naam&&u.email?' · '+ee(u.email):'')+'</option>'}).join('');
  sel.onchange=function(){try{sessionStorage.setItem('mit:bcU',sel.value)}catch(e){}bcOpen(sel.value)};
  if(cur&&us.some(function(u){return u.uid===cur})){if(sel.value!==cur||!$('bcBox').innerHTML){sel.value=cur;bcOpen(cur)}}}

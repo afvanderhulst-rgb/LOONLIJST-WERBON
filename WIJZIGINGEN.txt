@@ -1,3 +1,13 @@
+v292 (15-12-2026) – BON OP EEN ANDERE DAG UITGEVOERD DAN GEPLAND: GEEN "EIGEN WERKBON" MEER (kantoor + app)
+- Melding: stond een bon in de planning op bijv. dinsdag en deed de monteur hem op maandag, dan stond hij op maandag als
+  "Eigen werkbon (niet gepland)" (dubbele rand) en bleef de afspraak op dinsdag op gepland/bezig.
+- Nu (zelfde monteur, zelfde werkbon- of projectnummer, in dezelfde week za t/m vr):
+  * Kantoor-app, planning: op de dag van uitvoering een gewone kaart (zonder dubbele rand) met "↔ gepland di 15-12"; op de
+    geplande dag krijgt de bon de status van de werkbon (groen/rood/REP) met "↔ uitgevoerd ma 14-12". In het venster: "Hoort bij
+    de planning: uitgevoerd op ma 14-12, gepland op di 15-12". Een werkbon zonder geplande bon blijft "eigen werkbon".
+  * App v292, Mijn planning: "Gepland op di 15-12, op deze dag uitgevoerd" in plaats van "Eigen werkbon (niet gepland)", en de
+    afspraak op de geplande dag staat op Afgerond (ook als hij eerder in de week is gedaan).
+
 v291 (15-12-2026) – BACK-UP MISLUKT "failed-precondition" OP IPHONE: ECHTE MELDING EN VANZELF HERSTELLEN (app + beheer)
 - Melding: bij één monteur (iPhone) mislukte de online back-up steeds met "failed-precondition" (12 keer achter elkaar). Die fout komt
   niet van het installeren, maar van de kopie van de online opslag op de telefoon (IndexedDB, sinds v270). Op iPhone/Safari raakt die

@@ -1,3 +1,9 @@
+KANTOOR-APP: GEPLANDE BON OP ANDERE DAG UITGEVOERD EN GEREED = GRIJS (kantoor, 15-12-2026)
+- Planning: is een geplande bon (agenda of klaargezet) op een andere dag in dezelfde week uitgevoerd, verstuurd én Werk gereed =
+  Ja, dan is de kaart op de geplande dag grijs met "Op een andere dag uitgevoerd (ma 14-12)". Niet gereed of REP blijft rood
+  (met "↔ uitgevoerd …"). Op de dag van uitvoering staat de werkbon zelf (groen/rood) met "↔ gepland …".
+- Legenda: nieuw grijs blokje "Andere dag uitgevoerd". Geen nieuwe app-versie nodig.
+
 v292 (15-12-2026) – BON OP EEN ANDERE DAG UITGEVOERD DAN GEPLAND: GEEN "EIGEN WERKBON" MEER (kantoor + app)
 - Melding: stond een bon in de planning op bijv. dinsdag en deed de monteur hem op maandag, dan stond hij op maandag als
   "Eigen werkbon (niet gepland)" (dubbele rand) en bleef de afspraak op dinsdag op gepland/bezig.

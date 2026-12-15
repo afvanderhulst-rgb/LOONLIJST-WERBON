@@ -1,3 +1,15 @@
+v291 (15-12-2026) – BACK-UP MISLUKT "failed-precondition" OP IPHONE: ECHTE MELDING EN VANZELF HERSTELLEN (app + beheer)
+- Melding: bij één monteur (iPhone) mislukte de online back-up steeds met "failed-precondition" (12 keer achter elkaar). Die fout komt
+  niet van het installeren, maar van de kopie van de online opslag op de telefoon (IndexedDB, sinds v270). Op iPhone/Safari raakt die
+  soms in de war (bijv. na wegklikken of bij weinig geheugen); de opslag weigert dan elke schrijfactie.
+- App v291:
+  * Het foutenlogboek krijgt nu ook de echte melding van Firebase (voorheen alleen "Er ging iets mis").
+  * Bij "failed-precondition" zet de app de kopie op die telefoon uit; vanaf de volgende start werkt hij zonder die kopie en wordt de
+    oude kopie één keer gewist (fb.js, mit:fsmem). In het logboek: "(telefoonkopie gaat uit bij de volgende start)". Bonnen staan
+    gewoon op de telefoon (zoals altijd) en de back-up gaat weer online. Geldt ook voor synchroniseren en het archief.
+- Beheer: dezelfde fout met een ander volgnummer ("11 / 12 keer achter elkaar", "deel 1 van 2") staat nu als één melding (met het
+  aantal), zowel per monteur als per melding.
+
 BEHEER: FOUTENLOGBOEK PER MONTEUR (beheer, 15-12-2026)
 - Systeem > Foutenlogboek opent nu standaard "Per monteur": per monteur (naam en e-mail) hoeveel fouten deze week en in 90 dagen,
   wanneer de laatste, welke appversie(s) en toestel, en zijn 3 meest voorkomende meldingen. Wie deze week de meeste fouten heeft,

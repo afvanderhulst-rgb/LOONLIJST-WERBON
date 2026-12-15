@@ -23,7 +23,11 @@ window.mitFB=function(){if(P)return P;P=(async function(){
  // v270: in de werkbon-app (MIT_FS_LOKAAL) bewaart Firestore een kopie op de telefoon (IndexedDB). Wat zonder bereik online
  // bewaard wordt, blijft dan bewaard als de app sluit en gaat mee zodra er weer internet is. Kantoor en beheer: alleen geheugen.
  var fs=null;window.mitFsCache='geheugen';
- if(window.MIT_FS_LOKAAL&&Fs.initializeFirestore&&Fs.persistentLocalCache){try{fs=Fs.initializeFirestore(app,{localCache:Fs.persistentLocalCache({tabManager:Fs.persistentMultipleTabManager()})});window.mitFsCache='telefoon'}catch(e){fs=null;try{console.warn('Firestore-kopie op de telefoon:',e)}catch(x){}}}
+ // v291: gaf de kopie op de telefoon (IndexedDB) een fout 'failed-precondition' (komt voor op iPhone/Safari: de opslag raakt
+ // in de war), dan zet de app 'mit:fsmem'. Bij de volgende start: zonder telefoonkopie, en de oude kopie één keer wissen.
+ var fsMem=false;try{fsMem=!!localStorage.getItem('mit:fsmem')}catch(e){}
+ if(fsMem){window.mitFsCache='geheugen (na fout)';try{if(!localStorage.getItem('mit:fsmemdel')&&window.indexedDB){var _pid=(C&&C.projectId)||'';indexedDB.deleteDatabase('firestore/[DEFAULT]/'+_pid+'/main');localStorage.setItem('mit:fsmemdel',String(Date.now()))}}catch(e){}}
+ if(window.MIT_FS_LOKAAL&&!fsMem&&Fs.initializeFirestore&&Fs.persistentLocalCache){try{fs=Fs.initializeFirestore(app,{localCache:Fs.persistentLocalCache({tabManager:Fs.persistentMultipleTabManager()})});window.mitFsCache='telefoon'}catch(e){fs=null;try{console.warn('Firestore-kopie op de telefoon:',e)}catch(x){}}}
  if(!fs)fs=Fs.getFirestore(app);
  function snap(s){var ex=s.exists();return {id:s.id,exists:ex,data:function(){return s.data()},ref:doc(s.ref),metadata:{fromCache:!!(s.metadata&&s.metadata.fromCache)}}}
  function doc(r){return {id:r.id,

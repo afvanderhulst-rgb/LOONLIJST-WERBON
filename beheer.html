@@ -1421,7 +1421,7 @@ function zoekC(){return zoekIn($('zQ'),$('zQo'),$('zR'),true)}
 var ZT2=null;
 async function zoekIn(qE,oE,el,groot){var q=String(qE.value||'').trim();if(q.length<2){el.innerHTML=groot?'<p class="mu">Typ minstens 2 tekens.</p>':'';return}
  var jr=+oE.value||0;if(jr>(ZL||0)){el.innerHTML='<p class="mu">'+(jr>=99?'Alle bonnen ophalen (kan even duren)…':'Bonnen van het laatste jaar ophalen…')+'</p>';await zOud(jr)}
- var nrs=[];q.split(/\s+/).forEach(function(w){if(/^[A-Za-z0-9-]{3,14}$/.test(w)&&(w.match(/\d/g)||[]).length>=3){nrs.push(w);if(w.toUpperCase()!==w)nrs.push(w.toUpperCase())}});for(var ni=0;ni<nrs.length;ni++)await zNummer(nrs[ni]);
+ var nrs=[];q.split(/\s+/).forEach(function(w){if(/^[A-Za-z0-9\/\\-]{3,16}$/.test(w)&&(w.match(/\d/g)||[]).length>=3){nrs.push(w);if(w.toUpperCase()!==w)nrs.push(w.toUpperCase())}});for(var ni=0;ni<nrs.length;ni++)await zNummer(nrs[ni]);
  if(!BLL)loadBl();var W=q.split(/\s+/).map(zNorm).filter(Boolean),L=zItems().filter(function(x){var t=zNorm(x.z);return W.every(function(w){return t.indexOf(w)>=0})});
  L.sort(function(a,b){return String(b.pd||'').localeCompare(String(a.pd||''))||String(b.pt||'').localeCompare(String(a.pt||''))});
  var n=L.length;L=L.slice(0,60);
@@ -1552,7 +1552,7 @@ function aOpen(o){if(!o)return;if(o.wlk){for(var f=2;f>-60;f--){var k=isoWk(maan
  var a=AG.filter(function(x){return x.voor===o.voor&&String(x.wb||'')===String(o.wb)})[0];if(a)return agInfo(a.id);
  var k=SENT.filter(function(x){return o.ib?x.id===o.ib:(x.voor===o.voor&&(x.g||{}).wb===o.wb)})[0];if(k)return plDlg(k.id)}
 // v240 (kantoor): bonnummer vooraan de regel groot en vet
-function nrTxt(t){var m=/^([A-Za-z0-9-]{3,14})(?=( · | — | \(|$))/.exec(String(t||''));if(!m||(m[1].match(/\d/g)||[]).length<3)return ee(t);return '<span class="wbn2">'+ee(m[1])+'</span>'+ee(String(t).slice(m[1].length))}
+function nrTxt(t){var m=/^([A-Za-z0-9\/\\-]{3,16})(?=( · | — | \(|$))/.exec(String(t||''));if(!m||(m[1].match(/\d/g)||[]).length<3)return ee(t);return '<span class="wbn2">'+ee(m[1])+'</span>'+ee(String(t).slice(m[1].length))}
 function perTxt(d){return d>=365?'laatste jaar':d>=90?'laatste 3 maanden':'laatste 30 dagen'}
 // v244 (kantoor): punten per monteur gegroepeerd; klein ✓-knopje = afgehandeld; per monteur "Alles afhandelen"
 function aPerMon(X){var by={},vo=[];X.forEach(function(x){var m=x.mon||'(onbekend)';if(!by[m]){by[m]=[];vo.push(m)}by[m].push(x)});
@@ -1845,7 +1845,7 @@ function agInfo(id){var o=[].concat(AG,ZA||[]).filter(function(x){return x.id===
 /* ---------- v248 (kantoor): gegevens van een agenda-afspraak of klaargezette bon wijzigen ----------
    Bonnummer, klant, adres, plaats, telefoon/contact en omschrijving. De monteur krijgt een melding (agendaimport, via 'wijzig').
    Agenda: een nieuwe agenda-PDF voor die periode zet weer neer wat op de agenda staat. */
-var WZ_NR=/^[0-9A-Z][0-9A-Z-]{1,15}$/;
+var WZ_NR=/^[0-9A-Z][0-9A-Z-]{1,15}$/,WZ_PR=/^[0-9A-Z][0-9A-Z\/\\-]{1,15}$/; // v295: projectnummer mag ook / en \ bevatten
 /* v273: werkbonnummer en projectnummer als twee aparte vakken. Opslag (zoals de app het kent): alleen project -> g.wb = project, g.isPr;
    beide -> g.wb = werkbonnummer en g.pr = projectnummer. */
 function nrSplit(g){g=g||{};return g.isPr?{wb:'',pr:g.wb||''}:{wb:g.wb||'',pr:g.pr||''}}
@@ -1866,7 +1866,8 @@ function agWijzig(o){var dl=$('plDlg'),ns=nrSplit({wb:o.wb,isPr:o.isPr,pr:o.pr})
   '<div class="tools" style="margin:12px 0 0"><button class="btn pr" type="button" id="wzS">Opslaan</button><button class="btn" type="button" id="wzX">Terug</button></div><div class="mu" id="wzR"></div></div>';
  dl.hidden=false;$('wzX').onclick=function(){agInfo(o.id)};
  $('wzS').onclick=async function(){$('wzR').innerHTML='';var b=this,v=function(i){return String($(i).value||'').trim()},n=v('wzNr').toUpperCase().replace(/\s+/g,''),np=v('wzPr').toUpperCase().replace(/\s+/g,'');
-  if((n&&!WZ_NR.test(n))||(np&&!WZ_NR.test(np))){$('wzR').innerHTML='<span class="er">Een nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  if(n&&!WZ_NR.test(n)){$('wzR').innerHTML='<span class="er">Het werkbonnummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  if(np&&!WZ_PR.test(np)){$('wzR').innerHTML='<span class="er">Het projectnummer mag alleen letters, cijfers, een streepje, / en \\ bevatten (2 tot 16 tekens).</span>';return}
   var nm=nrMaak(n,np),nw={wb:nm.wb,isPr:!!nm.isPr,pr:nm.pr||'',klant:v('wzK'),adres:v('wzA'),plaats:v('wzP'),tel:v('wzT'),oms:String($('wzO').value||'').replace(/\s+$/,'').slice(0,800)};
   if(!nw.wb&&!nw.klant&&!nw.oms){$('wzR').innerHTML='<span class="er">Vul minstens een nummer, klant of omschrijving in.</span>';return}
   var wat=wzWat({wb:ns.wb,pr:ns.pr,klant:o.klant,adres:o.adres,plaats:o.plaats,tel:o.tel,oms:o.oms},{wb:n,pr:np,klant:nw.klant,adres:nw.adres,plaats:nw.plaats,tel:nw.tel,oms:nw.oms},{wb:'werkbonnummer',pr:'projectnummer',klant:'klant',adres:'adres',plaats:'plaats',tel:'telefoon',oms:'omschrijving'});if(!wat.length){agInfo(o.id);return}
@@ -1884,7 +1885,8 @@ function plWijzig(id){var o=plO(id),dl=$('plDlg');if(!o)return;var g=o.g||{},a=S
   '<div class="tools" style="margin:12px 0 0"><button class="btn pr" type="button" id="wzS">Opslaan</button><button class="btn" type="button" id="wzX">Terug</button></div><div class="mu" id="wzR"></div></div>';
  dl.hidden=false;$('wzX').onclick=function(){plDlg(id)};
  $('wzS').onclick=async function(){$('wzR').innerHTML='';var b=this,v=function(i){return String($(i).value||'').trim().replace(/\n/g,' ')},n=v('wzNr').toUpperCase().replace(/\s+/g,''),pn=v('wzPn').toUpperCase().replace(/\s+/g,'');
-  if(n&&!WZ_NR.test(n)||pn&&!WZ_NR.test(pn)){$('wzR').innerHTML='<span class="er">Een nummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  if(n&&!WZ_NR.test(n)){$('wzR').innerHTML='<span class="er">Het werkbonnummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  if(pn&&!WZ_PR.test(pn)){$('wzR').innerHTML='<span class="er">Het projectnummer mag alleen letters, cijfers, een streepje, / en \\ bevatten (2 tot 16 tekens).</span>';return}
   if(!v('wzK')){$('wzR').innerHTML='<span class="er">Vul de klant of naam in.</span>';return}
   var NR=nrMaak(n,pn),os=nrSplit(g);n=NR.wb;var wad=[v('wzK'),v('wzA'),v('wzP'),v('wzC')].join(NL).replace(/\n+$/,''),st=String($('wzO').value||'').replace(/\s+$/,'').slice(0,800),isPr=NR.isPr;
   var oud={wb:os.wb,klant:a[0]||'',adres:a[1]||'',pl:a[2]||'',ct:a.slice(3).join(' '),st:g.storing||'',pr:os.pr},nw={wb:nrSplit(NR).wb,klant:v('wzK'),adres:v('wzA'),pl:v('wzP'),ct:v('wzC'),st:st,pr:nrSplit(NR).pr};
@@ -2067,7 +2069,7 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
   if(!st){$('hbR').innerHTML='<span class="er">Vul de storing of de werkzaamheden in.</span>';return}
   wb=wb.toUpperCase();var pn=v('hbPn').replace(/\s/g,'').toUpperCase();
   if(wb&&!WZ_NR.test(wb)){$('hbR').innerHTML='<span class="er">Het werkbonnummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
-  if(pn&&!WZ_NR.test(pn)){$('hbR').innerHTML='<span class="er">Het projectnummer mag alleen letters, cijfers en een streepje bevatten (2 tot 16 tekens).</span>';return}
+  if(pn&&!WZ_PR.test(pn)){$('hbR').innerHTML='<span class="er">Het projectnummer mag alleen letters, cijfers, een streepje, / en \\ bevatten (2 tot 16 tekens).</span>';return}
   var NR=nrMaak(wb,pn);wb=NR.wb;
   if(d&&!ms.length){$('hbR').innerHTML='<span class="er">Kies een of meer monteurs, of maak de dag leeg.</span>';return}
   b.disabled=true;
@@ -2080,7 +2082,7 @@ function hbOpen(voor,pd){var M=monteurs(),dl=$('hbDlg');
     if(d){o.pd=d;o.pt=t||'';o.pv=Date.now()}
     $('hbR').textContent=lijst.length>1?'Aanmaken '+(i+1)+' van '+lijst.length+'…':'';
     await db.collection('inbox').doc(id).set(o);blog('handmatig aangemaakt'+(d?' en ingepland':''),{g:g,voorNaam:u.naam,voorMail:u.email});if(m)namen.push(u.naam||u.email||'?')}
-   try{kOnthoud({naam:n,adres:v('hbA'),plaats:v('hbP'),cp:v('hbC')})}catch(x){}try{localStorage.removeItem('kt:hbConcept')}catch(x){}dl.hidden=true;dl.classList.remove('mini');kToast((wb?(isPr?'Project ':'Werkbon ')+wb:'Bon')+' aangemaakt'+(namen.length?' voor '+namen.join(', '):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',6000);loadSent()}
+   try{kOnthoud({naam:n,adres:v('hbA'),plaats:v('hbP'),cp:v('hbC')})}catch(x){}try{localStorage.removeItem('kt:hbConcept')}catch(x){}dl.hidden=true;dl.classList.remove('mini');kToast((wb?(NR.isPr?'Project ':'Werkbon ')+wb:'Bon')+' aangemaakt'+(namen.length?' voor '+namen.join(', '):'')+(d?' op '+pdTxt({pd:d,pt:t}):'')+'.',6000);loadSent()}
   catch(e){b.disabled=false;$('hbR').innerHTML='<span class="er">Niet gelukt: '+ee(err(e))+'</span>'}}}
 $('hbNew').onclick=function(){hbOpen(lastMon(),'')};$('hbNew2').onclick=function(){hbOpen('','')};
 /* ---------- v244 (kantoor): klaargezette bon kopiëren naar een of meer collega's (zelfde PDF, gegevens en bijlagen) ---------- */

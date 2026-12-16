@@ -1,3 +1,11 @@
+Kantoor (16-12-2026) – PROJECTNUMMER MAG OOK / EN \ BEVATTEN (kantoor + server, geen nieuwe appversie)
+- Projectnummer (Bon handmatig aanmaken en Wijzigen van een klaargezette bon of afspraak) mag nu ook / en \ bevatten,
+  bijv. 25065/04 of 25065\04 (2 tot 16 tekens). Het werkbonnummer blijft letters, cijfers en een streepje.
+- Zoeken en het herkennen van een nummer in de agenda nemen / en \ ook mee.
+- Klantmail: het nummer in de tekst houdt / en \ (werd eerst weggehaald). In bestandsnamen wordt / of \ een streepje.
+- Opgelost: bij Bon handmatig aanmaken mét een nummer verscheen "Niet gelukt: Er ging iets mis." terwijl de bon wel was
+  aangemaakt. Nu komt de gewone melding "Werkbon … aangemaakt".
+
 v294 (16-12-2026) – WEEKLIJST: TIJD INVULLEN ZOALS OP DE WERKBON, UREN VANZELF (app)
 - Tijd bij een handmatige regel (dokter, tandarts …) vult nu precies zoals op de werkbon: de dubbele punt komt er tijdens het typen
   vanzelf bij (800 = 8:00, 1000 = 10:00), bij verlaten 08:00; afgerond op een kwartier (van naar beneden, tot naar boven).

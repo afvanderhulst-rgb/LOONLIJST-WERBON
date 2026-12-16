@@ -378,7 +378,7 @@ exports.mailKantoor = onRequest({
   if (testAcc && soort !== 'support') { aan = em; vast = em; ccMag = false; kantoorAdres = em; }
   // v260: supportvraag uit de app: altijd naar de beheerder, geen CC; onderwerp en opbouw maakt de server
   if (soort === 'support') { aan = SUPPORT_ADRES; vast = SUPPORT_ADRES; ccMag = false; }
-  const wbNr = tekst(b.wb, 12).replace(/[^0-9A-Za-z-]/g, '');
+  const wbNr = tekst(b.wb, 16).replace(/[^0-9A-Za-z\/\\-]/g, ''); // v295: projectnummer mag ook / en \ bevatten
   // v276: gecorrigeerde versie (werkbon of weeklijst die voor de 2e keer of vaker gaat): blok bovenaan de mail, GECORRIGEERD in het onderwerp
   const corr = (soort === 'werkbon' || soort === 'weeklijst') && b.corr && typeof b.corr === 'object'
     ? {n: Math.max(2, Math.min(99, parseInt(b.corr.n, 10) || 2)), vorig: +b.corr.vorig || 0, door: ['kantoor', 'beheerder', 'kantoorcorr'].includes(b.corr.door) ? b.corr.door : 'monteur', tekst: tekst(b.corr.tekst, 600).replace(/\s+/g, ' ').trim()} : null;

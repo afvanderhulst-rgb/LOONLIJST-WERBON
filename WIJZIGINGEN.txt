@@ -1,3 +1,10 @@
+v294 (16-12-2026) – WEEKLIJST: TIJD INVULLEN ZOALS OP DE WERKBON, UREN VANZELF (app)
+- Tijd bij een handmatige regel (dokter, tandarts …) vult nu precies zoals op de werkbon: de dubbele punt komt er tijdens het typen
+  vanzelf bij (800 = 8:00, 1000 = 10:00), bij verlaten 08:00; afgerond op een kwartier (van naar beneden, tot naar boven).
+  Een tijd die niet bestaat (80:00, 25:30, 12:75) wordt leeggemaakt met de melding "geen geldige tijd. Uren 00 t/m 23, minuten
+  00 t/m 59".
+- Van en tot ingevuld: het verschil komt vanzelf bij gewone uren (08:00–10:00 = 2, 08:00–09:30 = 1,5). Ligt tot vóór van: melding.
+
 v293 (16-12-2026) – WEEKLIJST: TIJD BIJ DOKTER/TANDARTS, REIS TELT DAN ALS WERKTIJD (app)
 - Bij een regel die de monteur zelf typt (dokter, tandarts, verlof …) staan nu de vakjes "Tijd: van … tot …" (zichtbaar zodra er
   een opdrachtgever of uren staan). Typen mag kort: 8 = 08:00, 1000 = 10:00.

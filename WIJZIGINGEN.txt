@@ -1,3 +1,12 @@
+v293 (16-12-2026) – WEEKLIJST: TIJD BIJ DOKTER/TANDARTS, REIS TELT DAN ALS WERKTIJD (app)
+- Bij een regel die de monteur zelf typt (dokter, tandarts, verlof …) staan nu de vakjes "Tijd: van … tot …" (zichtbaar zodra er
+  een opdrachtgever of uren staan). Typen mag kort: 8 = 08:00, 1000 = 10:00.
+- Ligt die tijd vóór de eerste werkbon van de dag (bijv. tandarts 08:00–10:00, werkbon vanaf 10:00), dan kwam de monteur niet van
+  huis: de heenreis naar die werkbon telt als werktijd (niet als woon-werkverkeer). Ligt de tijd na de laatste werkbon, dan telt
+  de terugreis van die werkbon als werktijd. Geen tijd ingevuld: zoals voorheen (woon-werkverkeer, eerste uur eigen tijd).
+- Na het invullen worden de uren van die dag meteen opnieuw verdeeld. Op de PDF staat de tijd achter de omschrijving,
+  bijv. "Tandarts (08:00-10:00)".
+
 KANTOOR-APP: GEPLANDE BON OP ANDERE DAG UITGEVOERD EN GEREED = GRIJS (kantoor, 15-12-2026)
 - Planning: is een geplande bon (agenda of klaargezet) op een andere dag in dezelfde week uitgevoerd, verstuurd én Werk gereed =
   Ja, dan is de kaart op de geplande dag grijs met "Op een andere dag uitgevoerd (ma 14-12)". Niet gereed of REP blijft rood

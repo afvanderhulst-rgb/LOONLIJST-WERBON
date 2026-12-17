@@ -201,6 +201,9 @@ test('klantenbestand (v271): contactpersoon en particulier; kantoor mag bijwerke
   await assertFails(setDoc(doc(db(EXTK), 'klanten/k2'), Object.assign({}, k, {part: 'ja'})));
   await assertFails(setDoc(doc(db(EXTK), 'klanten/k3'), Object.assign({}, k, {cp: 'x'.repeat(121)})));
   await assertFails(setDoc(doc(db(EXTK), 'klanten/k4'), Object.assign({}, k, {email: 'a@b.nl'})));
+  await assertSucceeds(setDoc(doc(db(JAN), 'klanten/k1'), {naam: 'Fam. Jansen', adres: 'Straat 1', plaats: '1234 AB Plaats', zoek: 'x', kn: 'Dhr. Jansen', ke: 'jansen@voorbeeld.nl', door: JAN.email, t: 3}, {merge: true}));
+  await assertFails(setDoc(doc(db(JAN), 'klanten/k1'), {kn: 'x'.repeat(121), door: JAN.email, t: 4}, {merge: true}));
+  await assertFails(setDoc(doc(db(JAN), 'klanten/k1'), {ke: 5, door: JAN.email, t: 4}, {merge: true}));
   await assertFails(deleteDoc(doc(db(EXTK), 'klanten/k1')));
   await assertFails(deleteDoc(doc(db(KANTOOR), 'klanten/k1')));
   await assertSucceeds(deleteDoc(doc(db(ADMIN), 'klanten/k1')));

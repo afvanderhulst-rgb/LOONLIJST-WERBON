@@ -78,8 +78,11 @@ service cloud.firestore {
     function klantOk() {
       let d = request.resource.data;
       // v271: ook contactpersoon/telefoon (cp) zoals op de werkbon, en particulier (part: 2 jaar na de laatste werkbon weg)
-      return d.keys().hasOnly(['naam','adres','plaats','zoek','door','t','cp','part'])
+      // v296: + naam (kn) en e-mailadres(sen) (ke) van de klant die tekent, zodat ze niet elke keer ingetypt hoeven te worden
+      return d.keys().hasOnly(['naam','adres','plaats','zoek','door','t','cp','part','kn','ke'])
         && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 200
+        && (!('kn' in d) || (d.kn is string && d.kn.size() <= 120))
+        && (!('ke' in d) || (d.ke is string && d.ke.size() <= 300))
         && (!('cp' in d) || (d.cp is string && d.cp.size() <= 120))
         && (!('part' in d) || d.part is bool)
         && d.adres is string && d.adres.size() <= 200

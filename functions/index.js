@@ -272,6 +272,13 @@ exports.opruimen = onSchedule({schedule: 'every day 03:17', timeZone: 'Europe/Am
     if (weg) await db.collection('beheerlog').doc(Date.now() + '_' + crypto.randomBytes(2).toString('hex')).set({t: Date.now(), door: 'server', actie: 'particuliere klanten verwijderd (AVG)', wat: weg + ' klant(en) zonder werkbon in de laatste 2 jaar'});
     logger.info('opruimen klanten', {weg});
   } catch (e) { logger.warn('opruimen klanten', e && e.message); }
+  // v296 (AVG): naam en e-mailadres van de klant die tekent (kn, ke) bij een zakelijke klant 2 jaar na het laatste gebruik weghalen
+  try {
+    const g2 = Date.now() - 2 * 365 * 864e5, q = await db.collection('klanten').where('t', '<', g2).get();
+    let n = 0;
+    for (const d of q.docs) if (d.get('kn') != null || d.get('ke') != null) { await d.ref.update({kn: FieldValue.delete(), ke: FieldValue.delete()}); n++; }
+    if (n) logger.info('opruimen naam/e-mail klant', {n});
+  } catch (e) { logger.warn('opruimen naam/e-mail klant', e && e.message); }
   // v295 (AVG): contactpersonen bij een opdrachtgever die 2 jaar niet op een werkbon zijn gebruikt, weghalen (u = laatst gebruikt)
   try {
     const g2 = Date.now() - 2 * 365 * 864e5, q = await db.collection('opdrachtgevers').get();

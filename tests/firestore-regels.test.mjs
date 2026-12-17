@@ -173,6 +173,20 @@ test('kantoor geeft alleen MIT-adressen toegang tot kantoor', async () => {
   await assertFails(setDoc(doc(db(KANTOOR), 'kantoor/iemand@gmail.com'), {t: 1, door: KANTOOR.email}));
   await assertFails(setDoc(doc(db(JAN), 'kantoor/jan@mit-installatietechniek.com'), {t: 1, door: JAN.email}));
 });
+test('opdrachtgevers (v295): monteur en kantoor vullen aan, vreemde niet; verwijderen alleen kantoor en beheerder', async () => {
+  const o = {naam: 'El-tech', zoek: 'eltech', cps: [{n: 'Marco', t: '0612345678', m: [{a: 'marco@el-tech.nl', l: 'Klant'}], u: 1}], door: JAN.email, t: 1};
+  await assertSucceeds(setDoc(doc(db(JAN), 'opdrachtgevers/eltech'), o));
+  await assertSucceeds(getDoc(doc(db(PIET), 'opdrachtgevers/eltech')));
+  await assertSucceeds(setDoc(doc(db(EXTK), 'opdrachtgevers/eltech'), Object.assign({}, o, {door: EXTK.email, t: 2})));
+  await assertFails(setDoc(doc(db(JAN), 'opdrachtgevers/x1'), Object.assign({}, o, {door: PIET.email})));
+  await assertFails(setDoc(doc(db(JAN), 'opdrachtgevers/x2'), Object.assign({}, o, {extra: 1})));
+  await assertFails(setDoc(doc(db(JAN), 'opdrachtgevers/x3'), Object.assign({}, o, {naam: ''})));
+  await assertFails(setDoc(doc(db(VREEMD), 'opdrachtgevers/x4'), Object.assign({}, o, {door: VREEMD.email})));
+  await assertFails(getDoc(doc(db(VREEMD), 'opdrachtgevers/eltech')));
+  await assertFails(getDoc(doc(db(GEBLOKT), 'opdrachtgevers/eltech')));
+  await assertFails(deleteDoc(doc(db(JAN), 'opdrachtgevers/eltech')));
+  await assertSucceeds(deleteDoc(doc(db(KANTOOR), 'opdrachtgevers/eltech')));
+});
 test('klantenbestand: collega mag een geldige klant opslaan, vreemde niet', async () => {
   const k = {naam: 'Klant', adres: 'Straat 1', plaats: 'Plaats', zoek: 'klant', door: JAN.email, t: 1};
   await assertSucceeds(setDoc(doc(db(JAN), 'klanten/k1'), k));

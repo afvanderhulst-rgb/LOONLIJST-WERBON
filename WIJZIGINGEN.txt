@@ -1,3 +1,7 @@
+v298 (17-12-2026) – KNOP "VERZENDEN NAAR KLANT" OOK NA HET VERSTUREN WEG
+- De knop komt na het versturen niet meer terug. Naar de klant gaat alleen via Afronden (met een e-mailadres klant).
+  Zonder account (versturen via de eigen mail-app) blijft de knop.
+
 v297 (17-12-2026) – NAAR DE KLANT ZIT IN AFRONDEN, VOOR IEDEREEN (niet meer alleen de test)
 - De knop "Verzenden naar klant" is weg voor alle monteurs. "Afronden: PDF maken en versturen" stuurt de klantversie ook naar
   de klant als er een e-mailadres klant is ingevuld (venster: "Ook naar de klant", aangevinkt; al eerder naar de klant = uit).

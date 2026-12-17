@@ -1,3 +1,9 @@
+v297 (17-12-2026) – NAAR DE KLANT ZIT IN AFRONDEN, VOOR IEDEREEN (niet meer alleen de test)
+- De knop "Verzenden naar klant" is weg voor alle monteurs. "Afronden: PDF maken en versturen" stuurt de klantversie ook naar
+  de klant als er een e-mailadres klant is ingevuld (venster: "Ook naar de klant", aangevinkt; al eerder naar de klant = uit).
+  Leeg = alleen kantoor. Na het versturen komt de knop terug (later nog naar de klant). Zonder account (mail-app) blijft de knop.
+- Opdrachtgever/contactpersoon en naam/e-mail klant onthouden blijven in de TEST (beheer > Instellingen).
+
 v296 (17-12-2026) – NAAM EN E-MAIL KLANT ONTHOUDEN (zelfde TEST als v295, alleen voor aangevinkte accounts)
 - Afronding: "Naam klant" en "E-mailadres klant" worden bij het versturen per werkadres (naam + postcode) in het klantenbestand
   bewaard. De volgende bon op hetzelfde adres vult ze vanzelf in zodra je bij Afronden komt (alleen als ze nog leeg zijn),

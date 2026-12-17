@@ -1,3 +1,18 @@
+v295 (17-12-2026) – OPDRACHTGEVER EN CONTACTPERSOON MET SNELZOEKEN, KOPIE PER E-MAIL (TEST, alleen voor aangevinkte accounts)
+- Beheer > Instellingen > "Opdrachtgever en contactpersoon in de werkbon-app (TEST)": vink aan wie het mag testen. Voor de rest
+  verandert er niets. "Voor iedereen aan" pas na het testen. Daar staat ook de lijst opdrachtgevers/contactpersonen (verwijderen).
+- Werkbon-app, blok Opdracht: nieuw veld Opdrachtgever (TEST) met snelzoeken ("El-" geeft El-tech). Niet in de lijst? Direct
+  toevoegen. Een bon die kantoor klaarzet, neemt de opdrachtgever uit de PDF over.
+- Contactpersoon: na het kiezen van een opdrachtgever verschijnt een lijstje met zijn contactpersonen ("Mar" geeft Marco, Marcel).
+  Kiezen vult naam + telefoon in (de belknop werkt). "+ Nieuwe contactpersoon" voegt er direct een toe (naam, telefoon, e-mail).
+- Per contactpersoon e-mailadressen met een soort (Klant, Planning, Administratie, Leidinggevende, Overig). Ze staan aangevinkt;
+  per bon uit te vinken. Bij versturen naar kantoor staat de kopie in het venster. Adressen buiten MIT krijgen de klantversie van
+  de werkbon (klantmail, vaste tekst, antwoorden naar kantoor); MIT-adressen gaan als CC mee met de mail naar kantoor (max. 3).
+  Een testaccount mailt alles naar zichzelf. Naar de klant mag nu naar 5 adressen (was 3).
+- Gedeelde lijst in Firestore (opdrachtgevers); monteurs en kantoor vullen aan, kantoor en beheerder verwijderen.
+  AVG: een contactpersoon die 2 jaar niet op een werkbon is gebruikt, wordt 's nachts automatisch verwijderd.
+- Nog niet: opdrachtgever op de PDF, beheer van de lijst in de kantoor-app.
+
 Kantoor (16-12-2026) – PROJECTNUMMER MAG OOK / EN \ BEVATTEN (kantoor + server, geen nieuwe appversie)
 - Projectnummer (Bon handmatig aanmaken en Wijzigen van een klaargezette bon of afspraak) mag nu ook / en \ bevatten,
   bijv. 25065/04 of 25065\04 (2 tot 16 tekens). Het werkbonnummer blijft letters, cijfers en een streepje.

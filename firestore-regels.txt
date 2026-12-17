@@ -65,6 +65,16 @@ service cloud.firestore {
         && (!('parts' in d) || (d.parts is int && d.parts <= 60))
         && (!('g' in d) || (d.g is map && d.g.size() <= 20));
     }
+    // v295: opdrachtgever met contactpersonen (cps: [{n, t, m: [{a, l}], u, door}]) voor de werkbon-app
+    function ogOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['naam','zoek','cps','door','t'])
+        && d.naam is string && d.naam.size() > 0 && d.naam.size() <= 120
+        && (!('zoek' in d) || (d.zoek is string && d.zoek.size() <= 200))
+        && d.cps is list && d.cps.size() <= 80
+        && d.door is string && d.door.lower() == em()
+        && d.t is int;
+    }
     function klantOk() {
       let d = request.resource.data;
       // v271: ook contactpersoon/telefoon (cp) zoals op de werkbon, en particulier (part: 2 jaar na de laatste werkbon weg)
@@ -310,6 +320,12 @@ service cloud.firestore {
       allow read: if isMit() || isBeheerder() || isKantoor();
       allow create, update: if (isMit() || isBeheerder() || isKantoor()) && klantOk();
       allow delete: if isBeheerder();
+    }
+    match /opdrachtgevers/{id} {
+      // v295: gedeelde lijst opdrachtgevers en contactpersonen; monteurs en kantoor vullen aan, verwijderen kantoor en beheerder
+      allow read: if isMit() || isBeheerder() || isKantoor();
+      allow create, update: if (isMit() || isBeheerder() || isKantoor()) && ogOk();
+      allow delete: if isBeheerder() || isKantoor();
     }
     match /rooster/{doc} {
       allow read: if isMit() || isBeheerder() || isKantoor();

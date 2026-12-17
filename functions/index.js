@@ -272,6 +272,19 @@ exports.opruimen = onSchedule({schedule: 'every day 03:17', timeZone: 'Europe/Am
     if (weg) await db.collection('beheerlog').doc(Date.now() + '_' + crypto.randomBytes(2).toString('hex')).set({t: Date.now(), door: 'server', actie: 'particuliere klanten verwijderd (AVG)', wat: weg + ' klant(en) zonder werkbon in de laatste 2 jaar'});
     logger.info('opruimen klanten', {weg});
   } catch (e) { logger.warn('opruimen klanten', e && e.message); }
+  // v295 (AVG): contactpersonen bij een opdrachtgever die 2 jaar niet op een werkbon zijn gebruikt, weghalen (u = laatst gebruikt)
+  try {
+    const g2 = Date.now() - 2 * 365 * 864e5, q = await db.collection('opdrachtgevers').get();
+    let weg = 0;
+    for (const d of q.docs) {
+      const o = d.data() || {}, cps = Array.isArray(o.cps) ? o.cps : [], blijf = cps.filter((c) => (+(c && c.u) || +o.t || 0) >= g2);
+      if (blijf.length === cps.length && (cps.length || (+o.t || 0) >= g2)) continue;
+      weg += cps.length - blijf.length;
+      if (!blijf.length && (+o.t || 0) < g2) await d.ref.delete(); else await d.ref.update({cps: blijf});
+    }
+    if (weg) await db.collection('beheerlog').doc(Date.now() + '_' + crypto.randomBytes(2).toString('hex')).set({t: Date.now(), door: 'server', actie: 'contactpersonen verwijderd (AVG)', wat: weg + ' contactpersoon/-personen 2 jaar niet gebruikt'});
+    logger.info('opruimen contactpersonen', {weg});
+  } catch (e) { logger.warn('opruimen opdrachtgevers', e && e.message); }
 });
 
 exports.pushPlan = onSchedule({schedule: 'every 15 minutes', timeZone: 'Europe/Amsterdam', secrets: [VAPID_PRIVATE_KEY]}, async () => {
@@ -424,13 +437,21 @@ exports.mailKantoor = onRequest({
     if (!magNaar(a)) return mislukt(400, 'CC: naar ' + a + ' kan de app niet mailen. Alleen adressen op @' + TOEGESTANE_DOMEINEN.join(' of @') + '.');
     if (!gezien.has(a.toLowerCase())) { gezien.add(a.toLowerCase()); cc.push({email: a}); }
   }
+  // v295: kopie van de werkbon aan MIT-adressen uit de contactpersoon van de opdrachtgever (bijv. leidinggevende): als CC,
+  // ook als de beheerder CC voor monteurs uit heeft. Alleen MIT-adressen (magNaar), max. 3; niet bij een testaccount.
+  if (soort === 'werkbon' && !testAcc && Array.isArray(b.kopie)) {
+    for (const x of b.kopie.slice(0, 3)) {
+      const a = tekst(x, 200).trim();
+      if (magNaar(a) && !gezien.has(a.toLowerCase())) { gezien.add(a.toLowerCase()); cc.push({email: a}); }
+    }
+  }
   // v245: werkbon naar de klant mag naar 1 tot 3 adressen (komma of puntkomma)
   let klantAan = [];
   if (soort === 'klant') {
     const L = aan.split(/[;,\s]+/).map((x) => x.trim()).filter(Boolean), fout = L.filter((x) => !MAIL_RE.test(x));
     if (!L.length || fout.length) return mislukt(400, 'Het e-mailadres van de klant klopt niet: ' + (fout.join(', ') || aan));
     klantAan = [...new Map(L.map((x) => [x.toLowerCase(), x])).values()];
-    if (klantAan.length > 3) return mislukt(400, 'Naar de klant: maximaal 3 adressen.');
+    if (klantAan.length > 5) return mislukt(400, 'Naar de klant: maximaal 5 adressen.'); // v295: 5 (kopie aan de contactpersoon van de opdrachtgever)
     aan = klantAan.join(', ');
   }
   if (soort !== 'klant' && !vast && !magNaar(aan)) return mislukt(400, 'Naar dit adres kan de app niet mailen. Alleen adressen op @' + TOEGESTANE_DOMEINEN.join(' of @') + '.');

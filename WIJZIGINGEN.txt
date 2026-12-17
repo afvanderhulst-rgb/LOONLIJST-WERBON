@@ -1,3 +1,15 @@
+v296 (17-12-2026) – NAAM EN E-MAIL KLANT ONTHOUDEN (zelfde TEST als v295, alleen voor aangevinkte accounts)
+- Afronding: "Naam klant" en "E-mailadres klant" worden bij het versturen per werkadres (naam + postcode) in het klantenbestand
+  bewaard. De volgende bon op hetzelfde adres vult ze vanzelf in zodra je bij Afronden komt (alleen als ze nog leeg zijn),
+  met een melding; aanpassen kan altijd. Collega's krijgen het ook.
+- AVG: bij particulieren gaat alles 2 jaar na de laatste werkbon weg (zoals al); bij zakelijke klanten worden naam en
+  e-mailadres van de ondertekenaar 2 jaar na het laatste gebruik weggehaald.
+- De knop "Verzenden naar klant" is weg (testaccounts). "Afronden: PDF maken en versturen" stuurt de klantversie ook naar de
+  klant als er een e-mailadres klant is ingevuld (max. 3, komma ertussen); in het verstuurvenster staat "Ook naar de klant"
+  (aangevinkt; al eerder naar de klant gestuurd = uit). Samen met de kopie-adressen van de contactpersoon in één mail,
+  zonder dubbele adressen (max. 5). Leeg = alleen kantoor. Klopt het adres niet, dan eerst aanpassen. Na het versturen
+  blijft de knop staan, om later nog naar de klant te sturen.
+
 v295 (17-12-2026) – OPDRACHTGEVER EN CONTACTPERSOON MET SNELZOEKEN, KOPIE PER E-MAIL (TEST, alleen voor aangevinkte accounts)
 - Beheer > Instellingen > "Opdrachtgever en contactpersoon in de werkbon-app (TEST)": vink aan wie het mag testen. Voor de rest
   verandert er niets. "Voor iedereen aan" pas na het testen. Daar staat ook de lijst opdrachtgevers/contactpersonen (verwijderen).

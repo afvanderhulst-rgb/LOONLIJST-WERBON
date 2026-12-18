@@ -1,3 +1,8 @@
+v306 (18-12-2026) – STORINGSDIENST ZICHTBAAR
+- Beheer > Correcties > monteur > Werkbonnen: oranje label STORINGSDIENST bij elke bon waar de knop op JA staat.
+- App: aan- of uitzetten van de knop STORINGSDIENST komt in "Geschiedenis van deze bon" (met datum en tijd). Kopiëren van
+  een storingsbon zet er "gekopieerd van werkbon … (storingsdienst JA overgenomen)" in, met een melding bij het kopiëren.
+
 v305 (18-12-2026) – BEHEER: WEEKLIJST VERSTUREN EN ADRES LEIDINGGEVENDE
 - Beheer (en kantoor-collega's die mogen corrigeren) > Correcties > kies monteur > kopje Weeklijsten:
   * "Weeklijst gaat naar (leidinggevende)": het adres zoals in de app van de monteur (laatste back-up), met Wijzigen. Het

@@ -1,3 +1,7 @@
+v301 (18-12-2026) – WEEKLIJST: VELD WERKBON NR.
+- In de weeklijst (scherm) staat naast Project nr. nu ook Werkbon nr. Bij regels uit een bon vult de app ze vanzelf
+  (projectnummer en werkbonnummer apart); bij handmatige regels vult de monteur ze zelf in. Beide komen op de PDF.
+
 v300 (18-12-2026) – TIJD IN DE NAAM VAN DE WERKBON-PDF
 - De PDF-naam krijgt de tijd van maken/versturen achter de datum: Verpleeghuis Hogewey-28391_18-12-2026_14.14.pdf
   (datum = laatste werkdag van de bon, zoals al; tijd met een punt, want : mag niet in een bestandsnaam). Geen werkdag

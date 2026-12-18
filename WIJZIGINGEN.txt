@@ -1,3 +1,9 @@
+v299 (18-12-2026) – WEEKLIJST-PDF: KOLOM WERKBON NR.
+- Nieuwe kolom "werkbon nr." direct na "project nr.". Project nr. toont voortaan alleen het projectnummer (was: werkbonnummer
+  als er geen projectnummer was). Handmatige regels houden wat de monteur bij project nr. invulde.
+- "diversen" en "onkosten" zijn een kwart smaller; Opdrachtgever wordt daardoor bijna even breed als eerst.
+- Een al ingevulde week krijgt het werkbonnummer zodra de bon opnieuw wordt opgeslagen (nieuwe weken meteen).
+
 Kantoor (18-12-2026) – PLANNING OP TIJDVOLGORDE
 - In de planning staan de blokken per dag op de tijd die erop staat: de gewerkte tijd (✓) als de monteur de bon heeft
   ingevuld, anders de geplande tijd. Eerder telde alleen de geplande tijd, waardoor bijv. 11:45 boven 07:00 kon staan.

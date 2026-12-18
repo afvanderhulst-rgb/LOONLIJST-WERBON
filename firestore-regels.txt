@@ -97,8 +97,9 @@ service cloud.firestore {
     match /users/{uid}/bcorr/{id} {
       allow read: if magCorr();
       allow create: if magCorr() && request.resource.data.status == 'open'
-        && request.resource.data.keys().hasOnly(['soort','bon','wb','wijz','bonVol','y','w','sd','d','tekst','pdf','door','t','status'])
-        && request.resource.data.soort in ['wb','wl']
+        && request.resource.data.keys().hasOnly(['soort','bon','wb','wijz','bonVol','y','w','sd','d','tekst','pdf','door','t','status','a'])
+        && request.resource.data.soort in ['wb','wl','wls','mgr'] // v305: wls = weeklijst versturen, mgr = adres leidinggevende
+        && (!('a' in request.resource.data) || (request.resource.data.a is string && request.resource.data.a.size() <= 200))
         && request.resource.data.tekst is string && request.resource.data.tekst.size() <= 300
         && request.resource.data.door is string && request.resource.data.door.lower() == em();
       allow delete: if magCorr() && resource.data.status == 'open';

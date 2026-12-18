@@ -345,6 +345,12 @@ test('correctie door de beheerder (v286): alleen beheer maakt aan, monteur leest
   await assertFails(setDoc(doc(db(ADMIN), 'users/uA/bcorr/c3'), Object.assign({}, c, {status: 'toegepast'})));
   await assertFails(setDoc(doc(db(ADMIN), 'users/uA/bcorr/c4'), Object.assign({}, c, {extra: 1})));
   await assertFails(setDoc(doc(db(PIET), 'users/uA/bcorr/c5'), Object.assign({}, c, {door: PIET.email})));
+  // v305: weeklijst laten versturen en adres leidinggevende aanpassen
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'users/uA/bcorr/s1'), {soort: 'wls', y: 2026, w: 51, sd: false, tekst: '', door: ADMIN.email, t: 1, status: 'open'}));
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'users/uA/bcorr/m1'), {soort: 'mgr', a: 'leiding@mit-installatietechniek.com', tekst: '', door: ADMIN.email, t: 1, status: 'open'}));
+  await assertFails(setDoc(doc(db(ADMIN), 'users/uA/bcorr/m2'), {soort: 'mgr', a: 'x'.repeat(201), tekst: '', door: ADMIN.email, t: 1, status: 'open'}));
+  await assertFails(setDoc(doc(db(ADMIN), 'users/uA/bcorr/m3'), {soort: 'iets', tekst: '', door: ADMIN.email, t: 1, status: 'open'}));
+  await assertFails(setDoc(doc(db(PIET), 'users/uA/bcorr/m4'), {soort: 'mgr', a: 'a@b.nl', tekst: '', door: PIET.email, t: 1, status: 'open'}));
   await assertSucceeds(getDoc(doc(db(JAN), 'users/uA/bcorr/c1')));
   await assertSucceeds(updateDoc(doc(db(JAN), 'users/uA/bcorr/c1'), {status: 'toegepast', toegepast: 2, verstuurd: true}));
   await assertFails(getDoc(doc(db(PIET), 'users/uA/bcorr/c1')));

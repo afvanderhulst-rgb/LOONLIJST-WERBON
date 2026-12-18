@@ -1,3 +1,12 @@
+v305 (18-12-2026) – BEHEER: WEEKLIJST VERSTUREN EN ADRES LEIDINGGEVENDE
+- Beheer (en kantoor-collega's die mogen corrigeren) > Correcties > kies monteur > kopje Weeklijsten:
+  * "Weeklijst gaat naar (leidinggevende)": het adres zoals in de app van de monteur (laatste back-up), met Wijzigen. Het
+    nieuwe adres gaat naar zijn app zodra hij die opent; hij krijgt een melding.
+  * Bij een lijst die nog niet verstuurd is: knop Versturen. De app van de monteur verstuurt hem (met de verzamel-PDF, zoals
+    de knop Verzenden) zodra hij de app opent; hij krijgt een melding. Een al verstuurde lijst kan niet nog eens (zie v304).
+  * Status staat onder Laatste correcties.
+- App: het adres van de leidinggevende gaat mee in de back-up (ook handig bij een nieuwe telefoon).
+
 v304 (18-12-2026) – NIET NOG EENS VERSTUREN, TENZIJ GECORRIGEERD
 - Werkbon: na het versturen kan de monteur hem niet nog een keer versturen als er niets aan veranderd is. Opnieuw versturen
   kan alleen als hij iets heeft aangepast (dan vraagt de app wat, en gaat hij als GECORRIGEERD) of als kantoor om een

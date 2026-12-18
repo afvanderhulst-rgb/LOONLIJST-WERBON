@@ -1,3 +1,6 @@
+v308 (18-12-2026) – TEKST BIJ DE KNOP STORINGSDIENST
+- "Alleen tijdens storingsdienst op ja zetten." is nu "Alleen buiten normale werktijd tijdens je storingsdienst op ja zetten."
+
 v307 (18-12-2026) – STORINGSDIENST BEPAALT DE APP ZELF
 - De knop STORINGSDIENST op de werkbon kijkt naar het storingsrooster en de uren op de bon. Werktijd = ma t/m vr 07:00-16:30.
   1. Storingsdienst (volgens het rooster of overgenomen) en werk buiten werktijd, in het weekend of op een feestdag (ook deels,

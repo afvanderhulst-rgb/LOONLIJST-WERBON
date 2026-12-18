@@ -1,3 +1,8 @@
+v302 (18-12-2026) – WEEKLIJST: NUMMERS OOK IN AL INGEVULDE WEKEN GOED
+- Regels die al in de weeklijst stonden (van voor v299) hadden alleen één nummer (projectnr, of werkbonnr als er geen
+  projectnr was), waardoor het werkbonnummer in de kolom project nr. stond. Bij het openen van de week (en bij het maken van
+  de PDF) haalt de app nu projectnummer en werkbonnummer apart uit de bon. Ook al ingevulde weken staan dus goed.
+
 v301 (18-12-2026) – WEEKLIJST: VELD WERKBON NR.
 - In de weeklijst (scherm) staat naast Project nr. nu ook Werkbon nr. Bij regels uit een bon vult de app ze vanzelf
   (projectnummer en werkbonnummer apart); bij handmatige regels vult de monteur ze zelf in. Beide komen op de PDF.

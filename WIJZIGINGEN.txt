@@ -1,3 +1,7 @@
+Kantoor (18-12-2026) – PLANNING OP TIJDVOLGORDE
+- In de planning staan de blokken per dag op de tijd die erop staat: de gewerkte tijd (✓) als de monteur de bon heeft
+  ingevuld, anders de geplande tijd. Eerder telde alleen de geplande tijd, waardoor bijv. 11:45 boven 07:00 kon staan.
+
 Kantoor (18-12-2026) – PROJECTNUMMER LINKS, WERKBONNUMMER RECHTS
 - In Afspraak wijzigen, Wijzigen van een klaargezette bon en Bon handmatig aanmaken staan de twee nummervelden andersom:
   eerst Projectnummer, dan Werkbonnummer. Verder niets veranderd.

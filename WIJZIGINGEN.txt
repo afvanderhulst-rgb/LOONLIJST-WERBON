@@ -1,3 +1,15 @@
+v307 (18-12-2026) – STORINGSDIENST BEPAALT DE APP ZELF
+- De knop STORINGSDIENST op de werkbon kijkt naar het storingsrooster en de uren op de bon. Werktijd = ma t/m vr 07:00-16:30.
+  1. Storingsdienst (volgens het rooster of overgenomen) en werk buiten werktijd, in het weekend of op een feestdag (ook deels,
+     bijv. 16:00-17:30): vanzelf "STORINGSDIENST: JA (automatisch)", met de reden eronder. Gaat mee met de storingsdienstlijst.
+  2. Geen storingsdienst volgens het rooster: "Gewone werkbon (weeklijst)", met "Storingsdienst overgenomen? Tik hier." De
+     monteur vult in van wie; daarna gaan al zijn bonnen van die dag buiten werktijd vanzelf op JA.
+  3. Storingsdienst, maar binnen werktijd: NEE. De monteur mag zelf op JA tikken, met een reden (bijv. spoedstoring);
+     terugdraaien kan door nog eens te tikken.
+- Worden de uren later gewijzigd, dan past de app het aan (automatisch JA kan weer NEE worden). Met de hand gezette JA blijft.
+- Alles komt in de geschiedenis van de bon (automatisch JA/NEE met reden, met de hand met reden, overname met naam).
+- Monteur niet gekoppeld aan het storingsrooster (of nog geen uren op de bon): de knop werkt zoals vroeger.
+
 v306 (18-12-2026) – STORINGSDIENST ZICHTBAAR
 - Beheer > Correcties > monteur > Werkbonnen: oranje label STORINGSDIENST bij elke bon waar de knop op JA staat.
 - App: aan- of uitzetten van de knop STORINGSDIENST komt in "Geschiedenis van deze bon" (met datum en tijd). Kopiëren van

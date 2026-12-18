@@ -1,3 +1,8 @@
+Kantoor (18-12-2026) – AANDACHT: BON OVER MEER DAGEN = ÉÉN REGEL
+- "Gepland, maar nog geen werkbon ontvangen": staat dezelfde bon meer dagen gepland bij dezelfde monteur, dan is het één
+  regel met alle dagen, bijv. FLG2500 · Liprovit B.V., Kampen (gepland ma 14-12 t/m do 17-12, 4 dagen). Eén ✓ handelt
+  alles af. Komt er daarna nog een dag zonder werkbon bij, dan verschijnt de regel opnieuw.
+
 v303 (18-12-2026) – WEEKLIJST: VAK PROJECT NR. BREDER
 - Het vak Project nr. in de weeklijst is breder (minstens 10 tekens plus ruimte voor het pijltje van de keuzelijst), zodat
   bijv. 25065R04 helemaal zichtbaar is.

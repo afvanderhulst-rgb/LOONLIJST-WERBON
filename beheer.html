@@ -1564,8 +1564,8 @@ function loadMlf(){MLFL=true;db.collection('mailuit').where('status','==','fout'
 function aItems(dg){dg=dg||30;var vd=isoD(new Date()),g30=isoD(new Date(Date.now()-dg*864e5)),R=[],nm=function(uid,o){var u=USERS.filter(function(x){return x.uid===uid})[0]||{};return u.naam||u.email||(o&&(o.voorNaam||o.voorMail))||''};
  var blHas=function(uid,wb,pd){var st=new Date(pd.split('-')[0],+pd.split('-')[1]-1,+pd.split('-')[2]).getTime();return [].concat(BL,ZB||[]).some(function(e){return e.voor===uid&&String(e.wb||'')===String(wb)&&(e.verstuurd||0)>=st})};
  CORR.filter(corrOpen).forEach(function(c){var wl=c.soort==='wl';R.push({g:'corr',key:'c_'+c.id,pd:isoD(new Date(c.t||Date.now())),mon:nm(c.voor),txt:(wl?(c.sd?'Storingsdienstlijst':'Weeklijst')+' week '+String(c.wk||'').split('-')[1]:(c.wb||'')+(c.klant?' · '+c.klant:''))+' — '+(c.reden||[]).join(', ')+(c.gezien?' (gezien)':' (nog niet gezien)'),open:wl?{wlk:c.wk}:{voor:c.voor,wb:c.wb,bon:c.bon,ib:c.ib}})});
- AG.forEach(function(a){if(!a.wb||!a.pd||a.pd>=vd||a.pd<g30||a.verstuurd||blHas(a.voor,a.wb,a.pd))return;R.push({g:'open',key:'a_'+a.id,pd:a.pd,mon:nm(a.voor,a),txt:a.wb+(a.klant?' · '+a.klant:'')+' (agenda '+pdTxt(a)+')',open:{src:'a',id:a.id}})});
- SENT.forEach(function(o){var gg=o.g||{};if(o.voor&&o.pd&&o.pd<vd&&o.pd>=g30&&!o.verstuurd&&!(gg.wb&&blHas(o.voor,gg.wb,o.pd)))R.push({g:'open',key:'k_'+o.id,pd:o.pd,mon:nm(o.voor,o),txt:(gg.wb?gg.wb+' · ':'')+plKort(o)+' (gepland '+pdTxt(o)+')',open:{src:'k',id:o.id}});
+ AG.forEach(function(a){if(!a.wb||!a.pd||a.pd>=vd||a.pd<g30||a.verstuurd||blHas(a.voor,a.wb,a.pd))return;R.push({g:'open',key:'a_'+a.id,pd:a.pd,mon:nm(a.voor,a),uid:a.voor,wb:a.wb,kl:a.klant||'',txt:a.wb+(a.klant?' · '+a.klant:'')+' (agenda '+pdTxt(a)+')',open:{src:'a',id:a.id}})});
+ SENT.forEach(function(o){var gg=o.g||{};if(o.voor&&o.pd&&o.pd<vd&&o.pd>=g30&&!o.verstuurd&&!(gg.wb&&blHas(o.voor,gg.wb,o.pd)))R.push({g:'open',key:'k_'+o.id,pd:o.pd,mon:nm(o.voor,o),uid:o.voor,wb:gg.wb||'',kl:plKort(o),txt:(gg.wb?gg.wb+' · ':'')+plKort(o)+' (gepland '+pdTxt(o)+')',open:{src:'k',id:o.id}});
   if(o.status==='klaar'&&o.voor&&(o.t||0)<Date.now()-2*864e5)R.push({g:'klaar',key:'q_'+o.id,pd:isoD(new Date(o.t)),mon:nm(o.voor,o),txt:(gg.wb?gg.wb+' · ':'')+plKort(o)+' — klaargezet '+fd(o.t),open:{src:'k',id:o.id}})});
  // v244 (kantoor): staat er later nog een werkbon met hetzelfde bon- of projectnummer (bijv. de week erna weer aan dezelfde klus
  // gewerkt, verstuurd of nog bezig), dan vervallen "niet gereed / reparatiemelding" en "ontbrekende gegevens" van de eerdere bon.
@@ -1575,6 +1575,15 @@ function aItems(dg){dg=dg||30;var vd=isoD(new Date()),g30=isoD(new Date(Date.now
  var gz={};[].concat(BL,ZB||[]).forEach(function(e){if(gz[e.id]||(e.verstuurd||0)<Date.now()-dg*864e5)return;gz[e.id]=1;var pd=e.tot||e.van,tx=(e.wb||e.pr||'')+(e.klant?((e.wb||e.pr)?' · ':'')+e.klant:'');
   if((e.gereed==='nee'||e.repm)&&!later(e))R.push({g:'nietg',niet:e.gereed==='nee',rep:!!e.repm,key:'n_'+e.id+'_'+(e.verstuurd||0),pd:pd,mon:nm(e.voor),txt:tx+' — '+[e.gereed==='nee'?'NIET GEREED':'',e.repm?'REPARATIEMELDING':''].filter(Boolean).join(' + '),open:{src:'e',id:e.id}});
   if((e.mis||[]).length&&!later(e))R.push({g:'mis',key:'m_'+e.id+'_'+(e.verstuurd||0),pd:pd,mon:nm(e.voor),txt:tx+' — ontbreekt: '+e.mis.join(', '),open:{src:'e',id:e.id}})});
+ // v304 (kantoor): dezelfde bon over meer dagen gepland en nog geen werkbon: één regel met alle dagen (was één regel per dag)
+ (function(){var G={},uit=[];R.forEach(function(x){if(x.g!=='open'||!x.wb){uit.push(x);return}var k=x.uid+'|'+String(x.wb).toUpperCase();if(!G[k]){G[k]=[];uit.push({grp:k})}G[k].push(x)});
+  R=uit.map(function(x){if(!x.grp)return x;var L=G[x.grp];if(L.length===1)return L[0];
+   var D=L.map(function(y){return y.pd}).filter(function(v,i,a){return a.indexOf(v)===i}).sort(),last=L.filter(function(y){return y.pd===D[D.length-1]})[0],kl=(L.filter(function(y){return y.kl})[0]||{}).kl||'';
+   var aan=D.length>2&&D.every(function(d,i){return !i||(new Date(d)-new Date(D[i-1]))<=3*864e5}); // aaneengesloten (weekend telt niet als gat)
+   var dg=aan?pdTxt({pd:D[0]})+' t/m '+pdTxt({pd:D[D.length-1]}):D.map(function(d){return pdTxt({pd:d})}).join(', ');
+   var key='o_'+String(L[0].uid||'').replace(/[^A-Za-z0-9_-]/g,'_')+'_'+String(L[0].wb).replace(/[^A-Za-z0-9_-]/g,'_')+'_'+D[D.length-1];
+   if(!AFG[key]&&L.every(function(y){return AFG[y.key]}))AFG[key]=AFG[last.key]; // oude losse regels allemaal al afgehandeld: deze ook
+   return {g:'open',key:key,pd:D[D.length-1],mon:last.mon,uid:last.uid,wb:last.wb,txt:last.wb+(kl?' · '+kl:'')+' (gepland '+dg+', '+D.length+' dagen)',open:last.open}})})();
  MLF.forEach(function(m){R.push({g:'mail',key:'f_'+m.id+'_'+(m.t||0),pd:isoD(new Date(m.t||Date.now())),mon:m.naam||m.van||'',txt:(m.soort==='support'?'Supportvraag':m.soort==='weeklijst'?'Weeklijst':m.soort==='klant'?'Werkbon naar klant':'Werkbon')+' '+(m.bestand||'')+' — '+(m.fout||'mislukt'),open:null})});
  return R}
 var AGRP=[['corr','Correctie gevraagd, nog niet opnieuw verstuurd'],['open','Gepland, maar nog geen werkbon ontvangen'],['klaar','Klaargezet, al meer dan 2 dagen niet opgehaald'],['nietg','Niet gereed of reparatiemelding: opvolgen'],['mis','Verstuurd met ontbrekende gegevens'],['mail','Mislukte mails (synchronisatiefout, alleen beheerder)']];

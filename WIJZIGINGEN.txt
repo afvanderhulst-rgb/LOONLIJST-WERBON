@@ -1,3 +1,7 @@
+Kantoor (18-12-2026) – PROJECTNUMMER LINKS, WERKBONNUMMER RECHTS
+- In Afspraak wijzigen, Wijzigen van een klaargezette bon en Bon handmatig aanmaken staan de twee nummervelden andersom:
+  eerst Projectnummer, dan Werkbonnummer. Verder niets veranderd.
+
 v298 (17-12-2026) – KNOP "VERZENDEN NAAR KLANT" OOK NA HET VERSTUREN WEG
 - De knop komt na het versturen niet meer terug. Naar de klant gaat alleen via Afronden (met een e-mailadres klant).
   Zonder account (versturen via de eigen mail-app) blijft de knop.

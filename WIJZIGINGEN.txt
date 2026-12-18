@@ -1,3 +1,7 @@
+v303 (18-12-2026) – WEEKLIJST: VAK PROJECT NR. BREDER
+- Het vak Project nr. in de weeklijst is breder (minstens 10 tekens plus ruimte voor het pijltje van de keuzelijst), zodat
+  bijv. 25065R04 helemaal zichtbaar is.
+
 v302 (18-12-2026) – WEEKLIJST: NUMMERS OOK IN AL INGEVULDE WEKEN GOED
 - Regels die al in de weeklijst stonden (van voor v299) hadden alleen één nummer (projectnr, of werkbonnr als er geen
   projectnr was), waardoor het werkbonnummer in de kolom project nr. stond. Bij het openen van de week (en bij het maken van

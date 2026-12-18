@@ -1,3 +1,8 @@
+v300 (18-12-2026) – TIJD IN DE NAAM VAN DE WERKBON-PDF
+- De PDF-naam krijgt de tijd van maken/versturen achter de datum: Verpleeghuis Hogewey-28391_18-12-2026_14.14.pdf
+  (datum = laatste werkdag van de bon, zoals al; tijd met een punt, want : mag niet in een bestandsnaam). Geen werkdag
+  ingevuld: de datum van vandaag. Opnieuw versturen geeft een nieuwe naam, dus de laatste versie is te herkennen.
+
 v299 (18-12-2026) – WEEKLIJST-PDF: KOLOM WERKBON NR.
 - Nieuwe kolom "werkbon nr." direct na "project nr.". Project nr. toont voortaan alleen het projectnummer (was: werkbonnummer
   als er geen projectnummer was). Handmatige regels houden wat de monteur bij project nr. invulde.

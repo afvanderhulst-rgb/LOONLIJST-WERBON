@@ -1,3 +1,11 @@
+v304 (18-12-2026) – NIET NOG EENS VERSTUREN, TENZIJ GECORRIGEERD
+- Werkbon: na het versturen kan de monteur hem niet nog een keer versturen als er niets aan veranderd is. Opnieuw versturen
+  kan alleen als hij iets heeft aangepast (dan vraagt de app wat, en gaat hij als GECORRIGEERD) of als kantoor om een
+  correctie vraagt. Anders: melding "al verstuurd (datum tijd) en er is niets aan veranderd".
+- Weeklijst en storingsdienstlijst: hetzelfde (alle verstuurknoppen).
+- Bonnen en lijsten die vóór v304 zijn verstuurd: daar geldt het pas na de volgende keer versturen.
+- Knop STORINGSDIENST: de stand wordt bij het openen van een bon altijd opnieuw gezet (extra zekerheid).
+
 Kantoor (18-12-2026) – AANDACHT: BON OVER MEER DAGEN = ÉÉN REGEL
 - "Gepland, maar nog geen werkbon ontvangen": staat dezelfde bon meer dagen gepland bij dezelfde monteur, dan is het één
   regel met alle dagen, bijv. FLG2500 · Liprovit B.V., Kampen (gepland ma 14-12 t/m do 17-12, 4 dagen). Eén ✓ handelt

@@ -1,3 +1,11 @@
+v309 (20-12-2026) – VRIJ / ADV / ZIEK UIT DE AGENDA NAAR DE WEEKLIJST
+- Zet kantoor in de planning vrij, ADV, ziek of iets anders (bijv. cursus) bij een monteur, dan ziet hij bovenaan zijn weeklijst
+  "Uit de agenda van kantoor" met per regel Overnemen / Negeren (en Alles overnemen). Overnemen zet een regel op die dag:
+  Verlof / ADV / Ziek / de omschrijving van kantoor, met de uren (hele dag = 8 uur) en van/tot (dan telt de reisregel van v293).
+- Wijzigt kantoor de tijd later: "Gewijzigd: …" met Bijwerken / Laten staan. Schrapt kantoor het: "Niet meer in de agenda: …"
+  met Weghalen / Laten staan. Heeft de monteur de regel zelf aangepast, dan blijft die staan (geen voorstel meer).
+- Werkt op de planning op de telefoon (laatste 35 dagen), alleen in de weeklijst (niet de storingsdienstlijst).
+
 v308 (18-12-2026) – TEKST BIJ DE KNOP STORINGSDIENST
 - "Alleen tijdens storingsdienst op ja zetten." is nu "Alleen buiten normale werktijd tijdens je storingsdienst op ja zetten."
 

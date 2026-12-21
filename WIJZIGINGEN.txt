@@ -1,3 +1,12 @@
+v310 (21-12-2026) – WEEKLIJST: REISTIJD BUITEN KANTOORTIJD IS WERKTIJD
+- Gewone weeklijst (niet de storingsdienstlijst). Kantoortijd = ma t/m vr 07:00-16:30.
+- Werk buiten kantoortijd: de heen- en terugreis tellen als werktijd. Voorbeelden:
+  storing 19:00-21:00 (reis 18:30 en 21:00-21:30): 3 uur; zaterdag of feestdag: heen en terug tellen;
+  storing 05:30-07:00: heen- en terugreis tellen; doorgewerkt tot 18:00: de terugreis telt.
+- Blijft woon-werk (telt niet, eerste uur eigen tijd zoals altijd): de reis vóór 07:00 naar een gewone werkdag (begin 07:00 of
+  later) en de terugreis na een dag die om 16:30 of eerder eindigt.
+- Geldt voor bonnen die vanaf nu worden opgeslagen; een oudere bon past zich aan zodra hij opnieuw wordt opgeslagen.
+
 v309 (20-12-2026) – VRIJ / ADV / ZIEK UIT DE AGENDA NAAR DE WEEKLIJST
 - Zet kantoor in de planning vrij, ADV, ziek of iets anders (bijv. cursus) bij een monteur, dan ziet hij bovenaan zijn weeklijst
   "Uit de agenda van kantoor" met per regel Overnemen / Negeren (en Alles overnemen). Overnemen zet een regel op die dag:

@@ -8,6 +8,12 @@ v311 (23-12-2026) – OPDRACHTGEVER WEG; NAAM EN E-MAIL KLANT KIEZEN BIJ NAAM (V
 - Is er bij deze klant maar één persoon bekend, dan vult de app die vanzelf in (als de velden nog leeg zijn).
 - Geldt voor alle monteurs (was alleen test).
 
+Kantoor (23-12-2026) – NIEUW DASHBOARD (TEST, EERST ALLEEN DE BEHEERDER)
+- 4 tegels met knop (binnen vandaag / nog in te plannen / vandaag gepland / aandachtspunten), "Werkbonnen binnen" (laatste 2 dagen,
+  "Nieuw" tot geopend op deze computer: localStorage kt:gezien), aandachtspunten per soort met namen + weeklijsten, planning vandaag per monteur.
+- Alleen zichtbaar voor de beheerder in de kantoor-app (dash2Aan: KP en isAdm); onderaan wisselen nieuw/oud (localStorage kt:dash).
+  Kantoorcollega's zien het oude dashboard. Voor iedereen aanzetten: dash2Aan aanpassen.
+
 Beheer/server (23-12-2026) – UITNODIGINGSMAIL OOK BIJ EXTERNE GEBRUIKERS
 - Beheer > Externe gebruikers toelaten: vinkje "Uitnodiging mailen" (standaard aan). Dezelfde mail als bij vooraf aanmelden
   (link, installeren Android/iPhone, account aanmaken). Per adres de status en "uitnodiging opnieuw" / "uitnodiging mailen".

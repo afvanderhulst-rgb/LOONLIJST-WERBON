@@ -276,7 +276,7 @@ exports.opruimen = onSchedule({schedule: 'every day 03:17', timeZone: 'Europe/Am
   try {
     const g2 = Date.now() - 2 * 365 * 864e5, q = await db.collection('klanten').where('t', '<', g2).get();
     let n = 0;
-    for (const d of q.docs) if (d.get('kn') != null || d.get('ke') != null) { await d.ref.update({kn: FieldValue.delete(), ke: FieldValue.delete()}); n++; }
+    for (const d of q.docs) if (d.get('kn') != null || d.get('ke') != null || d.get('kc') != null) { await d.ref.update({kn: FieldValue.delete(), ke: FieldValue.delete(), kc: FieldValue.delete()}); n++; }
     if (n) logger.info('opruimen naam/e-mail klant', {n});
   } catch (e) { logger.warn('opruimen naam/e-mail klant', e && e.message); }
   // v295 (AVG): contactpersonen bij een opdrachtgever die 2 jaar niet op een werkbon zijn gebruikt, weghalen (u = laatst gebruikt)

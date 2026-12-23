@@ -296,8 +296,9 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
   <div class="card"><b>Toegang intrekken of blokkeren op e-mailadres</b><p class="mu">Ook voor iemand die nog niet in de lijst staat. <b>Klantenbestand intrekken</b>: geen klanten en rooster meer, de app en eigen back-ups werken nog. <b>Hele app blokkeren</b>: de persoon wordt afgemeld en kan de app niet meer gebruiken (ook geen back-ups).</p>
    <div class="tools" style="margin:0"><input id="blm" type="email" placeholder="naam@mit-installatietechniek.com"><button class="btn" id="blb" type="button">Klantenbestand intrekken</button><button class="btn dg" id="blf" type="button">Hele app blokkeren</button></div>
    <div id="bll" class="mu" style="margin-top:8px"></div></div>
-  <div class="card"><b>Externe gebruikers toelaten</b><p class="mu">Iemand zonder @mit-installatietechniek.com-adres (bijv. een zzp'er of inlener) krijgt dan ook het klantenbestand en het storingsrooster, net als een collega. Hij moet zelf een account aanmaken met precies dit adres en dat adres bevestigen. Intrekken kan altijd.</p>
+  <div class="card"><b>Externe gebruikers toelaten</b><p class="mu">Iemand zonder @mit-installatietechniek.com-adres (bijv. een zzp'er of inlener) krijgt dan ook het klantenbestand en het storingsrooster, net als een collega. Hij moet zelf een account aanmaken met precies dit adres en dat adres bevestigen; met het vinkje hieronder krijgt hij daarvoor meteen een mail met uitleg. Intrekken kan altijd.</p>
    <div class="tools" style="margin:0"><input id="tlm" type="email" placeholder="naam@gmail.com"><button class="btn pr" id="tlb" type="button">Toelaten</button></div>
+   <label style="display:flex;gap:8px;align-items:center;margin:6px 0 0;color:var(--tx)"><input type="checkbox" id="tlu" checked style="width:auto"> Uitnodiging mailen: link naar de app en uitleg installeren (Android en iPhone) en account aanmaken</label>
    <div id="tll" class="mu" style="margin-top:8px"></div></div>
   <div class="card"><b>Kantoor-collega's (bonnen klaarzetten)</b><p class="mu">Deze collega's werken op de kantoorpagina <b>kantoor.html</b> (zelfde adres als deze pagina, maar dan kantoor.html): werkbonnen klaarzetten voor een monteur en het storingsrooster publiceren. Ze zien niet de gebruikers, back-ups, klanten, instellingen of het systeem; die blijven alleen hier op beheer.html. Ze loggen in met hun eigen account uit de app (e-mailadres bevestigd).</p>
    <div class="tools" style="margin:0"><input id="kom" type="email" placeholder="naam@mit-installatietechniek.com"><button class="btn pr" id="kob" type="button">Toevoegen</button></div>
@@ -686,13 +687,16 @@ async function loadBlock(){BLOCK={};try{var q=await db.collection('geblokkeerd')
  $('bll').querySelectorAll('[data-ub]').forEach(function(a){a.onclick=function(e){e.preventDefault();setBlock(a.dataset.ub,false)}})}
 function isDom(em){return String(em||'').toLowerCase().slice(-DOM.length)===DOM}
 async function loadToe(){TOE={};try{var q=await db.collection('toegang').get();q.docs.forEach(function(d){TOE[d.id]=d.data()||{}})}catch(e){}
- var ks=Object.keys(TOE).sort();$('tll').innerHTML=ks.length?'Toegelaten: '+ks.map(function(k){return '<span style="white-space:nowrap">'+ee(k)+' <a href="#" data-ut="'+ee(k)+'">intrekken</a></span>'}).join(' · '):'Nog niemand van buiten toegelaten.';
- $('tll').querySelectorAll('[data-ut]').forEach(function(a){a.onclick=function(e){e.preventDefault();setToe(a.dataset.ut,false)}})}
+ var ks=Object.keys(TOE).sort();$('tll').innerHTML=ks.length?'Toegelaten: '+ks.map(function(k){var m=TOE[k].mail;return '<span style="white-space:nowrap">'+ee(k)+(m?(m.ok?' <span style="color:#16693e">✓ uitnodiging gemaild '+ee(fd(m.t))+'</span>':' <span style="color:#b3261e">uitnodiging niet verstuurd: '+ee(m.fout||'?')+'</span>'):(TOE[k].uitn?' <span>uitnodiging wordt verstuurd…</span>':''))+' <a href="#" data-uu="'+ee(k)+'">'+(TOE[k].uitn?'uitnodiging opnieuw':'uitnodiging mailen')+'</a> · <a href="#" data-ut="'+ee(k)+'">intrekken</a></span>'}).join(' · '):'Nog niemand van buiten toegelaten.';
+ $('tll').querySelectorAll('[data-ut]').forEach(function(a){a.onclick=function(e){e.preventDefault();setToe(a.dataset.ut,false)}});
+ /* v313: uitnodigingsmail (opnieuw) sturen: de server mailt als uitn verandert */
+ $('tll').querySelectorAll('[data-uu]').forEach(function(a){a.onclick=async function(e){e.preventDefault();var k=a.dataset.uu;a.textContent='bezig…';
+  try{await db.collection('toegang').doc(k).set({uitn:Date.now()},{merge:true});alog('uitnodiging gemaild (extern)',k);a.textContent='verstuurd ✓';setTimeout(loadToe,6000)}catch(x){alert0(err(x))}}})}
 async function setToe(em,on){em=String(em||'').trim().toLowerCase();if(!em)return;
  if(on&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){alert0('Dit e-mailadres klopt niet.');return}
  if(on&&isDom(em)){alert0('Collega\'s met een '+DOM+'-adres hebben al toegang; toelaten is niet nodig.');return}
  if(on&&isAdm(em)){alert0('De beheerder heeft al toegang.');return}
- try{if(on)await db.collection('toegang').doc(em).set({t:Date.now(),door:String(auth.currentUser.email||'').toLowerCase()});else await db.collection('toegang').doc(em).delete();alog(on?'externe gebruiker toegelaten':'toelating ingetrokken',em);await loadToe();render()}
+ try{if(on)await db.collection('toegang').doc(em).set(Object.assign({t:Date.now(),door:String(auth.currentUser.email||'').toLowerCase()},$('tlu')&&$('tlu').checked?{uitn:Date.now()}:{}));if(on)setTimeout(loadToe,6000);else await db.collection('toegang').doc(em).delete();alog(on?'externe gebruiker toegelaten':'toelating ingetrokken',em);await loadToe();render()}
  catch(e){alert0(err(e)+' (zijn de nieuwe Firestore-regels gepubliceerd?)')}}
 $('tlb').onclick=async function(){var b=this;b.disabled=true;await setToe($('tlm').value,true);if(TOE[String($('tlm').value).trim().toLowerCase()])$('tlm').value='';b.disabled=false};
 async function setBlock(em,on,vol){em=String(em||'').trim().toLowerCase();if(!em)return;if(isAdm(em)){alert0('Een beheerder kun je niet blokkeren.');return}

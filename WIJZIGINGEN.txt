@@ -8,6 +8,11 @@ v311 (23-12-2026) – OPDRACHTGEVER WEG; NAAM EN E-MAIL KLANT KIEZEN BIJ NAAM (V
 - Is er bij deze klant maar één persoon bekend, dan vult de app die vanzelf in (als de velden nog leeg zijn).
 - Geldt voor alle monteurs (was alleen test).
 
+Kantoor (23-12-2026, na v311) – AANDACHT: KLAARGEZET VOOR MEER DAGEN = ÉÉN REGEL
+- "Klaargezet, al meer dan 2 dagen niet opgehaald": dezelfde bon die voor meer dagen bij dezelfde monteur is klaargezet,
+  staat nu als één regel met de geplande dagen (bijv. "4 dagen (gepland di 15-12 t/m vr 18-12)"). Geldt voor alle monteurs.
+  Eén ✓ handelt de hele regel af.
+
 v310 (21-12-2026) – WEEKLIJST: REISTIJD BUITEN KANTOORTIJD IS WERKTIJD
 - Gewone weeklijst (niet de storingsdienstlijst). Kantoortijd = ma t/m vr 07:00-16:30.
 - Werk buiten kantoortijd: de heen- en terugreis tellen als werktijd. Voorbeelden:

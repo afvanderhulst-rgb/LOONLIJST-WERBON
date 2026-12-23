@@ -231,6 +231,10 @@ test('kantoor: monteur vooraf aanmelden en uit dienst (v237)', async () => {
   await assertFails(setDoc(doc(db(KANTOOR), 'monteurs/pre_g'), Object.assign({}, pre, {email: 'iemand@gmail.com'})));
   await assertFails(setDoc(doc(db(KANTOOR), 'monteurs/uX'), pre));
   await assertFails(setDoc(doc(db(JAN), 'monteurs/pre_j'), Object.assign({}, pre, {door: JAN.email})));
+  await assertSucceeds(updateDoc(doc(db(KANTOOR), 'monteurs/pre_nieuw'), {uitn: 5})); // v313: uitnodiging opnieuw
+  await assertFails(updateDoc(doc(db(KANTOOR), 'monteurs/pre_nieuw'), {uitn: 6, naam: 'Ander'}));
+  await assertFails(updateDoc(doc(db(KANTOOR), 'monteurs/pre_nieuw'), {email: 'x@mit-installatietechniek.com'}));
+  await assertFails(updateDoc(doc(db(JAN), 'monteurs/pre_nieuw'), {uitn: 7}));
   await assertSucceeds(deleteDoc(doc(db(KANTOOR), 'monteurs/pre_nieuw')));
   const ud = {volledig: true, uitdienst: true, t: 1, door: KANTOOR.email, naam: 'Piet'};
   await assertSucceeds(setDoc(doc(db(KANTOOR), 'geblokkeerd/' + PIET.email), ud));

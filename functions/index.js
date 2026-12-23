@@ -1386,23 +1386,19 @@ function uitnTekst(naam, email) {
     'Lukt het niet? Neem contact op met kantoor of tik in de app op Support.\n\n' +
     'Met vriendelijke groet,\nMIT Installatietechniek\n\n(Verstuurd met de MIT Werkbon-app. Dit mailadres wordt niet beantwoord; antwoorden gaan naar kantoor.)';
 }
-exports.uitnodiging = onDocumentWritten({document: 'monteurs/{id}', secrets: [BREVO_API_KEY]}, async (ev) => {
-  if (!String(ev.params.id).startsWith('pre_')) return;
-  const voor = ev.data && ev.data.before && ev.data.before.exists ? (ev.data.before.data() || {}) : null;
-  const na = ev.data && ev.data.after && ev.data.after.exists ? (ev.data.after.data() || {}) : null;
-  if (!na || na.vooraf !== true) return;
-  const opnieuw = !!voor && (na.uitn || 0) !== (voor.uitn || 0);
-  if (voor && !opnieuw) return; // eigen terugschrijven (mail) of iets anders: niets doen
-  const ref = ev.data.after.ref, em = String(na.email || '').trim().toLowerCase(), nu = Date.now(), dag = new Date().toISOString().slice(0, 10);
-  const uit = (o) => ref.set({mail: Object.assign({t: nu, door: tekst(na.door || '', 200), dag, n: ((na.mail && na.mail.dag === dag && na.mail.n) || 0) + (o.ok ? 1 : 0)}, o)}, {merge: true}).catch(() => {});
-  if (!MAIL_RE.test(em)) return uit({ok: false, fout: 'ongeldig e-mailadres'});
-  if ((na.mail && na.mail.dag === dag && na.mail.n) >= 5) return uit({ok: false, fout: 'vandaag al 5 keer gestuurd'});
+// verstuurt de uitnodiging; o = {email, naam, mail (vorige status)}; geeft de nieuwe status terug
+async function stuurUitnodiging(o) {
+  const em = String(o.email || '').trim().toLowerCase(), nu = Date.now(), dag = new Date().toISOString().slice(0, 10);
+  const prev = o.mail && o.mail.dag === dag ? (o.mail.n || 0) : 0;
+  const st = (ok, fout) => ({t: nu, dag, n: prev + (ok ? 1 : 0), ok, fout: fout || ''});
+  if (!MAIL_RE.test(em)) return st(false, 'ongeldig e-mailadres');
+  if (prev >= 5) return st(false, 'vandaag al 5 keer gestuurd');
   let mag = TOEGESTANE_DOMEINEN.some((d) => em.endsWith('@' + d));
   if (!mag) try { mag = (await db.doc('toegang/' + em).get()).exists; } catch (e) { mag = false; }
-  if (!mag) return uit({ok: false, fout: 'adres niet toegelaten'});
+  if (!mag) return st(false, 'adres niet toegelaten');
   let replyTo = {email: 'storingen@mit-installatietechniek.com', name: 'MIT Installatietechniek'};
   try { const ka = String((await db.doc('instellingen/app').get()).get('kantoorAdres') || '').trim(); if (MAIL_RE.test(ka)) replyTo = {email: ka, name: 'MIT Installatietechniek'}; } catch (e) { /* standaard */ }
-  const txt = uitnTekst(na.naam, em);
+  const txt = uitnTekst(o.naam, em);
   const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
   const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222;white-space:pre-wrap">' +
     esc(txt).replace(esc(APP_URL), '<a href="' + APP_URL + '" style="font-weight:bold;color:#1a147f">' + APP_URL + '</a>')
@@ -1410,12 +1406,31 @@ exports.uitnodiging = onDocumentWritten({document: 'monteurs/{id}', secrets: [BR
   try {
     const r = await fetch('https://api.brevo.com/v3/smtp/email', {method: 'POST',
       headers: {'api-key': String(BREVO_API_KEY.value() || '').trim(), 'content-type': 'application/json', 'accept': 'application/json'},
-      body: JSON.stringify({sender: {name: 'MIT Installatietechniek', email: AFZENDER.email}, to: [{email: em, name: tekst(na.naam || '', 80) || undefined}], replyTo,
+      body: JSON.stringify({sender: {name: 'MIT Installatietechniek', email: AFZENDER.email}, to: [{email: em, name: tekst(o.naam || '', 80) || undefined}], replyTo,
         subject: 'Welkom bij de MIT Werkbon-app: zo installeer je hem', textContent: txt, htmlContent: html, tags: ['uitnodiging']})});
-    if (!r.ok) { const j = await r.json().catch(() => ({})); logger.warn('uitnodiging geweigerd', {status: r.status, msg: j && j.message}); return uit({ok: false, fout: 'mailserver weigerde (' + r.status + ')'}); }
-  } catch (e) { logger.warn('uitnodiging mislukt', e && e.message); return uit({ok: false, fout: 'mailserver niet bereikbaar'}); }
-  logger.info('uitnodiging verstuurd', {id: ev.params.id, opnieuw});
-  return uit({ok: true, fout: ''});
+    if (!r.ok) { const j = await r.json().catch(() => ({})); logger.warn('uitnodiging geweigerd', {status: r.status, msg: j && j.message}); return st(false, 'mailserver weigerde (' + r.status + ')'); }
+  } catch (e) { logger.warn('uitnodiging mislukt', e && e.message); return st(false, 'mailserver niet bereikbaar'); }
+  return st(true);
+}
+// vooraf aangemelde monteur (monteurs/pre_...): bij aanmaken en als uitn verandert
+exports.uitnodiging = onDocumentWritten({document: 'monteurs/{id}', secrets: [BREVO_API_KEY]}, async (ev) => {
+  if (!String(ev.params.id).startsWith('pre_')) return;
+  const voor = ev.data && ev.data.before && ev.data.before.exists ? (ev.data.before.data() || {}) : null;
+  const na = ev.data && ev.data.after && ev.data.after.exists ? (ev.data.after.data() || {}) : null;
+  if (!na || na.vooraf !== true) return;
+  if (voor && (na.uitn || 0) === (voor.uitn || 0)) return; // eigen terugschrijven (mail) of iets anders: niets doen
+  const m = await stuurUitnodiging(na);
+  logger.info('uitnodiging (vooraf)', {id: ev.params.id, ok: m.ok, fout: m.fout});
+  await ev.data.after.ref.set({mail: Object.assign({door: tekst(na.door || '', 200)}, m)}, {merge: true}).catch(() => {});
+});
+// v313: externe gebruiker toegelaten in beheer (toegang/<adres>) met uitn (vinkje "uitnodiging mailen", of "opnieuw sturen")
+exports.uitnodigingExtern = onDocumentWritten({document: 'toegang/{em}', secrets: [BREVO_API_KEY]}, async (ev) => {
+  const voor = ev.data && ev.data.before && ev.data.before.exists ? (ev.data.before.data() || {}) : null;
+  const na = ev.data && ev.data.after && ev.data.after.exists ? (ev.data.after.data() || {}) : null;
+  if (!na || !na.uitn || (voor && (voor.uitn || 0) === na.uitn)) return;
+  const m = await stuurUitnodiging(Object.assign({}, na, {email: ev.params.em}));
+  logger.info('uitnodiging (extern)', {ok: m.ok, fout: m.fout});
+  await ev.data.after.ref.set({mail: m}, {merge: true}).catch(() => {});
 });
 
 // de app schrijft users/<uid> bij elke keer openen en na een back-up (laatst actief); dan controleren we het

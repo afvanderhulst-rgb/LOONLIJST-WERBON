@@ -438,7 +438,7 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
  <div id="ksR" class="mu" style="margin-top:6px"></div><div id="ksL" style="margin-top:8px"></div>
  </details>
  <details class="ksx" data-ks="1"><summary>Monteur vooraf aanmelden</summary>
- <p class="mu">Een nieuwe monteur die nog geen account heeft. Hij staat dan meteen in de planning (met "nog geen account"); je kunt zijn agenda al inlezen en bonnen voor hem klaarzetten. Maakt hij in de app een account met precies dit e-mailadres en bevestigt hij het, dan komt alles vanzelf in zijn planning. Naam zoals op de agenda. Alleen adressen op <b>@mit-installatietechniek.com</b>.</p>
+ <p class="mu">Een nieuwe monteur die nog geen account heeft. Hij staat dan meteen in de planning (met "nog geen account"); je kunt zijn agenda al inlezen en bonnen voor hem klaarzetten. Maakt hij in de app een account met precies dit e-mailadres en bevestigt hij het, dan komt alles vanzelf in zijn planning. Hij krijgt meteen een mail met de link naar de app en uitleg hoe hij hem installeert (Android en iPhone). Naam zoals op de agenda. Alleen adressen op <b>@mit-installatietechniek.com</b>.</p>
  <div class="tools" style="margin:0"><input id="kvaN" placeholder="Voor- en achternaam" autocomplete="off"><input id="kvaM" type="email" placeholder="naam@mit-installatietechniek.com" autocomplete="off"><button class="btn pr" id="kvaB" type="button">Aanmelden</button></div>
  <div id="kvaR" class="mu" style="margin-top:6px"></div><div id="kvaL" style="margin-top:8px"></div>
  </details>
@@ -1035,12 +1035,17 @@ $('kob').onclick=async function(){var em=String($('kom').value||'').trim().toLow
  try{await db.collection('kantoor').doc(em).set({t:Date.now(),door:String(auth.currentUser.email||'').toLowerCase()});$('kom').value='';alog('kantoor-collega toegevoegd',em);loadKantoor()}catch(e){alert0(err(e)+' (zijn de nieuwste Firestore-regels gepubliceerd?)')}};
 /* ---------- v236: monteur vooraf aanmelden (monteurs/pre_<adres>, vooraf:true); de server koppelt na registratie + bevestiging ---------- */
 function preId(em){return 'pre_'+String(em).toLowerCase().replace(/[^a-z0-9]/g,'_').slice(0,100)}
+/* v313: uitnodigingsmail (de server zet mail:{t,ok,fout}) */
+function vaMail(o){var m=o.mail;if(!m)return '<span class="mu" style="font-size:13px">Uitnodiging per mail: wordt verstuurd…</span>';
+ return m.ok?'<span style="font-size:13px;color:#16693e">✓ Uitnodiging gemaild '+ee(fd(m.t))+'</span>':'<span style="font-size:13px;color:#b3261e">Uitnodiging niet verstuurd: '+ee(m.fout||'onbekend')+'</span>'}
 function heeftAccount(em){return USERS.some(function(u){return String(u.email||'').toLowerCase()===em&&!u.vooraf&&(KP||u.last)})}
 async function loadVa(px){px=px||'va';var el=$(px+'L');if(!el)return;el.innerHTML='<p class="mu">Laden…</p>';
  try{var q=await db.collection('monteurs').where('vooraf','==',true).get(),L=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;o.ref=d.ref;return o}).filter(function(o){return o.vooraf===true&&/^pre_/.test(o.id)}).sort(function(a,c){return String(a.naam).localeCompare(String(c.naam),'nl')});
   for(var i=0;i<L.length;i++){try{var a=await db.collection('agenda').where('voor','==',L[i].id).get(),k=await db.collection('inbox').where('voor','==',L[i].id).get();L[i].na=a.size;L[i].nk=k.docs.filter(function(d){return (d.data()||{}).status==='klaar'}).length}catch(e){}}
   el.innerHTML=L.length?L.map(function(o,i){var heeft=!KP&&heeftAccount(o.email);
-   return '<div class="br"><span><b>'+ee(o.naam||o.email)+'</b> <span class="tag">nog geen account</span><br><span class="mu" style="font-size:13px">'+ee(o.email)+' · aangemeld '+ee(fd(o.t))+(o.door?' door '+ee(o.door):'')+(o.na!=null?' · '+o.na+(o.na===1?' afspraak':' afspraken')+', '+o.nk+(o.nk===1?' bon':' bonnen')+' klaargezet':'')+(heeft?' · <b>account gemaakt, wacht op bevestiging van het e-mailadres</b>':'')+'</span></span><button class="btn sm dg" type="button" data-vax="'+i+'">Afmelden</button></div>'}).join(''):'<p class="mu">Niemand vooraf aangemeld.</p>';
+   return '<div class="br"><span><b>'+ee(o.naam||o.email)+'</b> <span class="tag">nog geen account</span><br><span class="mu" style="font-size:13px">'+ee(o.email)+' · aangemeld '+ee(fd(o.t))+(o.door?' door '+ee(o.door):'')+(o.na!=null?' · '+o.na+(o.na===1?' afspraak':' afspraken')+', '+o.nk+(o.nk===1?' bon':' bonnen')+' klaargezet':'')+(heeft?' · <b>account gemaakt, wacht op bevestiging van het e-mailadres</b>':'')+'<br>'+vaMail(o)+'</span></span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-vau="'+i+'">Uitnodiging opnieuw sturen</button><button class="btn sm dg" type="button" data-vax="'+i+'">Afmelden</button></span></div>'}).join(''):'<p class="mu">Niemand vooraf aangemeld.</p>';
+  el.querySelectorAll('[data-vau]').forEach(function(bt){bt.onclick=async function(){var o=L[+bt.dataset.vau];bt.disabled=true;bt.textContent='Bezig…';
+   try{await o.ref.update({uitn:Date.now()});alog('uitnodiging opnieuw gestuurd',o.email);bt.textContent='Verstuurd ✓';setTimeout(function(){loadVa(px)},6000)}catch(e){bt.disabled=false;bt.textContent='Uitnodiging opnieuw sturen';alert0(err(e))}}});
   el.querySelectorAll('[data-vax]').forEach(function(bt){bt.onclick=async function(){var o=L[+bt.dataset.vax];if(bt.dataset.sure!=='1'){bt.dataset.sure='1';bt.textContent='Zeker? Agenda weg, bonnen terug naar "nog in te plannen"';return}bt.disabled=true;
    try{var a=await db.collection('agenda').where('voor','==',o.id).get();for(var j=0;j<a.docs.length;j++)await a.docs[j].ref.delete();
     var k=await db.collection('inbox').where('voor','==',o.id).get();for(var j2=0;j2<k.docs.length;j2++)await k.docs[j2].ref.set({voor:'',voorMail:'',voorNaam:''},{merge:true});
@@ -1057,7 +1062,7 @@ async function vaAdd(px,btn){var nm=String($(px+'N').value||'').replace(/\s+/g,'
   if(!KP&&!isDom(em)&&!TOE[em]){await db.collection('toegang').doc(em).set({t:Date.now(),door:me});alog('externe gebruiker toegelaten',em+' (vooraf aangemeld)');await loadToe()}
   await db.collection('monteurs').doc(id).set(o);alog('monteur vooraf aangemeld',em+' ('+nm+')');
   if(KP&&!USERS.some(function(u){return u.uid===id}))USERS.push(Object.assign({uid:id},o));
-  $(px+'N').value='';$(px+'M').value='';r.innerHTML='<span class="ok">'+ee(nm)+' is aangemeld en staat nu in de planning. Laat hem de app installeren en een account maken met '+ee(em)+'.'+(isDom(em)?'':' (Dit adres is ook toegelaten, anders kan hij geen account maken.)')+'</span>';loadVa(px);try{renderNew();drawPlan()}catch(e){}}
+  $(px+'N').value='';$(px+'M').value='';r.innerHTML='<span class="ok">'+ee(nm)+' is aangemeld en staat nu in de planning. Hij krijgt op '+ee(em)+' een mail met de link naar de app en uitleg hoe hij hem installeert (Android en iPhone) en een account maakt.'+(isDom(em)?'':' (Dit adres is ook toegelaten, anders kan hij geen account maken.)')+'</span>';loadVa(px);try{renderNew();drawPlan()}catch(e){}}
  catch(e){r.innerHTML='<span class="er">Niet gelukt: '+ee(err(e))+'</span>'}btn.disabled=false}
 $('vaB').onclick=function(){vaAdd('va',this)};$('kvaB').onclick=function(){vaAdd('kva',this)};
 /* ---------- v237 (kantoor): monteur uit dienst = geblokkeerd met uitdienst:true; terugzetten kan ---------- */

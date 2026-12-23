@@ -1357,6 +1357,67 @@ async function koppelVooraf(uid, email) {
   }
   return n;
 }
+// ---- v313: uitnodiging per mail voor een vooraf aangemelde monteur: link naar de app + uitleg installeren (Android en iPhone) ----
+// Bij het aanmelden (nieuw document monteurs/pre_...) en als kantoor op "Uitnodiging opnieuw sturen" tikt (veld uitn verandert).
+// Alleen naar MIT-adressen of adressen die de beheerder heeft toegelaten (toegang/); max. 5 per dag per monteur.
+const APP_URL = 'https://mit-werkbon.web.app';
+function uitnTekst(naam, email) {
+  const voor = String(naam || '').trim().split(/\s+/)[0] || '';
+  return 'Hoi' + (voor ? ' ' + voor : '') + ',\n\n' +
+    'Je bent aangemeld voor de MIT Werkbon-app. Daarmee vul je je werkbonnen en weeklijsten in op je telefoon, en zie je je planning.\n\n' +
+    'De app: ' + APP_URL + '\n\n' +
+    'INSTALLEREN OP ANDROID (Samsung e.d.)\n' +
+    '1. Open de link hierboven in Google Chrome.\n' +
+    '2. Tik rechtsboven op de drie puntjes (⋮).\n' +
+    '3. Tik op "App installeren" of "Toevoegen aan startscherm" en bevestig.\n' +
+    '4. Open de app voortaan met het MIT-icoon op je startscherm.\n\n' +
+    'INSTALLEREN OP IPHONE\n' +
+    '1. Open de link hierboven in Safari (niet in een andere browser).\n' +
+    '2. Tik onderaan op de deelknop (vierkantje met pijl omhoog).\n' +
+    '3. Scrol omlaag en tik op "Zet op beginscherm", dan op "Voeg toe".\n' +
+    '4. Open de app voortaan met het MIT-icoon op je beginscherm.\n\n' +
+    'ACCOUNT MAKEN\n' +
+    '1. Open de app en tik op "Account aanmaken".\n' +
+    '2. Gebruik precies dit e-mailadres: ' + email + '\n' +
+    '3. Kies zelf een wachtwoord.\n' +
+    '4. Je krijgt een mail om je e-mailadres te bevestigen: tik op de link in die mail.\n' +
+    '5. Log in. Je planning en klaargezette werkbonnen staan dan vanzelf in de app.\n\n' +
+    'Zet bij de vraag om meldingen "Toestaan" aan, dan krijg je een melding als kantoor een werkbon voor je klaarzet.\n\n' +
+    'Lukt het niet? Neem contact op met kantoor of tik in de app op Support.\n\n' +
+    'Met vriendelijke groet,\nMIT Installatietechniek\n\n(Verstuurd met de MIT Werkbon-app. Dit mailadres wordt niet beantwoord; antwoorden gaan naar kantoor.)';
+}
+exports.uitnodiging = onDocumentWritten({document: 'monteurs/{id}', secrets: [BREVO_API_KEY]}, async (ev) => {
+  if (!String(ev.params.id).startsWith('pre_')) return;
+  const voor = ev.data && ev.data.before && ev.data.before.exists ? (ev.data.before.data() || {}) : null;
+  const na = ev.data && ev.data.after && ev.data.after.exists ? (ev.data.after.data() || {}) : null;
+  if (!na || na.vooraf !== true) return;
+  const opnieuw = !!voor && (na.uitn || 0) !== (voor.uitn || 0);
+  if (voor && !opnieuw) return; // eigen terugschrijven (mail) of iets anders: niets doen
+  const ref = ev.data.after.ref, em = String(na.email || '').trim().toLowerCase(), nu = Date.now(), dag = new Date().toISOString().slice(0, 10);
+  const uit = (o) => ref.set({mail: Object.assign({t: nu, door: tekst(na.door || '', 200), dag, n: ((na.mail && na.mail.dag === dag && na.mail.n) || 0) + (o.ok ? 1 : 0)}, o)}, {merge: true}).catch(() => {});
+  if (!MAIL_RE.test(em)) return uit({ok: false, fout: 'ongeldig e-mailadres'});
+  if ((na.mail && na.mail.dag === dag && na.mail.n) >= 5) return uit({ok: false, fout: 'vandaag al 5 keer gestuurd'});
+  let mag = TOEGESTANE_DOMEINEN.some((d) => em.endsWith('@' + d));
+  if (!mag) try { mag = (await db.doc('toegang/' + em).get()).exists; } catch (e) { mag = false; }
+  if (!mag) return uit({ok: false, fout: 'adres niet toegelaten'});
+  let replyTo = {email: 'storingen@mit-installatietechniek.com', name: 'MIT Installatietechniek'};
+  try { const ka = String((await db.doc('instellingen/app').get()).get('kantoorAdres') || '').trim(); if (MAIL_RE.test(ka)) replyTo = {email: ka, name: 'MIT Installatietechniek'}; } catch (e) { /* standaard */ }
+  const txt = uitnTekst(na.naam, em);
+  const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;color:#222;white-space:pre-wrap">' +
+    esc(txt).replace(esc(APP_URL), '<a href="' + APP_URL + '" style="font-weight:bold;color:#1a147f">' + APP_URL + '</a>')
+      .replace(/^(INSTALLEREN OP ANDROID.*|INSTALLEREN OP IPHONE|ACCOUNT MAKEN)$/gm, '<b>$1</b>') + '</div>';
+  try {
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {method: 'POST',
+      headers: {'api-key': String(BREVO_API_KEY.value() || '').trim(), 'content-type': 'application/json', 'accept': 'application/json'},
+      body: JSON.stringify({sender: {name: 'MIT Installatietechniek', email: AFZENDER.email}, to: [{email: em, name: tekst(na.naam || '', 80) || undefined}], replyTo,
+        subject: 'Welkom bij de MIT Werkbon-app: zo installeer je hem', textContent: txt, htmlContent: html, tags: ['uitnodiging']})});
+    if (!r.ok) { const j = await r.json().catch(() => ({})); logger.warn('uitnodiging geweigerd', {status: r.status, msg: j && j.message}); return uit({ok: false, fout: 'mailserver weigerde (' + r.status + ')'}); }
+  } catch (e) { logger.warn('uitnodiging mislukt', e && e.message); return uit({ok: false, fout: 'mailserver niet bereikbaar'}); }
+  logger.info('uitnodiging verstuurd', {id: ev.params.id, opnieuw});
+  return uit({ok: true, fout: ''});
+});
+
 // de app schrijft users/<uid> bij elke keer openen en na een back-up (laatst actief); dan controleren we het
 exports.koppelVoorafUser = onDocumentWritten({document: 'users/{uid}'}, async (ev) => {
   const na = ev.data && ev.data.after && ev.data.after.exists ? (ev.data.after.data() || {}) : null;

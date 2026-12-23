@@ -8,6 +8,14 @@ v311 (23-12-2026) – OPDRACHTGEVER WEG; NAAM EN E-MAIL KLANT KIEZEN BIJ NAAM (V
 - Is er bij deze klant maar één persoon bekend, dan vult de app die vanzelf in (als de velden nog leeg zijn).
 - Geldt voor alle monteurs (was alleen test).
 
+Kantoor/server (23-12-2026) – UITNODIGINGSMAIL BIJ MONTEUR VOORAF AANMELDEN
+- Bij "Monteur vooraf aanmelden" krijgt de monteur meteen een mail (afzender MIT Installatietechniek, antwoorden naar het
+  kantooradres) met de link naar de app (mit-werkbon.web.app) en uitleg: installeren op Android (Chrome > ⋮ > App installeren)
+  en iPhone (Safari > deelknop > Zet op beginscherm), account aanmaken met precies dit adres, e-mailadres bevestigen, meldingen toestaan.
+- In de lijst per monteur: "✓ Uitnodiging gemaild <datum>" of de reden waarom het niet lukte, en de knop "Uitnodiging opnieuw sturen".
+- Server: functie uitnodiging (monteurs/pre_*: bij aanmaken en als uitn verandert); alleen MIT-adressen of toegelaten adressen
+  (toegang/), max. 5 per dag per monteur. Regels: kantoor mag op een pre_-document alleen uitn bijwerken.
+
 v312 (23-12-2026) – WEEKLIJST: AGENDA-AFSPRAAK AUTOMATISCH INKORTEN BIJ EEN WERKBON
 - Een overgenomen afspraak uit de agenda van kantoor (vrij/ADV/ziek/anders met tijd) die overlapt met een werkbon op die dag,
   wordt automatisch ingekort: tot het vertrek naar de werkbon (aanvang reistijd, anders begintijd), of begint pas na het einde

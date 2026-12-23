@@ -204,6 +204,8 @@ test('klantenbestand (v271): contactpersoon en particulier; kantoor mag bijwerke
   await assertSucceeds(setDoc(doc(db(JAN), 'klanten/k1'), {naam: 'Fam. Jansen', adres: 'Straat 1', plaats: '1234 AB Plaats', zoek: 'x', kn: 'Dhr. Jansen', ke: 'jansen@voorbeeld.nl', door: JAN.email, t: 3}, {merge: true}));
   await assertFails(setDoc(doc(db(JAN), 'klanten/k1'), {kn: 'x'.repeat(121), door: JAN.email, t: 4}, {merge: true}));
   await assertFails(setDoc(doc(db(JAN), 'klanten/k1'), {ke: 5, door: JAN.email, t: 4}, {merge: true}));
+  await assertSucceeds(setDoc(doc(db(JAN), 'klanten/k1'), {kc: [{n: 'Dhr. Jansen', e: 'jansen@voorbeeld.nl', u: 5}], door: JAN.email, t: 5}, {merge: true}));
+  await assertFails(setDoc(doc(db(JAN), 'klanten/k1'), {kc: Array.from({length: 11}, (x, i) => ({n: 'n' + i})), door: JAN.email, t: 6}, {merge: true}));
   await assertFails(deleteDoc(doc(db(EXTK), 'klanten/k1')));
   await assertFails(deleteDoc(doc(db(KANTOOR), 'klanten/k1')));
   await assertSucceeds(deleteDoc(doc(db(ADMIN), 'klanten/k1')));

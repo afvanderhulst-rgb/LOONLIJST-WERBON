@@ -1,3 +1,13 @@
+v311 (23-12-2026) – OPDRACHTGEVER WEG; NAAM EN E-MAIL KLANT KIEZEN BIJ NAAM (VOOR IEDEREEN)
+- Het veld Opdrachtgever (test van v295, met contactpersonen per opdrachtgever en kopie per e-mail) is weg. Contactpersoon is
+  weer een gewoon veld. De kaart in beheer > Instellingen is weg.
+- Naam klant en E-mailadres klant (Afronding) worden bij het versturen per klant (naam + postcode) bewaard, met meerdere
+  mensen per klant (nieuwste eerst, max. 10), in het klantenbestand (kc) zodat collega's ze ook krijgen.
+- Opdracht > Naam: zodra de klant bekend is, staat eronder "Tekent meestal bij deze klant" met de namen en e-mailadressen;
+  tik op een naam en Naam klant en E-mailadres klant zijn ingevuld. Hetzelfde lijstje staat onder Naam klant (Afronden).
+- Is er bij deze klant maar één persoon bekend, dan vult de app die vanzelf in (als de velden nog leeg zijn).
+- Geldt voor alle monteurs (was alleen test).
+
 v310 (21-12-2026) – WEEKLIJST: REISTIJD BUITEN KANTOORTIJD IS WERKTIJD
 - Gewone weeklijst (niet de storingsdienstlijst). Kantoortijd = ma t/m vr 07:00-16:30.
 - Werk buiten kantoortijd: de heen- en terugreis tellen als werktijd. Voorbeelden:

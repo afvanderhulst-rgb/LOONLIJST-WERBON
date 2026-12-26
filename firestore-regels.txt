@@ -340,6 +340,50 @@ service cloud.firestore {
       allow read: if isMit() || isBeheerder() || isKantoor();
       allow write: if isBeheerder() || isKantoor();
     }
+    // v313: logboek per klant (logboek/{uid_bonid}): elke verstuurde werkbon, geschreven door de app van de monteur zelf.
+    // Lezen: de beheerder, en pas als hij het openzet (instellingen/app.logZicht) ook kantoor of ook de monteurs met een MIT-adres.
+    // Externe gebruikers (toegang/) lezen het nooit; hun eigen werkbonnen komen er wel in.
+    function logZicht() {
+      return get(/databases/$(database)/documents/instellingen/app).data.get('logZicht', 'beheer');
+    }
+    function magLogboek() {
+      return isBeheerder()
+        || (isKantoor() && logZicht() in ['kantoor', 'monteurs'])
+        || (bevestigd() && em().matches('.*@mit-installatietechniek[.]com$')
+            && !exists(/databases/$(database)/documents/geblokkeerd/$(em())) && logZicht() == 'monteurs');
+    }
+    function logTekst(d, veld, n) {
+      return d.get(veld, '') is string && d.get(veld, '').size() <= n;
+    }
+    function logRegelOk(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['voor','kl','ks','d','v','naam','plaats','mon','wb','pr','st','wk','ger','vs','t','weg','door','ta'])
+        && d.kl is string && d.kl.size() > 0 && d.kl.size() <= 120
+        && d.d is string && d.d.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && d.ks == d.kl + '|' + d.d + '|' + id
+        && logTekst(d, 'v', 10) && logTekst(d, 'naam', 120) && logTekst(d, 'plaats', 80) && logTekst(d, 'mon', 80)
+        && logTekst(d, 'wb', 20) && logTekst(d, 'pr', 20) && logTekst(d, 'st', 2000) && logTekst(d, 'wk', 4000)
+        && d.get('ger', '') in ['', 'ja', 'nee'] && d.vs is int && d.t is int;
+    }
+    match /logboek/{id} {
+      allow read: if magLogboek();
+      allow create: if bevestigd() && magAccount() && !geblokkeerd()
+        && request.resource.data.voor == request.auth.uid && id.matches(request.auth.uid + '_.*')
+        && !request.resource.data.keys().hasAny(['weg','door','ta']) && logRegelOk(id);
+      // de monteur overschrijft zijn regel alleen als de werkbon opnieuw verstuurd is (vs = laatst verstuurd):
+      // wat kantoor heeft aangepast of eruit gehaald, blijft anders staan
+      allow update: if bevestigd() && magAccount() && !geblokkeerd()
+        && resource.data.voor == request.auth.uid && request.resource.data.voor == request.auth.uid
+        && !request.resource.data.keys().hasAny(['weg','door','ta']) && logRegelOk(id)
+        && request.resource.data.vs > resource.data.vs;
+      // kantoor (als het logboek voor kantoor openstaat): alleen de tekst aanpassen of een regel eruit halen/terugzetten
+      allow update: if isKantoor() && logZicht() in ['kantoor', 'monteurs'] && logRegelOk(id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','wk','weg','door','ta'])
+        && request.resource.data.door == em();
+      allow update: if isBeheerder() && logRegelOk(id) && request.resource.data.voor == resource.data.voor
+        && request.resource.data.door == em();
+      allow delete: if isBeheerder();
+    }
     match /klantlog/{id} {
       allow create: if (isMit() || isBeheerder() || isKantoor())
         && request.resource.data.door is string && request.resource.data.door.lower() == em()

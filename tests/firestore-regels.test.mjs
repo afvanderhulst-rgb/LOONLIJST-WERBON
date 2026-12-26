@@ -396,3 +396,58 @@ test("correcties in de kantoor-app (v290): alleen aangevinkte kantoor-collega's"
   await assertFails(getDoc(doc(db(PIET), 'users/uA/archief/a1')));
 });
 
+// ---------- v313: logboek per klant ----------
+const logRegel = (o = {}) => { const x = Object.assign({voor: JAN.uid, kl: 'zwembad_1234ab', d: '2026-12-18', v: '2026-12-18', naam: 'Zwembad', plaats: '1234 AB Plaats', mon: 'Jan', wb: '29145', pr: '', st: 'Pomp valt uit', wk: 'Pomp gereinigd', ger: 'ja', vs: 100, t: 1}, o); if (!x.ks) x.ks = x.kl + '|' + x.d + '|uA_b1'; return x; };
+const logZoek = (p) => getDocs(query(collection(db(p), 'logboek'), where('ks', '>=', 'zwembad_1234ab|'), where('ks', '<', 'zwembad_1234ab|~')));
+const zetZicht = (z) => env.withSecurityRulesDisabled(async (x) => { await setDoc(doc(x.firestore(), 'instellingen/app'), z ? {logZicht: z} : {planAan: true}); });
+
+test('logboek (v313): monteur meldt alleen zijn eigen werkbon, met geldige gegevens', async () => {
+  await assertSucceeds(setDoc(doc(db(JAN), 'logboek/uA_b1'), logRegel()));
+  await assertFails(setDoc(doc(db(PIET), 'logboek/uA_b2'), logRegel({ks: 'zwembad_1234ab|2026-12-18|uA_b2'})));
+  await assertFails(setDoc(doc(db(JAN), 'logboek/uB_b1'), logRegel({ks: 'zwembad_1234ab|2026-12-18|uB_b1'})));
+  await assertFails(setDoc(doc(db(JAN), 'logboek/uA_b3'), logRegel())); // ks hoort bij een andere regel
+  await assertFails(setDoc(doc(db(JAN), 'logboek/uA_b4'), logRegel({ks: 'zwembad_1234ab|2026-12-18|uA_b4', tel: '0612345678'})));
+  await assertFails(setDoc(doc(db(JAN), 'logboek/uA_b5'), logRegel({ks: 'zwembad_1234ab|2026-12-18|uA_b5', wk: 'x'.repeat(4001)})));
+  await assertFails(setDoc(doc(db(VREEMD), 'logboek/uX_b1'), logRegel({voor: VREEMD.uid, ks: 'zwembad_1234ab|2026-12-18|uX_b1'})));
+  await assertFails(setDoc(doc(db(GEBLOKT), 'logboek/uG_b1'), logRegel({voor: GEBLOKT.uid, ks: 'zwembad_1234ab|2026-12-18|uG_b1'})));
+  await assertFails(setDoc(doc(onbevestigd(JAN), 'logboek/uA_b6'), logRegel({ks: 'zwembad_1234ab|2026-12-18|uA_b6'})));
+});
+test('logboek (v313): beginstand is alleen de beheerder', async () => {
+  await assertSucceeds(setDoc(doc(db(JAN), 'logboek/uA_b1'), logRegel()));
+  for (const z of ['', 'beheer', 'onzin']) {
+    await zetZicht(z);
+    await assertSucceeds(logZoek(ADMIN));
+    await assertFails(logZoek(KANTOOR)); await assertFails(logZoek(JAN)); await assertFails(logZoek(PIET));
+    await assertFails(getDoc(doc(db(JAN), 'logboek/uA_b1')));
+  }
+  await env.withSecurityRulesDisabled(async (x) => { await deleteDoc(doc(x.firestore(), 'instellingen/app')); });
+  await assertSucceeds(logZoek(ADMIN)); await assertFails(logZoek(KANTOOR)); await assertFails(logZoek(JAN));
+  await assertFails(getDoc(doc(anon(), 'logboek/uA_b1')));
+});
+test('logboek (v313): openzetten voor kantoor en voor monteurs; externen, vreemden en geblokkeerden nooit', async () => {
+  const EXTM = {uid: 'uZ', email: 'zzp@extern.nl'};
+  await env.withSecurityRulesDisabled(async (x) => { await setDoc(doc(x.firestore(), 'toegang/' + EXTM.email), {t: 1}); });
+  await assertSucceeds(setDoc(doc(db(JAN), 'logboek/uA_b1'), logRegel()));
+  await assertSucceeds(setDoc(doc(db(EXTM), 'logboek/uZ_b1'), logRegel({voor: EXTM.uid, ks: 'zwembad_1234ab|2026-12-18|uZ_b1'})));
+  await zetZicht('kantoor');
+  await assertSucceeds(logZoek(KANTOOR)); await assertSucceeds(logZoek(EXTK)); await assertFails(logZoek(JAN));
+  await zetZicht('monteurs');
+  await assertSucceeds(logZoek(KANTOOR)); await assertSucceeds(logZoek(JAN)); await assertSucceeds(logZoek(PIET));
+  await assertFails(logZoek(EXTM)); await assertFails(logZoek(VREEMD)); await assertFails(logZoek(GEBLOKT));
+  await assertFails(setDoc(doc(db(JAN), 'instellingen/app'), {logZicht: 'monteurs'}));
+});
+test('logboek (v313): aanpassing van kantoor blijft staan tot de bon opnieuw verstuurd wordt', async () => {
+  await assertSucceeds(setDoc(doc(db(JAN), 'logboek/uA_b1'), logRegel()));
+  await assertFails(setDoc(doc(db(KANTOOR), 'logboek/uA_b1'), {wk: 'Nieuw', door: KANTOOR.email, ta: 5}, {merge: true}));
+  await zetZicht('monteurs');
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'logboek/uA_b1'), {wk: 'Nieuw', door: KANTOOR.email, ta: 5}, {merge: true}));
+  await assertSucceeds(setDoc(doc(db(KANTOOR), 'logboek/uA_b1'), {weg: true, door: KANTOOR.email}, {merge: true}));
+  await assertFails(setDoc(doc(db(KANTOOR), 'logboek/uA_b1'), {mon: 'Piet', door: KANTOOR.email}, {merge: true}));
+  await assertFails(setDoc(doc(db(KANTOOR), 'logboek/uA_b1'), {wk: 'Y', door: ADMIN.email}, {merge: true}));
+  await assertFails(setDoc(doc(db(PIET), 'logboek/uA_b1'), {wk: 'Z', door: PIET.email}, {merge: true}));
+  await assertFails(setDoc(doc(db(JAN), 'logboek/uA_b1'), logRegel()));             // zelfde versie: geweigerd
+  await assertSucceeds(setDoc(doc(db(JAN), 'logboek/uA_b1'), logRegel({vs: 200}))); // opnieuw verstuurd
+  await assertFails(deleteDoc(doc(db(KANTOOR), 'logboek/uA_b1'))); await assertFails(deleteDoc(doc(db(JAN), 'logboek/uA_b1')));
+  await assertSucceeds(setDoc(doc(db(ADMIN), 'logboek/uA_b1'), {kl: 'zwembaddemeer_1234ab', ks: 'zwembaddemeer_1234ab|2026-12-18|uA_b1', door: ADMIN.email}, {merge: true}));
+  await assertSucceeds(deleteDoc(doc(db(ADMIN), 'logboek/uA_b1')));
+});

@@ -358,6 +358,9 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
    <div id="kol" class="mu" style="margin-top:8px"></div></div>
   <div class="card"><b>Correcties in de kantoor-app</b><p class="mu">Wie mag in de kantoor-app werkbonnen en weeklijsten van monteurs corrigeren (tabblad Correcties)? Vink een of meer kantoor-collega's aan. Niemand aangevinkt = alleen de beheerder. De beheerder kan het altijd (hier en in de kantoor-app).</p>
    <div id="cmL" class="mu">Laden…</div><div id="cmR" class="mu" style="margin-top:6px"></div></div>
+  <div class="card"><b>Logboek per klant</b><p class="mu">Elke verstuurde werkbon komt vanzelf in het logboek van die klant: de storing, wat er is gedaan, de monteur, het bonnummer en of het werk gereed is. Je vindt het bij Klanten. Wie mag het zien?</p>
+   <div id="lgZ"><label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="radio" name="lgz" value="beheer" checked style="width:auto"> Alleen de beheerder</label><label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="radio" name="lgz" value="kantoor" style="width:auto"> Ook kantoor</label><label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="radio" name="lgz" value="monteurs" style="width:auto"> Ook kantoor en alle monteurs met een MIT-adres</label></div>
+   <p class="mu" style="margin-bottom:0">Externe gebruikers zien het logboek nooit. Hun eigen werkbonnen komen er wel in.</p><div id="lgR" class="mu" style="margin-top:6px"></div></div>
   <div class="card"><b>Monteur vooraf aanmelden</b><p class="mu">Voor een nieuwe monteur die nog geen account heeft. Hij staat dan meteen in de kantoor-app (met "nog geen account"): kantoor kan zijn agenda al inlezen (ook via agenda@) en bonnen voor hem klaarzetten. Zodra hij in de app een account maakt met precies dit e-mailadres en dat adres bevestigt, komt alles vanzelf in zijn planning. Vul de naam in zoals die op de agenda staat.</p>
    <div class="tools" style="margin:0"><input id="vaN" placeholder="Voor- en achternaam" autocomplete="off" style="min-width:180px"><input id="vaM" type="email" placeholder="naam@mit-installatietechniek.com" autocomplete="off"><button class="btn pr" id="vaB" type="button">Aanmelden</button></div>
    <div id="vaR" class="mu" style="margin-top:6px"></div><div id="vaL" style="margin-top:8px"></div></div>
@@ -511,6 +514,7 @@ table.st .ac{display:flex;gap:6px;flex-wrap:wrap;align-items:center}table.st sel
 <script src="libs.js"></script>
 <script src="fb.js"></script>
 <script src="rooster.js"></script>
+<script src="logboek.js"></script>
 <script src="agenda-parse.js"></script>
 <script>
 (async function(){
@@ -791,6 +795,7 @@ async function instBadges(){if(KP||!db||!$('ilist'))return;var o={},pre=0;
  var M=[['Toegang intrekken',(nB?nB+' geblokkeerd':'niemand geblokkeerd')+(nI?' · '+nI+' klanten ingetrokken':''),nB?'o':'x'],
   ['Externe gebruikers',nT?nT+(nT===1?' adres':' adressen'):'geen',nT?'':'x'],["Kantoor-collega's",nK?nK+(nK===1?' collega':' collega\'s'):'geen',nK?'':'x'],
   ['Correcties in de kantoor-app',(Array.isArray(o.corrMag)&&o.corrMag.length)?o.corrMag.length+(o.corrMag.length===1?' collega':' collega\'s'):'alleen beheerder',''],
+  ['Logboek per klant',{beheer:'alleen beheerder',kantoor:'ook kantoor',monteurs:'ook monteurs'}[mitLB.zicht(o)],''],
   ['Monteur vooraf',pre?pre+' aangemeld':'geen',pre?'':'x'],['Testaccounts',ta?ta+(ta===1?' account':' accounts'):'geen',ta?'':'x'],
   ['Wie staat er in de planning','MIT-adressen'+(px?' + '+px+' extra':''),''],
   ['Bewaartermijn',kv?(kpt||kv+' dagen'):'altijd bewaren',''],
@@ -1158,6 +1163,13 @@ async function ogLijst(){var el=$('ogLst');if(!el)return;
   try{await db.collection('opdrachtgevers').doc(o.id).delete();alog('opdrachtgever verwijderd',o.naam);ogLijst()}catch(e){alert('Lukt niet: '+err(e))}}});
  el.querySelectorAll('[data-ogcp]').forEach(function(b){b.onclick=async function(){var p=b.dataset.ogcp.split('_'),o=OGL[+p[0]],c=o.cps[+p[1]];if(!confirm('Contactpersoon '+c.n+' bij '+o.naam+' verwijderen?'))return;
   try{await db.collection('opdrachtgevers').doc(o.id).set({naam:o.naam,zoek:String(o.zoek||'').slice(0,200),cps:o.cps.filter(function(x,k){return k!==+p[1]}),door:String(auth.currentUser.email||'').toLowerCase(),t:Date.now()});alog('contactpersoon verwijderd',c.n+' ('+o.naam+')');ogLijst()}catch(e){alert('Lukt niet: '+err(e))}}})}
+/* ---------- v313: wie ziet het logboek per klant (instellingen/app.logZicht) ---------- */
+var LOGZ='beheer';
+function lgMag(){try{return mitLB.mag(LOGZ,auth.currentUser.email,ROLE==='kantoor')}catch(e){return false}}
+function lgDraw(){var r=document.querySelector('#lgZ input[value="'+LOGZ+'"]');if(r)r.checked=true}
+$('lgZ').onchange=async function(e){var v=e.target.value,I=this.querySelectorAll('input');I.forEach(function(x){x.disabled=true});
+ try{await instSet({logZicht:v,t:Date.now(),door:auth.currentUser.email},{merge:true});LOGZ=v;$('lgR').textContent='Opgeslagen.';instBadges().catch(function(){})}
+ catch(x){lgDraw();$('lgR').textContent='Opslaan lukte niet: '+err(x)}I.forEach(function(x){x.disabled=false})};
 /* ---------- kantoor-collega's ---------- */
 function cmDraw(){var el=$('cmL');if(!el||KP)return;var L=Object.keys(KANT||{}).sort();
  var nm=function(em){var u=(typeof USERS!=='undefined'?USERS:[]).filter(function(x){return String(x.email||'').toLowerCase()===em})[0];return u&&u.naam?u.naam:''};
@@ -1625,7 +1637,7 @@ async function zDelGo(){var b=this,ids=Object.keys(ZSEL);if(!ids.length)return;
  for(var i=0;i<ids.length;i++){var id=ids[i],x=[].concat(BL,ZB||[]).filter(function(e){return e.id===id})[0]||{};b.textContent='Verwijderen '+(i+1)+' van '+ids.length+'…';
   try{var pr=db.collection('bonpdf').doc(id),pd=await pr.get().catch(function(){return null});
    if(pd&&pd.exists){var np=(pd.data()||{}).parts||0;for(var k=0;k<np;k++)await pr.collection('parts').doc(String(k)).delete().catch(function(){});((pd.data()||{}).extra||[]).forEach(function(x){for(var k2=0;k2<(x.n||0);k2++)pr.collection('parts').doc(x.id+'_'+k2).delete().catch(function(){})});await pr.delete()}
-   await db.collection('bonlog').doc(id).delete();ok++;wat.push((x.wb||x.pr||'')+' '+(x.klant||''));
+   await db.collection('bonlog').doc(id).delete();await db.collection('logboek').doc(id).delete().catch(function(){});ok++;wat.push((x.wb||x.pr||'')+' '+(x.klant||''));
    BL=BL.filter(function(e){return e.id!==id});if(ZB)ZB=ZB.filter(function(e){return e.id!==id});delete ZSEL[id]}catch(e){fout++}}
  alog('werkbonnen verwijderd ('+ok+')',wat.join(', ').slice(0,480));
  kToast(ok+(ok===1?' werkbon verwijderd':' werkbonnen verwijderd')+(fout?', '+fout+' mislukt (zijn de nieuwste Firestore-regels gepubliceerd?)':'')+'.',6000);
@@ -2486,7 +2498,7 @@ $('libChk').onclick=async function(){var el=$('libRes');el.textContent='Controle
 $('blf').onclick=function(){var v=$('blm').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){alert0('Vul een geldig e-mailadres in.');return}var b=this;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Zeker weten? Tik nogmaals';setTimeout(function(){b.dataset.sure='';b.textContent='Hele app blokkeren'},5000);return}b.dataset.sure='';b.textContent='Hele app blokkeren';setBlock(v,true,true);$('blm').value=''};
 $('blb').onclick=function(){var v=$('blm').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){alert0('Vul een geldig e-mailadres in.');return}setBlock(v,true);$('blm').value=''};
 async function load(){show('');$('tabs').hidden=false;showTab();if(TAB==='r')loadR();$('users').innerHTML='<p class="mu">Laden…</p>';
- try{var _ia=await db.collection('instellingen').doc('app').get(),_io=_ia.exists?(_ia.data()||{}):{};PLANON=!!_io.planAan;TESTACC=Array.isArray(_io.testAcc)?_io.testAcc.map(function(x){return String(x).toLowerCase()}):[];PLANX=Array.isArray(_io.planExtra)?_io.planExtra.map(function(x){return String(x).toLowerCase()}):[];UITU=_io.kantoorUitlog==null?5:+_io.kantoorUitlog||0;CORRMAG=Array.isArray(_io.corrMag)?_io.corrMag.map(function(x){return String(x).toLowerCase()}):[];try{cmDraw()}catch(e){}}catch(e){}showTab();
+ try{var _ia=await db.collection('instellingen').doc('app').get(),_io=_ia.exists?(_ia.data()||{}):{};PLANON=!!_io.planAan;TESTACC=Array.isArray(_io.testAcc)?_io.testAcc.map(function(x){return String(x).toLowerCase()}):[];PLANX=Array.isArray(_io.planExtra)?_io.planExtra.map(function(x){return String(x).toLowerCase()}):[];UITU=_io.kantoorUitlog==null?5:+_io.kantoorUitlog||0;CORRMAG=Array.isArray(_io.corrMag)?_io.corrMag.map(function(x){return String(x).toLowerCase()}):[];try{cmDraw()}catch(e){}LOGZ=mitLB.zicht(_io);try{lgDraw()}catch(e){}}catch(e){}showTab();
  if(KP)onlStart();else onlWatch();
  if(KP&&ROLE==='kantoor'){uitChk();var _e=uitTijd();if(_e)$('who').textContent='Kantoor · '+auth.currentUser.email+' · automatisch uitloggen om '+p2(new Date(_e).getHours())+':'+p2(new Date(_e).getMinutes())}
  if(ROLE==='kantoor'){$('blogc').hidden=true;$('klogc').hidden=true;await loadUitd();setTimeout(function(){try{ensureData()}catch(e){}},TAB==='d'?50:1500);try{await auth.currentUser.getIdToken(true);var qk=await db.collection('monteurs').get();USERS=qk.docs.map(function(d){var o=d.data()||{};o.uid=d.id;return o})}catch(e){show('<b>Kon de monteurs niet laden.</b><p class="mu">'+ee(err(e))+' (zijn de nieuwste Firestore-regels gepubliceerd?)</p>')}renderNew();loadSent();if(TAB==='w')try{wlDraw()}catch(e){}return}
@@ -2531,6 +2543,7 @@ function kDetail(box,k){if(!box||!k)return;var adm=kMag(),dub=KL.filter(function
   '<div class="mu" style="font-size:13px;margin-top:4px">'+(k.part?'Particulier: wordt 2 jaar na de laatste werkbon automatisch verwijderd. ':'')+'Laatst bijgewerkt '+fd(k.t)+(k.door?' door '+ee(k.door):'')+'</div>'+
   '<div class="ka">'+(KP?'<button class="btn sm pr" type="button" data-nb>Bon aanmaken</button>':'')+(adr?'<a class="btn sm" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination='+encodeURIComponent(adr)+'">Route</a>':'')+
   '<button class="btn sm" type="button" data-e>Wijzigen</button>'+(adm&&dub.length?'<button class="btn sm" type="button" data-m>Samenvoegen met '+dub.length+' dubbele</button>':'')+(adm?'<button class="btn sm dg" type="button" data-x>Verwijderen</button>':'')+'</div>'+
+  (lgMag()?'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px"><b>Logboek</b><button class="btn sm" type="button" data-lbq>Sticker printen</button></div><div class="klb"></div>':'')+
   '<b style="display:block;margin-top:12px">Werkbonnen en afspraken</b><div class="kwb"><p class="mu">Zoeken…</p></div>';
  box.querySelector('[data-e]').onclick=function(){kEdit(box,k,false)};
  if(box.querySelector('[data-nb]'))box.querySelector('[data-nb]').onclick=function(){kBon(k)};
@@ -2539,10 +2552,18 @@ function kDetail(box,k){if(!box||!k)return;var adm=kMag(),dub=KL.filter(function
  var m=box.querySelector('[data-m]');if(m)m.onclick=async function(){if(m.dataset.sure!=='1'){m.dataset.sure='1';m.textContent='Tik nogmaals: '+dub.length+' samenvoegen in deze klant';setTimeout(function(){m.dataset.sure=''},5000);return}
   m.disabled=true;try{var d={naam:k.naam,adres:k.adres||'',plaats:k.plaats||'',cp:k.cp||'',part:!!k.part};dub.forEach(function(y){if(!d.adres&&y.adres)d.adres=y.adres;if(!d.plaats&&y.plaats)d.plaats=y.plaats;if(!d.cp&&y.cp)d.cp=y.cp;if(y.part)d.part=true});
    d.zoek=normK(d.naam+' '+d.adres+' '+d.plaats).slice(0,400);d.door=String(auth.currentUser.email||'').toLowerCase();d.t=Math.max.apply(null,[k.t||0].concat(dub.map(function(y){return y.t||0}),[Date.now()]));
-   await db.collection('klanten').doc(k.id).set(d,{merge:true});for(var i=0;i<dub.length;i++){await db.collection('klanten').doc(dub[i].id).delete();kLog('samengevoegd (weg)',dub[i].id,dub[i],null)}
+   await db.collection('klanten').doc(k.id).set(d,{merge:true});for(var i=0;i<dub.length;i++){await mitLB.verplaats(db,dub[i].id,k.id,d.door);await db.collection('klanten').doc(dub[i].id).delete();kLog('samengevoegd (weg)',dub[i].id,dub[i],null)}
    kLog('samengevoegd',k.id,d,k);alog('klanten samengevoegd',k.naam+': '+(dub.length+1)+' -> 1');Object.assign(k,d);var w=dub.map(function(y){return y.id});KL=KL.filter(function(y){return w.indexOf(y.id)<0});renderK()}
   catch(e){m.disabled=false;alert0(err(e))}};
+ var lb=box.querySelector('.klb');if(lb){mitLB.toon(lb,{db:db,ids:[k.id,mitLB.kid(k)],bew:true,door:auth.currentUser.email});box.querySelector('[data-lbq]').onclick=function(){lbSticker(k)}}
  kBonnen(box.querySelector('.kwb'),k)}
+/* v313: sticker voor op de regelkast (90 x 45 mm) met een QR-code die het logboek van deze klant opent in de werkbon-app */
+var LBAPP='https://mit-werkbon.web.app/?go=logboek&k=';
+async function lbSticker(k){try{if(!window.qrcode)await new Promise(function(ok,nee){var s=document.createElement('script');s.src='qr.js';s.onload=ok;s.onerror=nee;document.head.appendChild(s)})}catch(e){alert0('De QR-code kon niet worden gemaakt. Controleer je internet en probeer het opnieuw.');return}
+ var q=qrcode(0,'M'),dl=document.createElement('div'),st=document.createElement('style');q.addData(LBAPP+encodeURIComponent(k.id));q.make();
+ st.textContent='#lbSt{position:fixed;inset:0;background:#0008;z-index:70;display:flex;align-items:center;justify-content:center;padding:12px}.lbs{width:90mm;height:45mm;max-width:100%;display:flex;gap:4mm;align-items:center;padding:3mm;background:#fff;color:#000;border:.4mm solid #000;border-radius:2mm;font-size:3.6mm;line-height:1.3;overflow:hidden;margin:12px 0}.lbs svg{flex:none;width:37mm;height:37mm;display:block}.lbs b{display:block;font-size:6mm;line-height:1.1;margin:1mm 0;max-height:20mm;overflow:hidden;overflow-wrap:anywhere}@media print{@page{size:A4;margin:10mm}body>*:not(#lbSt){display:none!important}body{background:#fff!important}#lbSt{position:static;display:block;background:none;padding:0}#lbSt .card{border:0;padding:0;background:none;box-shadow:none;max-width:none!important}#lbSt .lbn{display:none!important}.lbs{margin:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}}';
+ dl.id='lbSt';dl.innerHTML='<div class="card" role="dialog" aria-modal="true" style="margin:0;max-width:460px"><b class="lbn" style="font-size:17px">Sticker voor de regelkast</b><div class="lbs">'+q.createSvgTag({cellSize:4,margin:8,scalable:true})+'<div>MIT Installatietechniek<b>'+ee(k.naam)+'</b>'+ee(k.plaats||'')+'<br>Logboek (inloggen nodig)</div></div><p class="mu lbn">Print op 100% (90 × 45 mm) en scan hem eerst zelf. Je kunt dezelfde sticker op alle regelkasten van deze klant plakken.</p><div class="ka lbn" style="display:flex;gap:8px"><button class="btn pr" type="button" data-p>Printen</button><button class="btn" type="button" data-c>Sluiten</button></div></div>';
+ dl.appendChild(st);document.body.appendChild(dl);dl.querySelector('[data-p]').onclick=function(){window.print()};dl.querySelector('[data-c]').onclick=function(){dl.remove()};dl.onclick=function(e){if(e.target===dl)dl.remove()}}
 async function kBonnen(el,k){var nm=function(uid){var u=USERS.filter(function(x){return x.uid===uid})[0]||{};return u.naam||u.email||''},pk=kPcOf(k.plaats),zelfde=function(pl){var p=kPcOf(pl);return !pk||!p||!/^\d{4}/.test(pk)||!/^\d{4}/.test(p)||p===pk};
  try{var R=await Promise.all([db.collection('bonlog').where('klant','==',k.naam).limit(80).get(),db.collection('agenda').where('klant','==',k.naam).limit(80).get()]),vd=new Date().toISOString().slice(0,10);
   var B=R[0].docs.map(function(d){var o=d.data()||{};o.id=d.id;return o}).filter(function(o){return zelfde(o.plaats)&&(o.verstuurd||(o.dagen&&o.dagen.length))}).sort(function(a,b){return String(b.van||'').localeCompare(String(a.van||''))||(b.verstuurd||0)-(a.verstuurd||0)});
@@ -2887,7 +2908,9 @@ function bcWb(uid,x,bl){var b=JSON.parse(JSON.stringify(x.b)),f=b.f||{},days=(b.
    // kantoor-overzichten meteen bijwerken (planning, uren, zoeken, Excel)
    try{var ref=db.collection('bonlog').doc(uid+'_'+bonId.replace(/[^A-Za-z0-9_-]/g,'').slice(0,60)),bs=await ref.get();if(bs.exists){var y=nb.yn||{},dg=(nb.days||[]).map(function(d){return {pd:bcIso(d.datum),rs:d.rs||'',ws:d.ws||'',we:d.we||'',re:d.re||'',pz:Math.max(0,Math.min(600,parseInt(d.pz,10)||0))}}).filter(function(d){return d.pd}).slice(0,14),pds=dg.map(function(d){return d.pd}).sort();
     var up={wb:String(ff.wo||'').slice(0,12),pr:String(ff.pr||'').slice(0,20),klant:String(ff.naam||'').slice(0,120),adres:String(ff.adres||'').slice(0,160),plaats:String(ff.plaats||'').slice(0,80),tel:String(ff.contact||'').slice(0,120),dagen:dg,t:Date.now()};
-    if(pds.length){up.van=pds[0];up.tot=pds[pds.length-1]}if(nb.sentAt){up.gereed=y.gereed==='ja'?'ja':y.gereed==='nee'?'nee':'';up.repm=y.repm==='ja'}await ref.set(up,{merge:true})}}catch(e2){kToast('Kantoor-overzicht niet bijgewerkt ('+err(e2)+'); dat gebeurt dan zodra de app van de monteur het doorvoert.',7000)}
+    if(pds.length){up.van=pds[0];up.tot=pds[pds.length-1]}if(nb.sentAt){up.gereed=y.gereed==='ja'?'ja':y.gereed==='nee'?'nee':'';up.repm=y.repm==='ja'}await ref.set(up,{merge:true})}
+    // v313: ook de regel in het logboek van de klant (lukt alleen voor de beheerder; anders blijft de oude tekst staan)
+    try{var lr=mitLB.regel(nb,uid);if(lr){delete lr.o.vs;delete lr.o.t;lr.o.door=String(auth.currentUser.email||'').toLowerCase();var ls=await db.collection('logboek').doc(lr.id).get();if(ls.exists)await db.collection('logboek').doc(lr.id).set(lr.o,{merge:true})}}catch(e3){}}catch(e2){kToast('Kantoor-overzicht niet bijgewerkt ('+err(e2)+'); dat gebeurt dan zodra de app van de monteur het doorvoert.',7000)}
    x.b=nb;o.remove();kToast('Opgeslagen. De app van de monteur voert het door zodra hij hem opent'+(pdf?' en stuurt de gecorrigeerde PDF naar kantoor.':'.'),7000);bcStatus(uid,bl)}
   catch(e){sb.disabled=false;sb.textContent='Opslaan en doorvoeren';er.textContent='Opslaan lukte niet: '+err(e)}}}
 function bcWl(uid,x,data,bl){if(!data||!data.d){alert0('Kon de weeklijst niet lezen.');return}var D=JSON.parse(JSON.stringify(data.d)),ma=bcMa(x.y,x.w),OFF=x.sd?[-3,-2,-1,0,1,2,3]:[-2,-1,0,1,2,3,4],DN=['zo','ma','di','wo','do','vr','za'];

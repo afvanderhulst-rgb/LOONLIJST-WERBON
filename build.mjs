@@ -24,7 +24,7 @@ const P = n => path.join(dirOf(n), 'node_modules', n);
 // LET OP: alles onder lib/ wordt door de browser een jaar bewaard (firebase.json: immutable). Een nieuwe versie van een
 // onderdeel krijgt daarom altijd een NIEUWE map- of bestandsnaam (zoals lib/pdfjs/ bij pdf.js 6.5), anders blijft de oude hangen.
 const OUT = 'dist', LIB = path.join(OUT, 'lib');
-const APP = ['index.html', 'beheer.html', 'sw.js', 'manifest.webmanifest', 'fb.js', 'rooster.js', 'libs.js',
+const APP = ['index.html', 'beheer.html', 'sw.js', 'manifest.webmanifest', 'fb.js', 'rooster.js', 'logboek.js', 'qr.js', 'libs.js',
   'firebase-config.js', 'herstel.html', 'handleiding.pdf', 'lmra.png', 'icon-192.png', 'sc-nieuw.png', 'sc-plan.png', 'sc-week.png', 'icon-512.png', 'icon-maskable-512.png', 'kantoor.webmanifest', 'agenda-parse.js', 'sw-kantoor.js', 'kantoor-192.png', 'kantoor-512.png', 'kantoor-maskable-512.png'];
 const log = [], miss = [];
 
@@ -85,7 +85,7 @@ try {
   const m = JSON.parse(fs.readFileSync('kantoor.webmanifest', 'utf8'));
   Object.assign(m, { id: './', start_url: './', scope: './' });
   fs.writeFileSync(path.join(OUTK, 'manifest.webmanifest'), JSON.stringify(m, null, 2));
-  for (const f of ['fb.js', 'libs.js', 'rooster.js', 'agenda-parse.js', 'firebase-config.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'kantoor-192.png', 'kantoor-512.png', 'kantoor-maskable-512.png']) fs.copyFileSync(f, path.join(OUTK, f));
+  for (const f of ['fb.js', 'libs.js', 'rooster.js', 'agenda-parse.js', 'logboek.js', 'qr.js', 'firebase-config.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'kantoor-192.png', 'kantoor-512.png', 'kantoor-maskable-512.png']) fs.copyFileSync(f, path.join(OUTK, f));
   fs.copyFileSync('sw-kantoor.js', path.join(OUTK, 'sw.js'));
   fs.cpSync(LIB, path.join(OUTK, 'lib'), { recursive: true });
   console.log('Kantoor-app klaar in ' + OUTK + '/.');
@@ -101,7 +101,7 @@ try {
   if (b.indexOf('MIT_BP_SITE=1') < 0) throw new Error('titel van beheer.html niet gevonden');
   fs.writeFileSync(path.join(OUTB, 'index.html'), b);
   fs.copyFileSync('beheer.webmanifest', path.join(OUTB, 'manifest.webmanifest'));
-  for (const f of ['fb.js', 'libs.js', 'rooster.js', 'agenda-parse.js', 'firebase-config.js', 'beheer-192.png', 'beheer-512.png', 'beheer-maskable-512.png', 'icon-192.png']) fs.copyFileSync(f, path.join(OUTB, f));
+  for (const f of ['fb.js', 'libs.js', 'rooster.js', 'agenda-parse.js', 'logboek.js', 'qr.js', 'firebase-config.js', 'beheer-192.png', 'beheer-512.png', 'beheer-maskable-512.png', 'icon-192.png']) fs.copyFileSync(f, path.join(OUTB, f));
   fs.copyFileSync('sw-beheer.js', path.join(OUTB, 'sw.js'));
   fs.cpSync(LIB, path.join(OUTB, 'lib'), { recursive: true });
   console.log('Beheer-app klaar in ' + OUTB + '/.');

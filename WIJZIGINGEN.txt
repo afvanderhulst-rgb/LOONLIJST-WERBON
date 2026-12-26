@@ -1,3 +1,17 @@
+v313 (26-12-2026) – LOGBOEK PER KLANT (EERST ALLEEN DE BEHEERDER)
+- Elke verstuurde werkbon komt vanzelf in het logboek van die klant (naam + postcode, zoals in het klantenbestand): storing,
+  omschrijving werkzaamheden, datum, monteur, bonnummer en gereed ja/nee. De monteur hoeft niets te kiezen. Geen uren,
+  handtekeningen, telefoonnummers of e-mailadressen. Verstuurde bonnen die nog op de telefoon staan, komen er ook in.
+- Bekijken: beheer of kantoor-app > Klanten > klant > Logboek (zoeken, tekst aanpassen, regel eruit halen en terugzetten), en in de
+  werkbon-app de knop "Logboek van deze klant" bij Opdracht. Nieuwste 50 eerst, daarna "Oudere werkbonnen tonen".
+- Wie ziet het: beheer > Instellingen > Logboek per klant (instellingen/app.logZicht): alleen beheerder (standaard), ook kantoor, of
+  ook alle monteurs met een MIT-adres. De Firestore-regels controleren hetzelfde. Externe gebruikers zien het nooit.
+- Sticker voor op de regelkast (90 x 45 mm) met QR-code: Klanten > klant > Sticker printen. Opent mit-werkbon.web.app en daar het
+  logboek; inloggen nodig. Na het samenvoegen van klanten: van de klant die weg is een nieuwe sticker printen.
+- Een aanpassing van kantoor blijft staan tot de monteur de bon opnieuw verstuurt. Klanten samenvoegen: het logboek gaat mee.
+- Opruimen: na 7 jaar, en bij particulieren tegelijk met de klant (2 jaar na de laatste werkbon). Werkbon verwijderen = ook uit logboek.
+- Nieuw: logboek.js (gedeeld), qr.js (QR-code), Firestore-regels voor logboek/ met tests. Privacytekst in de app aangevuld.
+
 v311 (23-12-2026) – OPDRACHTGEVER WEG; NAAM EN E-MAIL KLANT KIEZEN BIJ NAAM (VOOR IEDEREEN)
 - Het veld Opdrachtgever (test van v295, met contactpersonen per opdrachtgever en kopie per e-mail) is weg. Contactpersoon is
   weer een gewoon veld. De kaart in beheer > Instellingen is weg.

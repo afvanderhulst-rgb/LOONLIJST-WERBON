@@ -1,3 +1,8 @@
+v314 (26-12-2026) – LOGBOEK PER KLANT ONDER TOOLS
+- Werkbon-app > Startscherm > Tools > Logboek per klant: klant zoeken in het klantenbestand en het logboek openen, zonder werkbon.
+  Met "Klanten" terug naar de lijst. Alleen zichtbaar voor wie het logboek mag zien (beheer > Instellingen > Logboek per klant).
+- Tools staat er nu ook als alleen het logboek openstaat (en Verlof, ADV en ziek nog niet voor iedereen aan staat).
+
 v313 (26-12-2026) – LOGBOEK PER KLANT (EERST ALLEEN DE BEHEERDER)
 - Elke verstuurde werkbon komt vanzelf in het logboek van die klant (naam + postcode, zoals in het klantenbestand): storing,
   omschrijving werkzaamheden, datum, monteur, bonnummer en gereed ja/nee. De monteur hoeft niets te kiezen. Geen uren,

@@ -616,7 +616,7 @@ function mkBonHtml(b){var f=b.f||{},h='',r=function(l,v){return v?'<div class="m
  h+='<h5>Opdracht</h5>'+r('Werkordernr.',f.wo)+r('Projectnr.',f.pr)+r('Klant',f.naam)+r('Adres',[f.adres,f.plaats].filter(Boolean).join(', '))+r('Contact',f.contact)+r('Monteur',f.monteur)+r('Soort werk',(b.soort||[]).join(', '));
  if(!f.wo&&!f.pr&&!f.naam&&!f.adres)h+='<p class="mu" style="margin:2px 0">Nog niets ingevuld.</p>';
  if(f.storing)h+='<h5>Aard van de storing</h5><div class="mkt">'+ee(f.storing)+'</div>';
- h+='<h5>Omschrijving werkzaamheden</h5>'+(f.werk?'<div class="mkt">'+ee(f.werk)+'</div>':'<p class="mu" style="margin:2px 0">Leeg.</p>');
+ h+='<h5>Uitgevoerde werkzaamheden</h5>'+(f.werk?'<div class="mkt">'+ee(f.werk)+'</div>':'<p class="mu" style="margin:2px 0">Leeg.</p>');
  h+='<h5>Ja / Nee</h5>'+MKYN.map(function(q){var v=(b.yn||{})[q[0]];return '<div class="mkr"><span>'+q[1]+'</span><b style="color:'+(v?'inherit':'#c62828')+'">'+(v==='ja'?'Ja':v==='nee'?'Nee':'nog niet gekozen')+'</b></div>'}).join('');
  var dg=(b.days||[]).filter(function(d){return d&&(d.datum||d.rs||d.ws||d.we||d.re||d.pz)});
  h+='<h5>Uren</h5>'+(dg.length?'<table class="mkd"><tr><th>Datum</th><th>Reis</th><th>Werk van</th><th>tot</th><th>Reis</th><th>Pauze</th></tr>'+dg.map(function(d){var c=function(v){return v?ee(v):'<span style="color:#c62828">–</span>'};return '<tr><td>'+c(d.datum)+'</td><td>'+ee(d.rs||'')+'</td><td>'+c(d.ws)+'</td><td>'+c(d.we)+'</td><td>'+ee(d.re||'')+'</td><td>'+ee(d.pz||'')+'</td></tr>'}).join('')+'</table>':'<p class="mu" style="margin:2px 0">Nog geen dag ingevuld.</p>');

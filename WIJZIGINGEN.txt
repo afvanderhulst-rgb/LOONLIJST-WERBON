@@ -1,3 +1,7 @@
+v315 (27-12-2026) – LABEL UITGEVOERDE WERKZAAMHEDEN
+- "Omschrijving werkzaamheden" heet nu "Uitgevoerde werkzaamheden": op het tabblad Werk, in de melding bij ontbrekende gegevens,
+  op de werkbon-PDF, in de lijst met ontbrekende gegevens voor kantoor en bij meekijken in beheer. Het veld zelf en de gegevens zijn niet gewijzigd.
+
 v314 (26-12-2026) – LOGBOEK PER KLANT ONDER TOOLS
 - Werkbon-app > Startscherm > Tools > Logboek per klant: klant zoeken in het klantenbestand en het logboek openen, zonder werkbon.
   Met "Klanten" terug naar de lijst. Alleen zichtbaar voor wie het logboek mag zien (beheer > Instellingen > Logboek per klant).

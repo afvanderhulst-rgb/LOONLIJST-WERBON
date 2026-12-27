@@ -1590,7 +1590,7 @@ cand.some(function(c){sz=c;for(var e=0;e<=6;e++){sl=slots(1,e);L=wrap(sz,sl);if(
  [411,436,461,486].forEach(function(y){Ln(70,y,483,y)});Ln(70,387,483,387);
  [510,535,560,585,609,634].forEach(function(y){Ln(68,y,862,y)});for(var k=1;k<=EX;k++)Ln(68,634+24.8*k,862,634+24.8*k);
  Ln(69,486,69,658+o);
- lab('Uitgevoerde werkzaamheden:',71,380,7.5,false);
+ lab('Omschrijving werkzaamheden:',71,380,7.5,false);
  [['LMRA gelezen:',380,'lmra'],['Installatie in bedrijf:',405,'inst'],['Werk gereed:',429,'gereed'],['Aanvullend rapport:',454,'aanv'],['Reparatiemelding:',479,'repm']].forEach(function(r){var v=S.yn[r[2]];lab(r[0],497,r[1],7.5,true);lab('Ja',650,r[1],7.5,false);cb(669,r[1],v==='ja');lab('Nee',716,r[1],7.5,false);cb(745,r[1],v==='nee')});
  lw(.2,90);Rr(796,419,66,67);Ln(796,436,862,436);Ln(796,461,862,461);lab('Aantal',829,431,7.5,false,{align:'center'});
  doc.setTextColor(IN[0],IN[1],IN[2]);doc.setFont('helvetica','normal');doc.setFontSize(sz);
@@ -1655,7 +1655,7 @@ cand.some(function(c){sz=c;for(var e=0;e<=6;e++){sl=slots(1,e);L=wrap(sz,sl);if(
    if(more2){list=list.slice(cap-1);yy=newPage()}else{list=[];yy=bottom+34}}
   if(rest.length){
    if(yy>1200)yy=newPage();
-   lab('Uitgevoerde werkzaamheden (vervolg)',68,yy,9,true);yy+=24;
+   lab('Omschrijving werkzaamheden (vervolg)',68,yy,9,true);yy+=24;
    doc.setFont('helvetica','normal');doc.setFontSize(10);
    var wl=[],ln='';String(rest.join(' ')).split(' ').forEach(function(w){var t=ln?ln+' '+w:w;if(doc.getTextWidth(t)/K>790&&ln){wl.push(ln);ln=w}else ln=t});if(ln)wl.push(ln);
    wl.forEach(function(l){if(yy>1270)yy=newPage();val(l,70,yy,10);yy+=18})}}

@@ -1,3 +1,9 @@
+v316 (29-12-2026) – NIET MEER TE SNEL "GEEN INTERNET" BIJ DE PLANNING
+- Bij het openen staat er "Planning bijwerken…" zolang de planning wordt opgehaald, in plaats van meteen "Geen internet".
+- Lukt het ophalen niet, dan probeert de app het na 2 en na 5 seconden opnieuw. Pas na 3 mislukte pogingen komt de melding "Geen internet",
+  en daarna probeert de app het elke 30 seconden (eerder pas na 3 minuten). Ligt het niet aan het internet, dan staat er "Bijwerken lukt nu niet".
+- Kort geen verbinding (bijv. van wifi naar 4G) geeft geen melding meer; pas na 5 seconden.
+
 v315 (27-12-2026) – LABEL UITGEVOERDE WERKZAAMHEDEN
 - "Omschrijving werkzaamheden" heet nu "Uitgevoerde werkzaamheden": op het tabblad Werk, in de melding bij ontbrekende gegevens,
   in de lijst met ontbrekende gegevens voor kantoor en bij meekijken in beheer. Op de werkbon-PDF blijft "Omschrijving werkzaamheden" staan. Het veld zelf en de gegevens zijn niet gewijzigd.

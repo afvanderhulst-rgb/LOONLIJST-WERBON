@@ -1960,7 +1960,7 @@ async function poll(){var f=F();if(!f||busy)return;var u=f.auth.currentUser;if(!
  try{try{var st=await SV(f.db.collection('instellingen').doc('app')),AD=String((window.MIT_FIREBASE||{}).adminEmail||'').toLowerCase().split(/[,;\s]+/);
    PVIS=!!(st.exists&&(st.data()||{}).planAan)||AD.indexOf(String(u.email||'').toLowerCase())>=0}catch(e){}
   var q=await SV(f.db.collection('inbox').where('voor','==',u.uid));
-  var all=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;o.ref=d.ref;o.vs0=o.verstuurd||0;return o}) // v289: vs0 = wat kantoor weet (verstuurd wordt in Mijn planning ook lokaal ingevuld).filter(function(o){return o.status!=='ingetrokken'});
+  var all=q.docs.map(function(d){var o=d.data()||{};o.id=d.id;o.ref=d.ref;o.vs0=o.verstuurd||0;return o}).filter(function(o){return o.status!=='ingetrokken'}); // v289: vs0 = wat kantoor weet (verstuurd wordt in Mijn planning ook lokaal ingevuld)
   // v223: nieuwe planning eerst apart opbouwen en pas aan het eind in één keer vervangen. Eerst werd P meteen geleegd en kwamen
   // de agenda-afspraken er pas na het ophalen weer bij: zolang verdwenen ze even uit Mijn planning (en bij een fout bleven ze weg).
   var NP=PVIS?all.filter(function(o){return o.pd}):[];

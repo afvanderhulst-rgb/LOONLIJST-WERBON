@@ -3,6 +3,7 @@ v316 (29-12-2026) – NIET MEER TE SNEL "GEEN INTERNET" BIJ DE PLANNING
 - Lukt het ophalen niet, dan probeert de app het na 2 en na 5 seconden opnieuw. Pas na 3 mislukte pogingen komt de melding "Geen internet",
   en daarna probeert de app het elke 30 seconden (eerder pas na 3 minuten). Ligt het niet aan het internet, dan staat er "Bijwerken lukt nu niet".
 - Kort geen verbinding (bijv. van wifi naar 4G) geeft geen melding meer; pas na 5 seconden.
+- Een bon die kantoor intrekt, verdwijnt weer uit de planning van de monteur (ging sinds v289 mis). Zet kantoor hem terug, dan komt hij terug.
 
 v315 (27-12-2026) – LABEL UITGEVOERDE WERKZAAMHEDEN
 - "Omschrijving werkzaamheden" heet nu "Uitgevoerde werkzaamheden": op het tabblad Werk, in de melding bij ontbrekende gegevens,

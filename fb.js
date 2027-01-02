@@ -1,3 +1,4 @@
+/* © 2026 Arjan van der Hulst. Alle rechten voorbehouden. */
 /* Firebase laden (moderne modules) voor MIT Werkbonnen en beheer.html.
    Inlog wordt in localStorage bewaard (geen verborgen iframe, geen service-worker-berichten),
    zodat inloggen niet kan blijven hangen. Geeft dezelfde vorm terug als de oude 'compat'-versie. */

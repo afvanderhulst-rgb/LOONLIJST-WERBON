@@ -1,3 +1,4 @@
+/* © 2026 Arjan van der Hulst. Alle rechten voorbehouden. */
 /* v313: logboek per klant. Gebruikt door index.html (werkbon-app) en beheer.html (beheer en kantoor).
    Elke verstuurde werkbon komt vanzelf in logboek/{uid_bonid}: storing, werkzaamheden, monteur, bonnummer en gereed.
    Geen uren, handtekeningen, telefoonnummers of e-mailadressen.

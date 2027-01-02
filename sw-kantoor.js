@@ -1,3 +1,4 @@
+/* © 2026 Arjan van der Hulst. Alle rechten voorbehouden. */
 // MIT Kantoor (mit-kantoor.web.app): kleine service worker, zodat de kantoor-app als eigen programma te installeren is.
 // Alles komt altijd live van internet (kantoor werkt online); zonder internet: de laatst geladen pagina.
 var V = 'mit-kantoor-v1';

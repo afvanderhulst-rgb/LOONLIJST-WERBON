@@ -1,3 +1,4 @@
+/* © 2026 Arjan van der Hulst. Alle rechten voorbehouden. */
 /* Storingsrooster uitlezen uit de tekst van de PDF (pdf.js getTextContent).
    Gebruikt door beheer.html. Geeft {weken, monteurs, calamiteiten, titel, fouten} terug. */
 (function(root){

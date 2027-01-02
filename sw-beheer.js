@@ -1,3 +1,4 @@
+/* © 2026 Arjan van der Hulst. Alle rechten voorbehouden. */
 // MIT Beheer (mit-beheer.web.app, v262): kleine service worker, zodat beheer als eigen programma te installeren is.
 // Alles komt altijd live van internet (beheer werkt online); zonder internet: de laatst geladen pagina.
 var V = 'mit-beheer-v1';

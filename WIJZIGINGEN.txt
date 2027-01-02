@@ -1,3 +1,7 @@
+Kantoor (02-01-2027, na v317) – MELDING: STORINGSROOSTER LOOPT AF
+- Vanaf 4 weken voor het einde van de laatste ingedeelde week staat er op elk tabblad van de kantoor-app een melding met de einddatum en een
+  knop naar Rooster. De melding is niet weg te klikken en verdwijnt zodra er een rooster is gepubliceerd dat verder loopt (ook per mail).
+
 v317 (02-01-2027) – COPYRIGHT
 - "© 2026 Arjan van der Hulst" staat bovenin de broncode. In de apps zelf is niets te zien.
 

@@ -1,6 +1,5 @@
 v317 (02-01-2027) – COPYRIGHT
-- "© 2026 Arjan van der Hulst" staat nu in de werkbon-app (tandwieltje > Info, onder de versie, en op het inlogscherm), onderaan in de kantoor-app en
-  beheer, en bovenin de broncode.
+- "© 2026 Arjan van der Hulst" staat bovenin de broncode. In de apps zelf is niets te zien.
 
 v316 (29-12-2026) – NIET MEER TE SNEL "GEEN INTERNET" BIJ DE PLANNING
 - Bij het openen staat er "Planning bijwerken…" zolang de planning wordt opgehaald, in plaats van meteen "Geen internet".
